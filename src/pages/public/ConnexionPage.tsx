@@ -28,7 +28,6 @@ export function ConnexionPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [bootstrapRequired, setBootstrapRequired] = useState<boolean | null>(null)
-  const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null)
   const copy = {
     institution: t('auth.login.institution'), institutionFull: t('auth.login.institutionFull'), welcomePrefix: t('auth.login.welcomePrefix'),
     welcomeTitle: t('auth.login.welcomeTitle'), welcomeTagline: t('auth.login.welcomeTagline'), welcomeText: t('auth.login.welcomeText'),
@@ -86,8 +85,7 @@ export function ConnexionPage() {
           {error && <p className="login-form-error" role="alert">{error}</p>}
           <button className="login-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? copy.submitting : <>{copy.submit} <span aria-hidden="true">→</span></>}</button>
         </form>
-        <div className="login-help-links"><button className="forgot-password" type="button" onClick={() => setRecoveryMessage(copy.passwordRecoveryUnavailable)}>{copy.forgotPassword}</button><Link className="forgot-password" to="/demande-information">{t('auth.login.needHelp')}</Link></div>
-        {recoveryMessage && <p className="login-inline-message" role="status">{recoveryMessage}</p>}
+        <div className="login-help-links"><Link className="forgot-password" to="/mot-de-passe-oublie">{copy.forgotPassword}</Link><Link className="forgot-password" to="/demande-information">{t('auth.login.needHelp')}</Link></div>
         <div className="login-divider"><span />{copy.or}<span /></div>
         <div className="login-shortcuts">
           <Shortcut to="/inscription" tone="blue" title={copy.createAccount} description={copy.createAccountDescription} icon="＋" />

@@ -1,3 +1,5 @@
+import { PasswordRecoveryPage } from '../pages/public/PasswordRecoveryPage'
+import { PasswordRecoveryAdminPage } from '../pages/admin/PasswordRecoveryAdminPage'
 import { DemandeInformationPage } from '../pages/public/DemandeInformationPage'
 import { DemandesInformationPage } from '../pages/admin/DemandesInformationPage'
 import { DemandeInformationDetailPage } from '../pages/admin/DemandeInformationDetailPage'
@@ -61,6 +63,7 @@ function RootRedirect() {
 export function AppRouter() {
   return <BrowserRouter><Routes><Route element={<AppLayout />}>
     <Route index element={<RootRedirect />} />
+    {['mot-de-passe-oublie','recuperation/demande','recuperation/statut','recuperation/code','recuperation/email','nouveau-mot-de-passe'].map(path=><Route key={path} path={path} element={<PasswordRecoveryPage key={path}/>}/>)}
     <Route path="connexion" element={<ConnexionPage />} />
     <Route path="initialisation" element={<InitialisationPage />} />
     <Route path="inscription" element={<InscriptionPage />} />
@@ -99,7 +102,7 @@ export function AppRouter() {
     </Route>
     <Route element={<ProtectedRoute />}>
       <Route element={<RoleRoute role="MEMBRE" />}><Route element={<MembreLayout />}><Route path="membre" element={<TableauDeBordMembrePage />} /><Route path="membre/profil" element={<MonProfilMembrePage />} /><Route path="membre/profil/modifier" element={<ModifierMonProfilMembrePage />} /></Route></Route>
-      <Route element={<RoleRoute role={["ADMIN", "PASTEUR", "BUREAU_ZANAKA_AMPIELEZANA"]} />}><Route element={<AdminLayout />}><Route path="admin" element={<TableauDeBordAdminPage />} /><Route path="admin/profil" element={<MonProfilAdminPage />} /><Route path="admin/profil/modifier" element={<ModifierMonProfilAdminPage />} /><Route element={<RoleRoute role={["ADMIN", "PASTEUR"]} />}><Route path="admin/demandes-information" element={<DemandesInformationPage />} /><Route path="admin/demandes-information/:id" element={<DemandeInformationDetailPage />} /></Route><Route path="admin/demandes-inscription" element={<DemandesInscriptionPage />} /><Route path="admin/demandes-inscription/:id" element={<DemandeInscriptionDetailPage />} /><Route element={<RoleRoute role="ADMIN" />}><Route path="admin/referentiels" element={<ReferentielsPage />} /><Route path="utilisateurs" element={<UtilisateursPage />} /></Route></Route></Route>
+      <Route element={<RoleRoute role={["ADMIN", "PASTEUR", "BUREAU_ZANAKA_AMPIELEZANA"]} />}><Route element={<AdminLayout />}><Route path="admin" element={<TableauDeBordAdminPage />} /><Route path="admin/profil" element={<MonProfilAdminPage />} /><Route path="admin/profil/modifier" element={<ModifierMonProfilAdminPage />} /><Route element={<RoleRoute role={["ADMIN", "PASTEUR"]} />}><Route path="admin/demandes-information" element={<DemandesInformationPage />} /><Route path="admin/demandes-information/:id" element={<DemandeInformationDetailPage />} /></Route><Route path="admin/demandes-inscription" element={<DemandesInscriptionPage />} /><Route path="admin/demandes-inscription/:id" element={<DemandeInscriptionDetailPage />} /><Route element={<RoleRoute role="ADMIN" />}><Route path="admin/reinitialisations" element={<PasswordRecoveryAdminPage/>}/><Route path="admin/reinitialisations/:id" element={<PasswordRecoveryAdminPage/>}/><Route path="admin/referentiels" element={<ReferentielsPage />} /><Route path="utilisateurs" element={<UtilisateursPage />} /></Route></Route></Route>
     </Route>
     <Route path="*" element={<NotFoundPage />} />
   </Route></Routes></BrowserRouter>
