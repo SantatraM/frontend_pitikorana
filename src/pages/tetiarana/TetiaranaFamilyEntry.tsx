@@ -1,0 +1,5 @@
+import {useEffect,useState} from 'react'
+import {Link,Navigate,useParams} from 'react-router-dom'
+import {treeFrontier} from '../../api/tetiarana'
+import {useGen010} from '../../components/tetiarana/gen010'
+export function TetiaranaFamilyEntry(){const{id=''}=useParams(),c=useGen010(),[person,setPerson]=useState<string|null|undefined>(undefined),[error,setError]=useState(false);useEffect(()=>{const controller=new AbortController();setPerson(undefined);setError(false);treeFrontier(id,undefined,undefined,controller.signal).then(r=>{if(!controller.signal.aborted)setPerson(r.racine?.id??null)}).catch(()=>{if(!controller.signal.aborted)setError(true)});return()=>controller.abort()},[id]);if(person)return <Navigate replace to={'/tetiarana/personnes/'+person+'?onglet=arbre'}/>;return <main className="gen010-sheet"><Link to="/tetiarana">{c.back}</Link><p role={error?'alert':'status'}>{error?c.error:person===null?c.empty:c.loading}</p>{person===null&&<Link to={'/branches/'+id}>{c.attachment}</Link>}</main>}

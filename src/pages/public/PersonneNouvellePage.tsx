@@ -1,6 +1,14 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import "./PersonReviewPresentation.css";
+import "./PersonProfilePresentation.css";
+import { House, Image, Link2, Mail, MapPin, MessageCircle, PencilLine, Phone, UserRound, Award, BriefcaseBusiness, Camera, Star, Trash2, Upload, ArrowLeft, ArrowRight, Check, Eye, Info, List, Network, Plus, Search, UserPlus, X } from "lucide-react";
+import "./PersonRelationModal.css";
+import { IdentityStageHeading, IdentitySection, IdentityControl } from "./PersonIdentityPresentation";
+import { PersonModeScreen } from "./PersonModeScreen";
+import { PersonSearchScreen } from "./PersonSearchScreen";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type Dispatch, type SetStateAction } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../../api/apiClient";
+import { errorText } from "../../components/tetiarana/hooks";
 import { rechercherPersonnesInscription } from "../../api/demandesInscription";
 import { createPersonne, createPersonneComplete } from "../../api/personnes";
 import { uploadPhotoPersonne } from "../../api/photosPersonne";
@@ -15,7 +23,7 @@ import {
   type TypeElementReference,
   type VilleReference,
 } from "../../api/referentielsInscription";
-import { BranchCreateModal, type BranchType } from "../../components/branches/BranchCreateModal";
+import { BranchCreateModal, type BranchType, type FamilyProposal } from "../../components/branches/BranchCreateModal";
 import { useLanguage } from "../../hooks/useLanguage";
 import type { PersonneRecherchee } from "../../types/demandeInscription";
 import type { TypeRelation } from "../../types/relationsPersonne";
@@ -145,25 +153,7 @@ const formatFileSize = (size: number) => {
   if (size < 1024 * 1024) return `${Math.max(1, Math.round(size / 1024))} Ko`;
   return `${(size / (1024 * 1024)).toFixed(1)} MiB`;
 };
-function SearchIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <circle
-        cx="10.5"
-        cy="10.5"
-        r="5.75"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="m15 15 4.25 4.25"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+
 const text = (person: PersonneRecherchee) =>
   [person.nom, person.prenom].filter(Boolean).join(" ");
 const initials = (person: PersonneRecherchee) =>
@@ -232,10 +222,18 @@ export function PersonneNouvellePage() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [creatingComplete, setCreatingComplete] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [pendingFamily,setPendingFamily]=useState<FamilyProposal|null>(null);
+  const completeActive=useRef(false);
+  const frozenComplete=useRef<Parameters<typeof createPersonneComplete>[0]|null>(null);
+  const [pendingUncertain,setPendingUncertain]=useState(false);
+  const [familyNotice,setFamilyNotice]=useState('');
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [photoWarning, setPhotoWarning] = useState<string | null>(null);
   const [branchCreate, setBranchCreate] = useState<{ type: BranchType; razambeId: string; taranakaId: string } | null>(null);
   const [branchCreateHint, setBranchCreateHint] = useState<string | null>(null);
+  const [relationSearching, setRelationSearching] = useState(false);
+  const relationSearchActive = useRef(false);
+  useEffect(()=>{if(!pendingUncertain&&!creatingComplete)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[pendingUncertain,creatingComplete]);
   useEffect(() => {
     void loadPersonCoreReferences(language)
       .then((references) => {
@@ -295,11 +293,14 @@ export function PersonneNouvellePage() {
   };
   const relationSearch = async (event: FormEvent) => {
     event.preventDefault();
+    if (relationSearchActive.current) return;
     const q = relationQuery.trim();
     if (q.length < 2) {
       setRelationError(t("admin.duplicateSearchMinimum"));
       return;
     }
+    relationSearchActive.current = true;
+    setRelationSearching(true);
     setRelationError(null);
     try {
       const r = await rechercherPersonnesInscription(q);
@@ -309,6 +310,9 @@ export function PersonneNouvellePage() {
       setRelationError(
         e instanceof ApiError ? e.message : t("admin.duplicateUnavailable"),
       );
+    } finally {
+      relationSearchActive.current = false;
+      setRelationSearching(false);
     }
   };
   const razambes = elements.filter(
@@ -325,6 +329,7 @@ export function PersonneNouvellePage() {
       e.parent?.id === draft.id_taranaka,
   );
   const openBranchCreate = (type: BranchType) => {
+    if(pendingFamily){setFamilyNotice(t('tetiarana.onePendingRepresentative'));return;}
     if (type === "TARANAKA" && !draft.id_razambe) {
       setBranchCreateHint(t("admin.selectRazambeFirst"));
       return;
@@ -336,7 +341,8 @@ export function PersonneNouvellePage() {
     setBranchCreateHint(null);
     setBranchCreate({ type, razambeId: draft.id_razambe, taranakaId: draft.id_taranaka });
   };
-  const onBranchCreated = (element: ElementReference) => {
+  const onBranchCreated = (element: ElementReference, metadata?: {filiation_differee:boolean}) => {
+    setFamilyNotice(t('tetiarana.familyCreated')+(metadata?.filiation_differee?' '+t('tetiarana.filiationDeferred'):''));
     setElements((items) => items.some((item) => item.id === element.id) ? items : [...items, element]);
     setDraft((current) => {
       if (branchCreate?.type === "RAZAMBE") return { ...current, id_razambe: element.id, id_taranaka: "", id_sampana: "" };
@@ -418,16 +424,18 @@ export function PersonneNouvellePage() {
     }
   };
   const createComplete = async () => {
-    if (creatingComplete || createdId) return;
-    if (!draft.nom.trim()) {
+    if (completeActive.current || creatingComplete || createdId) return;
+    if (!frozenComplete.current && !draft.nom.trim()) {
       setCreateError(t("registration.newForm.requiredName"));
       return;
     }
     const none = (value: string) => value.trim() || null;
+    completeActive.current=true;
     setCreatingComplete(true);
     setCreateError(null);
     try {
-      const result = await createPersonneComplete({
+      const completePayload: Parameters<typeof createPersonneComplete>[0] = {
+        ...(pendingFamily?{element_represente:pendingFamily}:{}),
         personne: {
           nom: draft.nom.trim(),
           prenom: none(draft.prenom),
@@ -475,10 +483,16 @@ export function PersonneNouvellePage() {
         competences: draft.competences,
         centres_interet: draft.centres,
         confidentialite: draft.confidentialite,
-      });
+      };
+      if (pendingFamily && !frozenComplete.current) frozenComplete.current=structuredClone(completePayload);
+      const result=await createPersonneComplete(frozenComplete.current ?? completePayload);
+      setPendingUncertain(false);
       const id = result.data?.id_personne;
       if (!id) throw new Error(t("admin.completeUnavailable"));
       setCreatedId(id);
+      setPendingFamily(null);
+      frozenComplete.current=null;
+      if(result.data && 'filiation_differee' in result.data) setFamilyNotice(t('tetiarana.familyCreated')+(result.data.filiation_differee?' '+t('tetiarana.filiationDeferred'):''));
       if (draft.photo) {
         try {
           await uploadPhotoPersonne(id, draft.photo);
@@ -488,12 +502,16 @@ export function PersonneNouvellePage() {
         }
       } else setDraft(emptyDraft);
     } catch (caught) {
+      const uncertain=Boolean(pendingFamily)&&(!(caught instanceof ApiError)||caught.status>=500);
+      setPendingUncertain(uncertain);
+      if (!uncertain) frozenComplete.current=null;
       setCreateError(
-        caught instanceof ApiError
-          ? caught.message
+        pendingFamily && (!(caught instanceof ApiError)||caught.status>=500) ? t("tetiarana.uncertain") : caught instanceof ApiError
+          ? pendingFamily ? caught.response?.code === "ELEMENT_DUPLICATE" ? t("tetiarana.familyElementDuplicate") : errorText(caught,t) : caught.message
           : t("admin.completeUnavailable"),
       );
     } finally {
+      completeActive.current=false;
       setCreatingComplete(false);
     }
   };
@@ -549,38 +567,26 @@ export function PersonneNouvellePage() {
   ) => (expanded || searchTerm.trim() ? entries : entries.slice(0, 6));
   const remainingCount = (entries: unknown[]) =>
     Math.max(entries.length - 6, 0);
-  const branchCreateModal = branchCreate ? <BranchCreateModal open elements={elements} typesElement={typesElement} initialType={branchCreate.type} initialRazambeId={branchCreate.razambeId} initialTaranakaId={branchCreate.taranakaId} onClose={() => setBranchCreate(null)} onCreated={onBranchCreated} /> : null;
-  if (stage === "validation")
-    return (
-      <section className="admin-guided-page">
-        <header className="admin-new-person-header">
-          <div>
-            <button
-              className="admin-new-person-back"
-              type="button"
-              onClick={() => setStage("profile")}
-            >
-              ← {t("registration.newForm.previous")}
-            </button>
-            <h1>{t("admin.newPersonTitle")}</h1>
-            <p>{t("admin.guidedPrivacyValidation")} — 3/3</p>
-          </div>
-          {stepper(3)}
-        </header>
-        {createdId ? (
-          <section className="admin-guided-card admin-complete-success">
-            <h2>
-              {photoWarning
-                ? t("admin.completePartial")
-                : t("admin.completeSuccess")}
-            </h2>
-            <p>{photoWarning ?? t("admin.completeSuccessHelp")}</p>
-            <Link className="admin-button" to={`/personnes/${createdId}`}>
-              {t("admin.duplicateView")}
-            </Link>
-          </section>
-        ) : (
-          <CompleteReview
+  const branchCreateModal = <>{familyNotice&&<p className="form-info" role="status">{familyNotice}</p>}{branchCreate && <BranchCreateModal open elements={elements} typesElement={typesElement} initialType={branchCreate.type} initialRazambeId={branchCreate.razambeId} initialTaranakaId={branchCreate.taranakaId} onClose={() => setBranchCreate(null)} onCreated={onBranchCreated} onProposed={proposal=>{setPendingFamily(proposal);setFamilyNotice(t('tetiarana.proposalPending'));}} />}{pendingFamily&&<p className="form-info">{pendingFamily.element.nom} <button type="button" disabled={creatingComplete||pendingUncertain} onClick={()=>{setPendingFamily(null);setFamilyNotice('');frozenComplete.current=null}}>{t('tetiarana.cancel')}</button></p>}</>;
+  const identitySections = <PersonIdentitySections draft={draft} setDraft={setDraft} update={update} t={t} language={language}
+    sexes={sexes} statuts={statuts} liens={liens} pays={pays} regions={regions} villes={villes}
+    razambes={razambes} taranakas={taranakas} sampanas={sampanas} types={types}
+    pendingFamily={Boolean(pendingFamily)} deceased={deceased} isDeceasedStatus={isDeceasedStatus}
+    openBranchCreate={openBranchCreate} openModal={openModal} branchCreateHint={branchCreateHint}
+    emailType={stage === "grouped" ? "text" : "email"} />;
+  const profileSections = <PersonProfileSections draft={draft} setDraft={setDraft} t={t} grouped={stage === "grouped"}
+    domains={domains} activities={activities} skills={skills} interests={interests} catalogLabel={catalogLabel}
+    activityDomain={activityDomain} setActivityDomain={setActivityDomain} activitySearch={activitySearch} setActivitySearch={setActivitySearch}
+    skillSearch={skillSearch} setSkillSearch={setSkillSearch} interestSearch={interestSearch} setInterestSearch={setInterestSearch}
+    activitiesExpanded={activitiesExpanded} setActivitiesExpanded={setActivitiesExpanded} skillsExpanded={skillsExpanded} setSkillsExpanded={setSkillsExpanded}
+    interestsExpanded={interestsExpanded} setInterestsExpanded={setInterestsExpanded} availableActivities={availableActivities}
+    availableSkills={availableSkills} availableInterests={availableInterests} displayCatalog={displayCatalog} remainingCount={remainingCount} photoPreview={photoPreview} />;
+  const editGroupedReview = (target: "identity" | "coordinates" | "activity" | "skill" | "interest" | "photo") => {
+    const section = document.querySelector<HTMLElement>(".admin-grouped-page .pif-" + target);
+    section?.scrollIntoView({block: "start"});
+    section?.querySelector<HTMLElement>("input,select,button")?.focus({preventScroll: true});
+  };
+  const reviewSections = (          <CompleteReview grouped={stage === "grouped"} onEditSection={stage === "grouped" ? editGroupedReview : undefined}
             draft={draft}
             t={t}
             language={language}
@@ -604,10 +610,28 @@ export function PersonneNouvellePage() {
                 confidentialite: { ...current.confidentialite, [key]: value },
               }))
             }
-          />
+          />);
+  if (stage === "validation")
+    return (
+      <section className="person-search-screen person-identity-screen person-review-screen">
+        <IdentityStageHeading t={t} progress={stepper(3)} onBack={() => setStage("profile")} backLabel={t("registration.newForm.previous")} subtitle={t("personReview.subtitle")} />
+        {createdId ? (
+          <section className="admin-guided-card admin-complete-success">
+            <h2>
+              {photoWarning
+                ? t("admin.completePartial")
+                : t("admin.completeSuccess")}
+            </h2>
+            <p>{photoWarning ?? t("admin.completeSuccessHelp")}</p>
+            <Link className="admin-button" to={`/personnes/${createdId}`}>
+              {t("admin.duplicateView")}
+            </Link>
+          </section>
+        ) : (
+          reviewSections
         )}
         {!createdId && (
-          <footer className="admin-guided-footer">
+          <footer className="admin-guided-footer pif-footer">
             <Link
               className="admin-entry-mode-outline"
               to="/personnes"
@@ -620,12 +644,13 @@ export function PersonneNouvellePage() {
                 className="admin-entry-mode-outline"
                 onClick={() => setStage("profile")}
               >
-                {t("registration.newForm.previous")}
+                <ArrowLeft size={18} aria-hidden="true" />{t("registration.newForm.previous")}
               </button>
               <button
                 type="button"
                 className="admin-button"
                 disabled={creatingComplete}
+                aria-busy={creatingComplete}
                 onClick={createComplete}
               >
                 {creatingComplete
@@ -636,364 +661,16 @@ export function PersonneNouvellePage() {
           </footer>
         )}
         {createError && (
-          <p className="admin-new-person-search-error">{createError}</p>
+          <p className="admin-new-person-search-error" role="alert">{createError}</p>
         )}
       </section>
     );
   if (stage === "profile")
     return (
-      <section className="admin-guided-page">
-        <header className="admin-new-person-header">
-          <div>
-            <button
-              className="admin-new-person-back"
-              type="button"
-              onClick={() => setStage("guided")}
-            >
-              ← {t("registration.newForm.previous")}
-            </button>
-            <h1>{t("admin.newPersonTitle")}</h1>
-            <p>{t("admin.guidedProfilePhoto")} — 2/3</p>
-          </div>
-          {stepper(2)}
-        </header>
-        <ProfileBlock title={`1. ${t("registration.newForm.activities")}`}>
-          <div className="admin-profile-grid">
-            <div>
-              <Select
-                label={t("registration.newForm.domain")}
-                value={activityDomain}
-                onChange={setActivityDomain}
-                options={domains.map((x) => [x.id, catalogLabel(x)])}
-              />
-              <Field
-                label={t("registration.newForm.searchActivity")}
-                value={activitySearch}
-                onChange={setActivitySearch}
-              />
-              <div
-                className={`admin-catalog-list ${activitiesExpanded || activitySearch.trim() ? "expanded" : ""}`}
-              >
-                {displayCatalog(
-                  availableActivities,
-                  activitiesExpanded,
-                  activitySearch,
-                ).map((x) => (
-                  <button
-                    type="button"
-                    className="reference-chip"
-                    key={x.id}
-                    disabled={draft.activites.length >= 20}
-                    onClick={() =>
-                      setDraft((d) => ({
-                        ...d,
-                        activites: [
-                          ...d.activites,
-                          {
-                            id_activite: x.id,
-                            lieu_travail: null,
-                            etude_en_cours: null,
-                            formations: null,
-                            experience_anterieur: null,
-                            diplome_ou_apprentissage: null,
-                          },
-                        ],
-                      }))
-                    }
-                  >
-                    + {catalogLabel(x)}
-                  </button>
-                ))}
-              </div>
-              {!activitySearch.trim() && availableActivities.length > 6 && (
-                <button
-                  className="admin-catalog-toggle"
-                  type="button"
-                  onClick={() => setActivitiesExpanded((value) => !value)}
-                >
-                  {activitiesExpanded
-                    ? t("admin.seeLessCompact")
-                    : `${t("admin.seeMoreCompact")} (${remainingCount(availableActivities)})`}
-                </button>
-              )}
-            </div>
-            <div>
-              {draft.activites.map((a, i) => (
-                <article className="admin-profile-selected" key={a.id_activite}>
-                  <b>
-                    {catalogLabel(
-                      activities.find((x) => x.id === a.id_activite) ?? {
-                        traductions: [],
-                      },
-                    )}
-                  </b>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraft((d) => ({
-                        ...d,
-                        activites: d.activites.filter((_, n) => n !== i),
-                      }))
-                    }
-                  >
-                    {t("registration.newForm.remove")}
-                  </button>
-                  {(
-                    [
-                      "lieu_travail",
-                      "etude_en_cours",
-                      "formations",
-                      "experience_anterieur",
-                      "diplome_ou_apprentissage",
-                    ] as const
-                  ).map((k) => (
-                    <Field
-                      key={k}
-                      label={
-                        (
-                          {
-                            lieu_travail: t("registration.newForm.workPlace"),
-                            etude_en_cours: t("registration.newForm.studies"),
-                            formations: t("registration.newForm.training"),
-                            experience_anterieur: t(
-                              "registration.newForm.experience",
-                            ),
-                            diplome_ou_apprentissage: t(
-                              "registration.newForm.diploma",
-                            ),
-                          } as Record<string, string>
-                        )[k]
-                      }
-                      value={a[k] ?? ""}
-                      onChange={(v) =>
-                        setDraft((d) => ({
-                          ...d,
-                          activites: d.activites.map((z, n) =>
-                            n === i ? { ...z, [k]: v } : z,
-                          ),
-                        }))
-                      }
-                    />
-                  ))}
-                </article>
-              ))}
-            </div>
-          </div>
-        </ProfileBlock>
-        <ProfileBlock title={`2. ${t("registration.newForm.competences")}`}>
-          <div className="admin-profile-grid">
-            <div>
-              <Field
-                label={t("registration.newForm.searchSkill")}
-                value={skillSearch}
-                onChange={setSkillSearch}
-              />
-              <div
-                className={`admin-catalog-list ${skillsExpanded || skillSearch.trim() ? "expanded" : ""}`}
-              >
-                {displayCatalog(
-                  availableSkills,
-                  skillsExpanded,
-                  skillSearch,
-                ).map((x) => (
-                  <button
-                    type="button"
-                    className="reference-chip"
-                    key={x.id}
-                    onClick={() =>
-                      setDraft((d) => ({
-                        ...d,
-                        competences: [
-                          ...d.competences,
-                          { id_competence: x.id, partageable: false },
-                        ],
-                      }))
-                    }
-                  >
-                    + {catalogLabel(x)}
-                  </button>
-                ))}
-              </div>
-              {!skillSearch.trim() && availableSkills.length > 6 && (
-                <button
-                  className="admin-catalog-toggle"
-                  type="button"
-                  onClick={() => setSkillsExpanded((value) => !value)}
-                >
-                  {skillsExpanded
-                    ? t("admin.seeLessCompact")
-                    : `${t("admin.seeMoreCompact")} (${remainingCount(availableSkills)})`}
-                </button>
-              )}
-            </div>
-            <div>
-              {draft.competences.map((x, i) => (
-                <article
-                  className="admin-profile-selected"
-                  key={x.id_competence}
-                >
-                  <b>
-                    {catalogLabel(
-                      skills.find((s) => s.id === x.id_competence) ?? {
-                        traductions: [],
-                      },
-                    )}
-                  </b>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={x.partageable}
-                      onChange={(e) =>
-                        setDraft((d) => ({
-                          ...d,
-                          competences: d.competences.map((z, n) =>
-                            n === i
-                              ? { ...z, partageable: e.target.checked }
-                              : z,
-                          ),
-                        }))
-                      }
-                    />
-                    {x.partageable
-                      ? t("registration.newForm.shareable")
-                      : t("registration.newForm.notShareable")}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraft((d) => ({
-                        ...d,
-                        competences: d.competences.filter((_, n) => n !== i),
-                      }))
-                    }
-                  >
-                    {t("registration.newForm.remove")}
-                  </button>
-                </article>
-              ))}
-            </div>
-          </div>
-        </ProfileBlock>
-        <ProfileBlock title={`3. ${t("registration.newForm.interests")}`}>
-          <div className="admin-profile-grid">
-            <div>
-              <Field
-                label={t("registration.newForm.searchInterest")}
-                value={interestSearch}
-                onChange={setInterestSearch}
-              />
-              <div
-                className={`admin-catalog-list ${interestsExpanded || interestSearch.trim() ? "expanded" : ""}`}
-              >
-                {displayCatalog(
-                  availableInterests,
-                  interestsExpanded,
-                  interestSearch,
-                ).map((x) => (
-                  <button
-                    type="button"
-                    className="reference-chip"
-                    key={x.id}
-                    onClick={() =>
-                      setDraft((d) => ({
-                        ...d,
-                        centres: [...d.centres, { id_centre_interet: x.id }],
-                      }))
-                    }
-                  >
-                    + {catalogLabel(x)}
-                  </button>
-                ))}
-              </div>
-              {!interestSearch.trim() && availableInterests.length > 6 && (
-                <button
-                  className="admin-catalog-toggle"
-                  type="button"
-                  onClick={() => setInterestsExpanded((value) => !value)}
-                >
-                  {interestsExpanded
-                    ? t("admin.seeLessCompact")
-                    : `${t("admin.seeMoreCompact")} (${remainingCount(availableInterests)})`}
-                </button>
-              )}
-            </div>
-            <div>
-              {draft.centres.map((x, i) => (
-                <article
-                  className="admin-profile-selected"
-                  key={x.id_centre_interet}
-                >
-                  <b>
-                    {catalogLabel(
-                      interests.find((s) => s.id === x.id_centre_interet) ?? {
-                        traductions: [],
-                      },
-                    )}
-                  </b>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraft((d) => ({
-                        ...d,
-                        centres: d.centres.filter((_, n) => n !== i),
-                      }))
-                    }
-                  >
-                    {t("registration.newForm.remove")}
-                  </button>
-                </article>
-              ))}
-            </div>
-          </div>
-        </ProfileBlock>
-        <ProfileBlock title={`4. ${t("admin.photo")}`}>
-          <p className="admin-profile-help">{t("admin.guidedPhotoHelp")}</p>
-          {draft.photo && photoPreview ? (
-            <div className="admin-local-photo-preview">
-              <img src={photoPreview} alt="" />
-              <div>
-                <b>{draft.photo.name}</b>
-                <small>{formatFileSize(draft.photo.size)}</small>
-                <label className="admin-entry-mode-outline">
-                  {t("admin.photoReplace")}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0] ?? null;
-                      if (file && isSupportedPhoto(file))
-                        setDraft((current) => ({ ...current, photo: file }));
-                    }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="admin-photo-remove"
-                  onClick={() =>
-                    setDraft((current) => ({ ...current, photo: null }))
-                  }
-                >
-                  {t("registration.newForm.remove")}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <label className="admin-photo-unavailable">
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => {
-                  const file = event.target.files?.[0] ?? null;
-                  if (file && isSupportedPhoto(file))
-                    setDraft((current) => ({ ...current, photo: file }));
-                }}
-              />
-              <b>{t("admin.addPhoto")}</b>
-              <small>{t("admin.photoFormats")}</small>
-            </label>
-          )}
-        </ProfileBlock>
-        <footer className="admin-guided-footer">
+      <section className="person-search-screen person-identity-screen person-profile-screen">
+        <IdentityStageHeading t={t} progress={stepper(2)} onBack={() => setStage("guided")} backLabel={t("registration.newForm.previous")} subtitle={t("personProfile.subtitle")} />
+        {profileSections}
+        <footer className="admin-guided-footer pif-footer">
           <Link className="admin-entry-mode-outline" to="/personnes">
             {t("admin.cancel")}
           </Link>
@@ -1003,14 +680,14 @@ export function PersonneNouvellePage() {
               className="admin-entry-mode-outline"
               onClick={() => setStage("guided")}
             >
-              {t("registration.newForm.previous")}
+              <ArrowLeft size={18} aria-hidden="true" />{t("registration.newForm.previous")}
             </button>
             <button
               type="button"
               className="admin-button"
               onClick={() => setStage("validation")}
             >
-              {t("admin.continue")} →
+              {t("admin.continue")} <ArrowRight size={19} aria-hidden="true" />
             </button>
           </div>
         </footer>
@@ -1018,243 +695,10 @@ export function PersonneNouvellePage() {
     );
   if (stage === "guided")
     return (
-      <section className="admin-guided-page">
-        <header className="admin-new-person-header">
-          <div>
-            <button
-              className="admin-new-person-back"
-              onClick={() => setStage("mode")}
-              type="button"
-            >
-              ← {t("admin.guidedBackMode")}
-            </button>
-            <h1>{t("admin.newPersonTitle")}</h1>
-            <p>{t("admin.guidedStepOneSubtitle")}</p>
-          </div>
-          {stepper(1)}
-        </header>
-        <div className="admin-guided-card">
-          <h2>1. {t("admin.guidedSituation")}</h2>
-          <p>{t("admin.guidedSituationHelp")}</p>
-          <div className="admin-guided-fields four">
-            <Field
-              label={t("registration.newForm.name")}
-              required
-              value={draft.nom}
-              onChange={(v) => update("nom", v)}
-            />
-            <Field
-              label={t("registration.newForm.firstName")}
-              value={draft.prenom}
-              onChange={(v) => update("prenom", v)}
-            />
-            <Field
-              label={t("registration.newForm.usageName")}
-              value={draft.nom_usage}
-              onChange={(v) => update("nom_usage", v)}
-            />
-            <Field
-              label={t("registration.newForm.aliases")}
-              value={draft.autres_appellations}
-              onChange={(v) => update("autres_appellations", v)}
-            />
-            <Select
-              label={t("registration.newForm.sex")}
-              value={draft.id_sexe}
-              onChange={(v) => update("id_sexe", v)}
-              options={sexes.map((x) => [x.id, refLabel(x, language)])}
-            />
-            <Select
-              label={t("registration.newForm.status")}
-              value={draft.id_statut}
-              onChange={(v) =>
-                setDraft((current) => ({
-                  ...current,
-                  id_statut: v,
-                  ...(isDeceasedStatus(v)
-                    ? {}
-                    : { date_deces: "", annee_deces: "" }),
-                }))
-              }
-              options={statuts.map((x) => [x.id, refLabel(x, language)])}
-            />
-            <Field
-              label={t("registration.newForm.birthDate")}
-              type="date"
-              value={draft.date_naissance}
-              onChange={(v) => update("date_naissance", v)}
-            />
-            <Field
-              label={t("registration.newForm.birthYear")}
-              type="number"
-              value={draft.annee_naissance}
-              onChange={(v) => update("annee_naissance", v)}
-            />
-            <Field
-              label={t("registration.newForm.birthPlace")}
-              value={draft.lieu_naissance}
-              onChange={(v) => update("lieu_naissance", v)}
-            />
-          </div>
-          {deceased && (
-            <div className="admin-guided-fields two admin-death-fields">
-              <Field
-                label={t("registration.newForm.deathDate")}
-                type="date"
-                value={draft.date_deces}
-                onChange={(v) => update("date_deces", v)}
-              />
-              <Field
-                label={t("registration.newForm.deathYear")}
-                type="number"
-                value={draft.annee_deces}
-                onChange={(v) => update("annee_deces", v)}
-              />
-            </div>
-          )}
-        </div>
-        <div className="admin-guided-card">
-          <h2>2. {t("admin.guidedCoordinates")}</h2>
-          <p>{t("admin.guidedCoordinatesHelp")}</p>
-          <div className="admin-guided-fields four">
-            <Field
-              label={t("registration.newForm.address")}
-              value={draft.adresse}
-              onChange={(v) => update("adresse", v)}
-            />
-            <Select
-              label={t("registration.newForm.country")}
-              value={draft.id_pays}
-              onChange={(v) =>
-                setDraft((c) => ({
-                  ...c,
-                  id_pays: v,
-                  id_region: "",
-                  id_ville: "",
-                }))
-              }
-              options={pays.map((x) => [x.id, x.nom])}
-            />
-            <Select
-              label={t("registration.newForm.region")}
-              value={draft.id_region}
-              onChange={(v) =>
-                setDraft((c) => ({ ...c, id_region: v, id_ville: "" }))
-              }
-              options={regions
-                .filter((x) => x.id_pays === draft.id_pays)
-                .map((x) => [x.id, x.nom])}
-              disabled={!draft.id_pays}
-            />
-            <Select
-              label={t("registration.newForm.city")}
-              value={draft.id_ville}
-              onChange={(v) => update("id_ville", v)}
-              options={villes
-                .filter((x) => x.id_region === draft.id_region)
-                .map((x) => [x.id, x.nom])}
-              disabled={!draft.id_region}
-            />
-            <Field
-              label={t("registration.newForm.phone")}
-              value={draft.telephone}
-              onChange={(v) => update("telephone", v)}
-            />
-            <Field
-              label={t("registration.newForm.whatsapp")}
-              value={draft.whatsapp}
-              onChange={(v) => update("whatsapp", v)}
-            />
-            <Field
-              label={t("registration.newForm.email")}
-              type="email"
-              value={draft.email}
-              onChange={(v) => update("email", v)}
-            />
-            <Field
-              label={t("registration.newForm.facebook")}
-              value={draft.facebook}
-              onChange={(v) => update("facebook", v)}
-            />
-            <Field
-              label={t("registration.newForm.facebookLink")}
-              value={draft.lien_facebook}
-              onChange={(v) => update("lien_facebook", v)}
-            />
-          </div>
-          <Select
-            label={t("registration.newForm.link")}
-            value={draft.id_lien}
-            onChange={(v) => update("id_lien", v)}
-            options={liens.map((x) => [x.id, refLabel(x, language)])}
-          />
-        </div>
-        <div className="admin-guided-card">
-          <h2>3. {t("admin.guidedFamily")}</h2>
-          <p>{t("admin.guidedFamilyHelp")}</p>
-          <div className="admin-guided-family">
-            <section>
-              <h3>{t("admin.attachment")}</h3>
-              <div className="admin-guided-fields three">
-                <div className="admin-guided-branch-field"><Select
-                  label={t("admin.razambe")}
-                  value={draft.id_razambe}
-                  onChange={(v) =>
-                    setDraft((c) => ({
-                      ...c,
-                      id_razambe: v,
-                      id_taranaka: "",
-                      id_sampana: "",
-                    }))
-                  }
-                  options={razambes.map((x) => [x.id, x.nom])}
-                /><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addRazambe")} onClick={() => openBranchCreate("RAZAMBE")}>{t("admin.branchAdd")}</button></div>
-                <div className="admin-guided-branch-field"><Select
-                  label={t("admin.taranaka")}
-                  value={draft.id_taranaka}
-                  onChange={(v) =>
-                    setDraft((c) => ({ ...c, id_taranaka: v, id_sampana: "" }))
-                  }
-                  options={taranakas.map((x) => [x.id, x.nom])}
-                  disabled={!draft.id_razambe}
-                /><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addTaranaka")} onClick={() => openBranchCreate("TARANAKA")}>{t("admin.branchAdd")}</button></div>
-                <div className="admin-guided-branch-field"><Select
-                  label={t("admin.sampana")}
-                  value={draft.id_sampana}
-                  onChange={(v) => update("id_sampana", v)}
-                  options={sampanas.map((x) => [x.id, x.nom])}
-                  disabled={!draft.id_taranaka}
-                /><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addSampana")} onClick={() => openBranchCreate("SAMPANA")}>{t("admin.branchAdd")}</button></div>
-              </div>
-              {branchCreateHint && <p className="person-edit-branch-hint" role="status">{branchCreateHint}</p>}
-            </section>
-            <section className="admin-guided-relations">
-              <div>
-                <h3>{t("admin.relationTitle")}</h3>
-                <p>{t("admin.relationHelp")}</p>
-              </div>
-              <button
-                className="admin-button"
-                type="button"
-                onClick={openModal}
-              >
-                + {t("admin.addRelation")}
-              </button>
-              <RelationTable
-                relations={draft.relations}
-                types={types}
-                onRemove={(index) =>
-                  setDraft((c) => ({
-                    ...c,
-                    relations: c.relations.filter((_, i) => i !== index),
-                  }))
-                }
-                t={t}
-              />
-            </section>
-          </div>
-        </div>
-        <footer className="admin-guided-footer">
+      <><section className="person-search-screen person-identity-screen">
+        <IdentityStageHeading t={t} progress={stepper(1)} onBack={() => setStage("mode")} />
+        {identitySections}
+        <footer className="admin-guided-footer pif-footer">
           <Link
             className="admin-entry-mode-outline"
             to="/personnes"
@@ -1267,10 +711,11 @@ export function PersonneNouvellePage() {
               className="admin-button"
               onClick={() => setStage("profile")}
             >
-              {t("admin.continue")} →
+              {t("admin.continue")} <ArrowRight size={19} aria-hidden="true" />
             </button>
           </div>
         </footer>
+      </section>
         {modal && (
           <RelationModal
             t={t}
@@ -1279,7 +724,7 @@ export function PersonneNouvellePage() {
             query={relationQuery}
             setQuery={setRelationQuery}
             results={relationResults}
-            searched={relationSearched}
+            searched={relationSearched} searching={relationSearching}
             search={relationSearch}
             selected={selected}
             setSelected={setSelected}
@@ -1299,106 +744,14 @@ export function PersonneNouvellePage() {
           />
         )}
         {branchCreateModal}
-      </section>
+      </>
     );
   if (stage === "mode")
-    return (
-      <section className="admin-new-person-search-page">
-        <header className="admin-new-person-header">
-          <div>
-            <button
-              className="admin-new-person-back"
-              type="button"
-              onClick={() => setStage("search")}
-            >
-              ← {t("admin.newPersonBackSearch")}
-            </button>
-            <h1>{t("admin.newPersonTitle")}</h1>
-            <p>{t("admin.newPersonModeSubtitle")}</p>
-            <small className="admin-entry-mode-intro">
-              {t("admin.newPersonModeHelp")}
-            </small>
-          </div>
-          <ol
-            className="admin-mode-process"
-            aria-label={t("admin.newPersonModeSubtitle")}
-          >
-            <li className="complete">
-              <span>✓</span>
-              {t("admin.modeProcessSearch")}
-            </li>
-            <li className="active">
-              <span>2</span>
-              {t("admin.modeProcessMode")}
-            </li>
-            <li>
-              <span>3</span>
-              {t("admin.modeProcessEntry")}
-            </li>
-            <li>
-              <span>4</span>
-              {t("admin.modeProcessValidation")}
-            </li>
-          </ol>
-        </header>
-        <div className="admin-entry-mode-grid">
-          <section className="admin-entry-mode-card admin-entry-mode-card-guided">
-            <div className="admin-entry-mode-card-topline">
-              <span className="admin-entry-mode-recommended">
-                {t("admin.recommended")}
-              </span>
-            </div>
-            <div className="admin-entry-mode-hero">
-              <div>
-                <h2>{t("admin.guidedModeTitle")}</h2>
-                <p>{t("admin.guidedModeDescription")}</p>
-              </div>
-            </div>
-            <ul className="admin-entry-mode-checklist">
-              <li>✓ {t("admin.guidedIdentityFamily")}</li>
-              <li>✓ {t("admin.guidedProfilePhoto")}</li>
-              <li>✓ {t("admin.guidedPrivacyValidation")}</li>
-            </ul>
-            <span className="admin-entry-mode-meta">
-              {t("admin.modeGuidedSteps")}
-            </span>
-            <button
-              className="admin-button admin-entry-mode-primary"
-              onClick={() => setStage("guided")}
-              type="button"
-            >
-              {t("admin.guidedStart")} →
-            </button>
-          </section>
-          <section className="admin-entry-mode-card">
-            <div className="admin-entry-mode-hero">
-              <div>
-                <h2>{t("admin.groupedModeTitle")}</h2>
-                <p>{t("admin.groupedModeDescription")}</p>
-              </div>
-            </div>
-            <ul className="admin-entry-mode-checklist">
-              <li>✓ {t("admin.modeGroupedBenefitOne")}</li>
-              <li>✓ {t("admin.modeGroupedBenefitTwo")}</li>
-              <li>✓ {t("admin.modeGroupedBenefitThree")}</li>
-            </ul>
-            <span className="admin-entry-mode-meta">
-              {t("admin.modeOnePage")}
-            </span>
-            <button
-              className="admin-entry-mode-outline"
-              onClick={() => setStage("grouped")}
-              type="button"
-            >
-              {t("admin.groupedStart")}
-            </button>
-          </section>
-        </div>
-      </section>
-    );
+    return <PersonModeScreen t={t} onBack={() => setStage("search")}
+      onGuided={() => setStage("guided")} onGrouped={() => setStage("grouped")} />;
   if (stage === "grouped")
     return (
-      <section className="admin-guided-page admin-grouped-page">
+      <section className="admin-guided-page admin-grouped-page person-identity-grouped">
         <header className="admin-new-person-header">
           <div>
             <button className="admin-new-person-back" type="button" onClick={() => setStage("mode")}>
@@ -1408,7 +761,8 @@ export function PersonneNouvellePage() {
             <p>{t("admin.groupedModeDescription")}</p>
           </div>
         </header>
-        <GroupedSheet
+        <GroupedSheet identitySections={identitySections} profileSections={profileSections} reviewSections={reviewSections}
+          pendingFamily={Boolean(pendingFamily)}
           draft={draft} setDraft={setDraft} t={t} language={language}
           sexes={sexes} statuts={statuts} liens={liens} pays={pays} regions={regions} villes={villes}
           razambes={razambes} taranakas={taranakas} sampanas={sampanas} types={types}
@@ -1420,70 +774,15 @@ export function PersonneNouvellePage() {
           availableActivities={availableActivities} availableSkills={availableSkills} availableInterests={availableInterests} displayCatalog={displayCatalog}
           photoPreview={photoPreview} openModal={openModal} onCreate={createComplete} creating={creatingComplete} createdId={createdId} createError={createError} openBranchCreate={openBranchCreate} branchCreateHint={branchCreateHint}
         />
-        {modal && <RelationModal t={t} step={modalStep} setStep={setModalStep} query={relationQuery} setQuery={setRelationQuery} results={relationResults} searched={relationSearched} search={relationSearch} selected={selected} setSelected={setSelected} types={types} typeId={typeId} setTypeId={setTypeId} error={relationError} provisional={provisional} setProvisional={setProvisional} sexes={sexes} statuts={statuts} language={language} creating={creatingProvisional} onCreate={createProvisional} onClose={() => setModal(false)} onAdd={addRelation} />}
+        {modal && <RelationModal t={t} step={modalStep} setStep={setModalStep} query={relationQuery} setQuery={setRelationQuery} results={relationResults} searched={relationSearched} searching={relationSearching} search={relationSearch} selected={selected} setSelected={setSelected} types={types} typeId={typeId} setTypeId={setTypeId} error={relationError} provisional={provisional} setProvisional={setProvisional} sexes={sexes} statuts={statuts} language={language} creating={creatingProvisional} onCreate={createProvisional} onClose={() => setModal(false)} onAdd={addRelation} />}
         {branchCreateModal}
       </section>
     );
-  return (
-    <section className="admin-new-person-search-page">
-      <header className="admin-new-person-header">
-        <div>
-          <Link className="admin-new-person-back" to="/personnes">
-            ← {t("admin.newPersonBack")}
-          </Link>
-          <h1>{t("admin.newPersonTitle")}</h1>
-          <p>{t("admin.newPersonSubtitle")}</p>
-        </div>
-        {stepper(1)}
-      </header>
-      <section className="admin-new-person-search-card">
-        <span className="admin-new-person-search-icon">
-          <SearchIcon />
-        </span>
-        <div className="admin-new-person-search-copy">
-          <h2>{t("admin.duplicateSearchTitle")}</h2>
-          <p>{t("admin.duplicateSearchDescription")}</p>
-        </div>
-        <form className="admin-new-person-search-form" onSubmit={search}>
-          <div className="admin-new-person-search-input">
-            <SearchIcon />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("admin.duplicateSearchPlaceholder")}
-            />
-          </div>
-          <button
-            className="admin-button admin-new-person-submit"
-            disabled={searching}
-          >
-            {t("admin.duplicateSearchAction")}
-          </button>
-        </form>
-        {error && <p className="admin-new-person-search-error">{error}</p>}
-      </section>
-      {searched && results.length === 0 && (
-        <section className="admin-new-person-empty-card">
-          <span className="admin-new-person-search-icon">
-            <SearchIcon />
-          </span>
-          <div>
-            <h2>{t("admin.duplicateEmptyTitle")}</h2>
-            <p>{t("admin.duplicateEmptyDescription")}</p>
-          </div>
-          <button
-            className="admin-button"
-            type="button"
-            onClick={() => setStage("mode")}
-          >
-            + {t("admin.duplicateCreate")}
-          </button>
-        </section>
-      )}
-      {searched && results.length > 0 && <Results results={results} t={t} />}
-    </section>
-  );
+  return <PersonSearchScreen t={t} progress={stepper(1)} query={query} setQuery={setQuery}
+    search={search} searching={searching} searched={searched} error={error} results={results}
+    onCreate={() => setStage("mode")} />;
 }
+
 function Field({
   label,
   value,
@@ -1511,31 +810,17 @@ function Field({
   );
 }
 function GroupedSheet(props: any) {
-  const { draft, setDraft, t, language, sexes, statuts, liens, pays, regions, villes, razambes, taranakas, sampanas, types, activities, skills, interests, domains, catalogLabel, deceased, isDeceasedStatus, activityDomain, setActivityDomain, activitySearch, setActivitySearch, skillSearch, setSkillSearch, interestSearch, setInterestSearch, activitiesExpanded, setActivitiesExpanded, skillsExpanded, setSkillsExpanded, interestsExpanded, setInterestsExpanded, availableActivities, availableSkills, availableInterests, displayCatalog, photoPreview, openModal, onCreate, creating, createdId, createError, openBranchCreate, branchCreateHint } = props;
-  const update = (key: string, value: string) => setDraft((d: Draft) => ({ ...d, [key]: value }));
-  const addActivity = (id: string) => setDraft((d: Draft) => d.activites.length >= 20 ? d : ({ ...d, activites: [...d.activites, { id_activite:id, lieu_travail:null, etude_en_cours:null, formations:null, experience_anterieur:null, diplome_ou_apprentissage:null }] }));
+  const {t,onCreate,creating,createdId,createError,identitySections,profileSections,reviewSections} = props;
   return <>
-    <section className="admin-guided-card"><h2>1. {t("admin.guidedSituation")}</h2><div className="admin-guided-fields four">
-      {[["nom","registration.newForm.name",true],["prenom","registration.newForm.firstName"],["nom_usage","registration.newForm.usageName"],["autres_appellations","registration.newForm.aliases"]].map(([key,label,required]: any) => <Field key={key} label={t(label)} required={required} value={draft[key]} onChange={(v) => update(key,v)} />)}
-      <Select label={t("registration.newForm.sex")} value={draft.id_sexe} onChange={(v) => update("id_sexe",v)} options={sexes.map((x:any)=>[x.id,refLabel(x,language)])}/>
-      <Select label={t("registration.newForm.status")} value={draft.id_statut} onChange={(v) => setDraft((d:Draft)=>({...d,id_statut:v,...(isDeceasedStatus(v)?{}:{date_deces:"",annee_deces:""})}))} options={statuts.map((x:any)=>[x.id,refLabel(x,language)])}/>
-      <Field label={t("registration.newForm.birthDate")} type="date" value={draft.date_naissance} onChange={(v)=>update("date_naissance",v)}/><Field label={t("registration.newForm.birthYear")} type="number" value={draft.annee_naissance} onChange={(v)=>update("annee_naissance",v)}/><Field label={t("registration.newForm.birthPlace")} value={draft.lieu_naissance} onChange={(v)=>update("lieu_naissance",v)}/>
-      {deceased && <><Field label={t("registration.newForm.deathDate")} type="date" value={draft.date_deces} onChange={(v)=>update("date_deces",v)}/><Field label={t("registration.newForm.deathYear")} type="number" value={draft.annee_deces} onChange={(v)=>update("annee_deces",v)}/></>}
-    </div></section>
-    <section className="admin-guided-card"><h2>2. {t("admin.guidedCoordinates")}</h2><div className="admin-guided-fields four">
-      <Field label={t("registration.newForm.address")} value={draft.adresse} onChange={(v)=>update("adresse",v)}/><Select label={t("registration.newForm.country")} value={draft.id_pays} onChange={(v)=>setDraft((d:Draft)=>({...d,id_pays:v,id_region:"",id_ville:""}))} options={pays.map((x:any)=>[x.id,x.nom])}/><Select label={t("registration.newForm.region")} value={draft.id_region} disabled={!draft.id_pays} onChange={(v)=>setDraft((d:Draft)=>({...d,id_region:v,id_ville:""}))} options={regions.filter((x:any)=>x.id_pays===draft.id_pays).map((x:any)=>[x.id,x.nom])}/><Select label={t("registration.newForm.city")} value={draft.id_ville} disabled={!draft.id_region} onChange={(v)=>update("id_ville",v)} options={villes.filter((x:any)=>x.id_region===draft.id_region).map((x:any)=>[x.id,x.nom])}/>
-      {[['telephone','registration.newForm.phone'],['whatsapp','registration.newForm.whatsapp'],['email','registration.newForm.email'],['facebook','registration.newForm.facebook'],['lien_facebook','registration.newForm.facebookLink']].map(([key,label])=><Field key={key} label={t(label)} value={draft[key]} onChange={(v)=>update(key,v)}/>)}</div><Select label={t("registration.newForm.link")} value={draft.id_lien} onChange={(v)=>update("id_lien",v)} options={liens.map((x:any)=>[x.id,refLabel(x,language)])}/></section>
-    <section className="admin-guided-card"><h2>3. {t("admin.guidedFamily")}</h2><div className="admin-guided-family"><section><div className="admin-guided-fields three"><div className="admin-guided-branch-field"><Select label={t("admin.razambe")} value={draft.id_razambe} onChange={(v)=>setDraft((d:Draft)=>({...d,id_razambe:v,id_taranaka:"",id_sampana:""}))} options={razambes.map((x:any)=>[x.id,x.nom])}/><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addRazambe")} onClick={()=>openBranchCreate("RAZAMBE")}>{t("admin.branchAdd")}</button></div><div className="admin-guided-branch-field"><Select label={t("admin.taranaka")} value={draft.id_taranaka} disabled={!draft.id_razambe} onChange={(v)=>setDraft((d:Draft)=>({...d,id_taranaka:v,id_sampana:""}))} options={taranakas.map((x:any)=>[x.id,x.nom])}/><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addTaranaka")} onClick={()=>openBranchCreate("TARANAKA")}>{t("admin.branchAdd")}</button></div><div className="admin-guided-branch-field"><Select label={t("admin.sampana")} value={draft.id_sampana} disabled={!draft.id_taranaka} onChange={(v)=>update("id_sampana",v)} options={sampanas.map((x:any)=>[x.id,x.nom])}/><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addSampana")} onClick={()=>openBranchCreate("SAMPANA")}>{t("admin.branchAdd")}</button></div></div>{branchCreateHint&&<p className="person-edit-branch-hint" role="status">{branchCreateHint}</p>}</section><section className="admin-guided-relations"><button className="admin-button" type="button" onClick={openModal}>+ {t("admin.addRelation")}</button><RelationTable relations={draft.relations} types={types} t={t} onRemove={(i)=>setDraft((d:Draft)=>({...d,relations:d.relations.filter((_:any,n:number)=>n!==i)}))}/></section></div></section>
-    <CatalogSection title={`4. ${t("registration.newForm.activities")}`} entries={availableActivities} expanded={activitiesExpanded} setExpanded={setActivitiesExpanded} search={activitySearch} setSearch={setActivitySearch} searchLabel={t("registration.newForm.searchActivity")} displayCatalog={displayCatalog} catalogLabel={catalogLabel} onAdd={addActivity} extra={<Select label={t("registration.newForm.domain")} value={activityDomain} onChange={setActivityDomain} options={domains.map((x:any)=>[x.id,catalogLabel(x)])}/>} selected={draft.activites.map((a:any,i:number)=><article className="admin-profile-selected" key={a.id_activite}><b>{catalogLabel(activities.find((x:any)=>x.id===a.id_activite)||{traductions:[]})}</b><button type="button" onClick={()=>setDraft((d:Draft)=>({...d,activites:d.activites.filter((_:any,n:number)=>n!==i)}))}>{t("registration.newForm.remove")}</button>{['lieu_travail','etude_en_cours','formations','experience_anterieur','diplome_ou_apprentissage'].map((k)=><Field key={k} label={t(`registration.newForm.${({lieu_travail:'workPlace',etude_en_cours:'studies',formations:'training',experience_anterieur:'experience',diplome_ou_apprentissage:'diploma'} as any)[k]}`)} value={a[k]||''} onChange={(v)=>setDraft((d:Draft)=>({...d,activites:d.activites.map((z:any,n:number)=>n===i?{...z,[k]:v}:z)}))}/>)}</article>)}/>
-    <CatalogSection title={`5. ${t("registration.newForm.competences")}`} entries={availableSkills} expanded={skillsExpanded} setExpanded={setSkillsExpanded} search={skillSearch} setSearch={setSkillSearch} searchLabel={t("registration.newForm.searchSkill")} displayCatalog={displayCatalog} catalogLabel={catalogLabel} onAdd={(id:string)=>setDraft((d:Draft)=>({...d,competences:[...d.competences,{id_competence:id,partageable:false}]}))} selected={draft.competences.map((x:any,i:number)=><article className="admin-profile-selected" key={x.id_competence}><b>{catalogLabel(skills.find((s:any)=>s.id===x.id_competence)||{traductions:[]})}</b><label><input type="checkbox" checked={x.partageable} onChange={(e)=>setDraft((d:Draft)=>({...d,competences:d.competences.map((z:any,n:number)=>n===i?{...z,partageable:e.target.checked}:z)}))}/>{x.partageable?t("registration.newForm.shareable"):t("registration.newForm.notShareable")}</label><button type="button" onClick={()=>setDraft((d:Draft)=>({...d,competences:d.competences.filter((_:any,n:number)=>n!==i)}))}>{t("registration.newForm.remove")}</button></article>)}/>
-    <CatalogSection title={`6. ${t("registration.newForm.interests")}`} entries={availableInterests} expanded={interestsExpanded} setExpanded={setInterestsExpanded} search={interestSearch} setSearch={setInterestSearch} searchLabel={t("registration.newForm.searchInterest")} displayCatalog={displayCatalog} catalogLabel={catalogLabel} onAdd={(id:string)=>setDraft((d:Draft)=>({...d,centres:[...d.centres,{id_centre_interet:id}]}))} selected={draft.centres.map((x:any,i:number)=><article className="admin-profile-selected" key={x.id_centre_interet}><b>{catalogLabel(interests.find((s:any)=>s.id===x.id_centre_interet)||{traductions:[]})}</b><button type="button" onClick={()=>setDraft((d:Draft)=>({...d,centres:d.centres.filter((_:any,n:number)=>n!==i)}))}>{t("registration.newForm.remove")}</button></article>)}/>
-    <section className="admin-guided-card"><h2>7. {t("admin.photo")}</h2>{draft.photo&&photoPreview?<div className="admin-local-photo-preview"><img src={photoPreview} alt=""/><div><b>{draft.photo.name}</b><small>{formatFileSize(draft.photo.size)}</small><button type="button" onClick={()=>setDraft((d:Draft)=>({...d,photo:null}))}>{t("registration.newForm.remove")}</button></div></div>:<label className="admin-photo-unavailable"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e)=>{const f=e.target.files?.[0];if(f&&isSupportedPhoto(f))setDraft((d:Draft)=>({...d,photo:f}))}}/><b>{t("admin.addPhoto")}</b><small>{t("admin.photoFormats")}</small></label>}</section>
-    <section className="admin-guided-card"><h2>8. {t("admin.guidedPrivacyValidation")}</h2><div className="admin-privacy-grid">{(['email','facebook','telephone','whatsapp','adresse','photo'] as const).map((key)=><fieldset key={key}><legend>{t(key==='photo'?'admin.photo':`registration.newForm.${key==='telephone'?'phone':key}`)}</legend>{(['PRIVE','MEMBRES'] as const).map((value)=><label key={value}><input type="radio" name={key} checked={draft.confidentialite[key]===value} onChange={()=>setDraft((d:Draft)=>({...d,confidentialite:{...d.confidentialite,[key]:value}}))}/>{value}</label>)}</fieldset>)}</div></section>
-    <section className="admin-guided-card"><h2>9. {t("admin.completeReview")}</h2><p>{t("admin.completeReviewHelp")}</p>{createdId?<Link className="admin-button" to={`/personnes/${createdId}`}>{t("admin.duplicateView")}</Link>:<button className="admin-button" type="button" disabled={creating} onClick={onCreate}>{creating?t("admin.completeCreating"):t("admin.completeCreate")}</button>}{createError&&<p className="admin-new-person-search-error">{createError}</p>}</section>
+    {identitySections}
+    {profileSections}
+    {reviewSections}
+    <section className="person-review-final">{createdId?<Link className="admin-button" to={`/personnes/${createdId}`}>{t("admin.duplicateView")}</Link>:<button className="admin-button" type="button" disabled={creating} aria-busy={creating} onClick={onCreate}>{creating?t("admin.completeCreating"):t("admin.completeCreate")}</button>}{createError&&<p className="admin-new-person-search-error" role="alert">{createError}</p>}</section>
   </>;
 }
-function CatalogSection({title,entries,expanded,setExpanded,search,setSearch,searchLabel,displayCatalog,catalogLabel,onAdd,selected,extra}:any){const {t}=useLanguage();return <section className="admin-profile-block"><h2>{title}</h2><div className="admin-profile-grid"><div>{extra}<Field label={searchLabel} value={search} onChange={setSearch}/><div className={`admin-catalog-list ${expanded||search.trim()?'expanded':''}`}>{displayCatalog(entries,expanded,search).map((x:any)=><button type="button" className="reference-chip" key={x.id} onClick={()=>onAdd(x.id)}>+ {catalogLabel(x)}</button>)}</div>{!search.trim()&&entries.length>6&&<button className="admin-catalog-toggle" type="button" onClick={()=>setExpanded(!expanded)}>{expanded?t("admin.seeLessCompact"):`${t("admin.seeMoreCompact")} (${entries.length-6})`}</button>}</div><div>{selected}</div></div></section>}
 function CompleteReview({
+  grouped,
+  onEditSection,
   draft,
   t,
   language,
@@ -1555,6 +840,8 @@ function CompleteReview({
   onEditProfile,
   onPrivacy,
 }: {
+  grouped: boolean;
+  onEditSection?: (target: "identity" | "coordinates" | "activity" | "skill" | "interest" | "photo") => void;
   draft: Draft;
   t: (key: any) => string;
   language: string;
@@ -1602,10 +889,8 @@ function CompleteReview({
       .filter((x) => x !== "—")
       .join(" → ") || "—";
   return (
-    <>
-      <section className="admin-guided-card">
-        <h2>1. {t("registration.newForm.privacy")}</h2>
-        <p>{t("registration.newForm.privacyHelp")}</p>
+    <div className="pif-sections person-review-sections">
+      <IdentitySection kind="privacy" title={(grouped ? 8 : 1) + ". " + t("personReview.privacyTitle")} description={t("personReview.privacyHelp")}>
         <div className="admin-privacy-grid">
           {(
             [
@@ -1618,11 +903,12 @@ function CompleteReview({
             ] as const
           ).map(([key, name]) => (
             <fieldset key={key}>
-              <legend>{name}</legend>
-              {(["PRIVE", "MEMBRES"] as const).map((value) => (
+              <legend className="pv-legend">{name}</legend><div className={"pv-caption" + (key === "whatsapp" ? " pv-message" : "")} aria-hidden="true"><ReviewPrivacyIcon field={key} /><span>{name}</span></div>
+              <div className="pv-options">{(["PRIVE", "MEMBRES"] as const).map((value) => (
                 <label key={value}>
                   <input
                     type="radio"
+                    value={value}
                     name={key}
                     checked={draft.confidentialite[key] === value}
                     onChange={() => onPrivacy(key, value)}
@@ -1631,16 +917,14 @@ function CompleteReview({
                     ? t("registration.newForm.private")
                     : t("registration.newForm.members")}
                 </label>
-              ))}
+              ))}</div>
             </fieldset>
           ))}
         </div>
-      </section>
-      <section className="admin-guided-card">
-        <h2>2. {t("admin.completeReview")}</h2>
-        <p>{t("admin.completeReviewHelp")}</p>
+      </IdentitySection>
+      <IdentitySection kind="review" title={(grouped ? 9 : 2) + ". " + t("personReview.reviewTitle")} description={t("personReview.reviewHelp")}>
         <div className="admin-complete-summary">
-          <SummaryCard title={t("admin.identity")} onEdit={onEditIdentity}>
+          <SummaryCard kind="identity" title={t("personReview.identityTitle")} onEdit={onEditSection ? () => onEditSection("identity") : onEditIdentity}>
             <p>
               <b>{draft.nom}</b> {draft.prenom}
             </p>
@@ -1665,7 +949,7 @@ function CompleteReview({
               {draft.relations.length}
             </p>
           </SummaryCard>
-          <SummaryCard title={t("admin.contact")} onEdit={onEditIdentity}>
+          <SummaryCard kind="coordinates" title={t("admin.contact")} onEdit={onEditSection ? () => onEditSection("coordinates") : onEditIdentity}>
             <p>
               {[
                 draft.adresse,
@@ -1688,9 +972,9 @@ function CompleteReview({
                 .join(" · ") || "—"}
             </p>
           </SummaryCard>
-          <SummaryCard
-            title={`${t("registration.newForm.activities")} (${draft.activites.length})`}
-            onEdit={onEditProfile}
+          <SummaryCard kind="activity"
+            title={`${t("personProfile.activityTitle")} (${draft.activites.length})`}
+            onEdit={onEditSection ? () => onEditSection("activity") : onEditProfile}
           >
             <p>
               {draft.activites
@@ -1704,9 +988,9 @@ function CompleteReview({
                 .join(", ") || "—"}
             </p>
           </SummaryCard>
-          <SummaryCard
+          <SummaryCard kind="skill"
             title={`${t("registration.newForm.competences")} (${draft.competences.length})`}
-            onEdit={onEditProfile}
+            onEdit={onEditSection ? () => onEditSection("skill") : onEditProfile}
           >
             <p>
               {draft.competences
@@ -1717,9 +1001,9 @@ function CompleteReview({
                 .join(", ") || "—"}
             </p>
           </SummaryCard>
-          <SummaryCard
+          <SummaryCard kind="interest"
             title={`${t("registration.newForm.interests")} (${draft.centres.length})`}
-            onEdit={onEditProfile}
+            onEdit={onEditSection ? () => onEditSection("interest") : onEditProfile}
           >
             <p>
               {draft.centres
@@ -1733,7 +1017,7 @@ function CompleteReview({
                 .join(", ") || "—"}
             </p>
           </SummaryCard>
-          <SummaryCard title={t("admin.photo")} onEdit={onEditProfile}>
+          <SummaryCard kind="photo" title={t("admin.photo")} onEdit={onEditSection ? () => onEditSection("photo") : onEditProfile}>
             {photoPreview ? (
               <img className="admin-complete-photo" src={photoPreview} alt="" />
             ) : (
@@ -1741,44 +1025,33 @@ function CompleteReview({
             )}
           </SummaryCard>
         </div>
-      </section>
-    </>
+      </IdentitySection>
+    </div>
   );
 }
 function SummaryCard({
+  kind,
   title,
   onEdit,
   children,
 }: {
+  kind: "identity" | "coordinates" | "activity" | "skill" | "interest" | "photo";
   title: string;
   onEdit: () => void;
   children: ReactNode;
 }) {
   const { t } = useLanguage();
+  const Icon = {identity: UserRound, coordinates: MapPin, activity: BriefcaseBusiness, skill: Award, interest: Star, photo: Image}[kind];
   return (
     <article className="admin-complete-card">
-      <header>
+      <header><span className="pv-summary-icon"><Icon size={22} aria-hidden="true" /></span>
         <h3>{title}</h3>
         <button type="button" onClick={onEdit}>
-          {t("admin.edit")}
+          <PencilLine size={16} aria-hidden="true" />{t("admin.edit")}
         </button>
       </header>
       {children}
     </article>
-  );
-}
-function ProfileBlock({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="admin-guided-card admin-profile-block">
-      <h2>{title}</h2>
-      {children}
-    </section>
   );
 }
 function Select({
@@ -1812,32 +1085,15 @@ function Select({
     </label>
   );
 }
-function Results({
-  results,
-  t,
-}: {
-  results: PersonneRecherchee[];
-  t: (key: any) => string;
-}) {
-  return (
-    <section className="admin-new-person-results-card">
-      <h2>
-        {t("admin.duplicateResults").replace("{count}", String(results.length))}
-      </h2>
-      {results.map((p) => (
-        <article className="admin-new-person-result" key={p.id}>
-          <span className="admin-new-person-result-avatar">{initials(p)}</span>
-          <div className="admin-new-person-result-identity">
-            <h3>{text(p)}</h3>
-            <p>{p.lieu_naissance ?? ""}</p>
-          </div>
-          <Link className="admin-new-person-view" to={`/personnes/${p.id}`}>
-            {t("admin.duplicateView")}
-          </Link>
-        </article>
-      ))}
-    </section>
-  );
+function Results({results,t,onProvisional,onSelect}: {results: PersonneRecherchee[];t: ReturnType<typeof useLanguage>["t"];onProvisional: () => void;onSelect: (person: PersonneRecherchee) => void}) {
+  return <section className="ps-results pr-results">
+    <header className="ps-results-header"><h2><span className="ps-list-icon"><List size={24} aria-hidden="true" /></span>{t("admin.duplicateResults").replace("{count}",String(results.length))}</h2><button type="button" className="ps-create" onClick={onProvisional}><Plus size={20} aria-hidden="true" />{t("admin.relationCreateStep")}</button></header>
+    <p className="ps-info"><Info size={20} aria-hidden="true" /><span>{t(results.length === 1 ? "personRelation.resultsInfoOne" : "personRelation.resultsInfoMany")}</span></p>
+    <div className="ps-result-list">{results.map(person => <article className="pr-result" key={person.id}>
+      <div className="ps-result"><span className="ps-avatar" aria-hidden="true">{initials(person)}</span><div className="ps-identity"><h3>{text(person)}</h3>{person.lieu_naissance && <p>{person.lieu_naissance}</p>}</div><Link className="ps-view" to={"/personnes/" + person.id}><Eye size={20} aria-hidden="true" />{t("admin.duplicateView")}</Link></div>
+      <button type="button" className="pr-select" onClick={() => onSelect(person)}>{t("admin.select")} — {text(person)}</button>
+    </article>)}</div>
+  </section>;
 }
 function RelationTable({
   relations,
@@ -1881,6 +1137,7 @@ function RelationModal({
   setQuery,
   results,
   searched,
+  searching,
   search,
   selected,
   setSelected,
@@ -1898,13 +1155,14 @@ function RelationModal({
   onClose,
   onAdd,
 }: {
-  t: (key: any) => string;
+  t: ReturnType<typeof useLanguage>["t"];
   step: RelationModalStep;
   setStep: (s: RelationModalStep) => void;
   query: string;
   setQuery: (v: string) => void;
   results: PersonneRecherchee[];
   searched: boolean;
+  searching: boolean;
   search: (e: FormEvent) => void;
   selected: PersonneRecherchee | null;
   setSelected: (p: PersonneRecherchee) => void;
@@ -1922,89 +1180,37 @@ function RelationModal({
   onClose: () => void;
   onAdd: () => void;
 }) {
-  return (
-    <div className="admin-relation-overlay" role="dialog" aria-modal="true">
-      <section className="admin-relation-modal">
-        <header>
-          <div>
-            <h2>{t("admin.relationModalTitle")}</h2>
-            <p>{t("admin.relationModalHelp")}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("admin.closeMenu")}
-          >
-            ×
-          </button>
-        </header>
-        <ol className="admin-relation-stepper">
-          <li className={step === "search" ? "active" : ""}>
-            <span>1</span>
-            {t("admin.newPersonStepSearch")}
-          </li>
-          <li className={step === "provisional" ? "active" : ""}>
-            <span>2</span>
-            {t("admin.relationCreateStep")}
-          </li>
-          <li className={step === "define" ? "active" : ""}>
-            <span>3</span>
-            {t("admin.relationDefineStep")}
-          </li>
-        </ol>
-        {step === "search" && (
-          <div className="admin-relation-modal-body">
-            <h3>1. {t("admin.relationSearchTitle")}</h3>
-            <p>{t("admin.relationSearchHelp")}</p>
-            <form className="admin-new-person-search-form" onSubmit={search}>
-              <div className="admin-new-person-search-input">
-                <SearchIcon />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t("admin.duplicateSearchPlaceholder")}
-                />
-              </div>
-              <button className="admin-button">
-                {t("admin.duplicateSearchAction")}
-              </button>
-            </form>
-            {results.length > 0 && <Results results={results} t={t} />}{" "}
-            {results.length > 0 && (
-              <div className="admin-modal-select-list">
-                {results.map((p) => (
-                  <button
-                    type="button"
-                    key={p.id}
-                    onClick={() => {
-                      setSelected(p);
-                      setStep("define");
-                    }}
-                  >
-                    {t("admin.select")} — {text(p)}
-                  </button>
-                ))}
-              </div>
-            )}
-            {searched && results.length === 0 && (
-              <div className="admin-provisional-empty">
-                <h3>{t("admin.relationNoResult")}</h3>
-                <p>{t("admin.relationNoResultHelp")}</p>
-                <button
-                  type="button"
-                  className="admin-entry-mode-outline"
-                  onClick={() => setStep("provisional")}
-                >
-                  + {t("admin.relationCreateStep")}
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-        {step === "provisional" && (
-          <div className="admin-relation-modal-body">
-            <h3>2. {t("admin.provisionalTitle")}</h3>
-            <p>{t("admin.provisionalHelp")}</p>
+  const dialog = useRef<HTMLElement>(null);
+  const usedProvisional = useRef(false);
+  useEffect(() => { const previous = document.activeElement as HTMLElement | null; return () => previous?.focus(); }, []);
+  useEffect(() => { (dialog.current?.querySelector<HTMLElement>("input,select") ?? dialog.current?.querySelector<HTMLElement>("button"))?.focus(); }, [step]);
+  const completed = searched && !searching && !error;
+  const openProvisional = () => { usedProvisional.current = true; setStep("provisional"); };
+  return <div className="person-relation-overlay" role="dialog" aria-modal="true" aria-labelledby="person-relation-title" aria-describedby="person-relation-help">
+    <section ref={dialog} className="person-search-screen person-relation-dialog" onKeyDown={event => {
+      if (event.key === "Escape") onClose();
+      if (event.key !== "Tab") return;
+      const controls = Array.from(dialog.current?.querySelectorAll<HTMLElement>("button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]") ?? []);
+      const first=controls[0],last=controls.at(-1);
+      if(event.shiftKey && document.activeElement===first){event.preventDefault();last?.focus();}
+      else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first?.focus();}
+    }}>
+      <header className="pr-header"><div><h2 id="person-relation-title">{t("admin.relationModalTitle")}</h2><p id="person-relation-help">{t("admin.relationModalHelp")}</p></div><button type="button" className="pr-close" onClick={onClose} aria-label={t("admin.closeMenu")}><X size={22} aria-hidden="true" /></button></header>
+      <ol className="pr-progress">
+        <li className={step === "search" ? "active" : "complete"} aria-current={step === "search" ? "step" : undefined}><span>{step === "search" ? 1 : <Check size={20} aria-hidden="true" />}</span>{t("admin.newPersonStepSearch")}</li>
+        <li className={step === "provisional" ? "active" : step === "define" && usedProvisional.current ? "complete" : ""} aria-current={step === "provisional" ? "step" : undefined}><span>{step === "define" && usedProvisional.current ? <Check size={20} aria-hidden="true" /> : 2}</span>{t("admin.relationCreateStep")}</li>
+        <li className={step === "define" ? "active" : ""} aria-current={step === "define" ? "step" : undefined}><span>3</span>{t("admin.relationDefineStep")}</li>
+      </ol>
+      <div className="pr-body">
+        {step === "search" && <>
+          <section className="ps-search"><span className="ps-search-icon"><Search size={30} aria-hidden="true" /></span><div className="ps-search-copy"><h3>1. {t("admin.relationSearchTitle")}</h3><p>{t("admin.relationSearchHelp")}</p></div>
+            <form className="ps-search-form" onSubmit={search} aria-busy={searching}><div className="ps-input"><Search size={21} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} aria-label={t("admin.duplicateSearchPlaceholder")} placeholder={t("admin.duplicateSearchPlaceholder")} /></div><button className="ps-search-button" disabled={searching}><Search size={20} aria-hidden="true" />{searching ? t("personSearch.loading") : t("admin.duplicateSearchAction")}</button></form>
+            {searching && <p className="ps-status" role="status">{t("personSearch.loading")}</p>}
+          </section>
+          {completed && (results.length ? <Results results={results} t={t} onProvisional={openProvisional} onSelect={person => {usedProvisional.current=false;setSelected(person);setStep("define");}} /> : <section className="ps-empty"><span className="ps-search-icon"><Search size={28} aria-hidden="true" /></span><div><h3>{t("admin.relationNoResult")}</h3><p>{t("admin.relationNoResultHelp")}</p></div><button type="button" className="ps-create" onClick={openProvisional}><Plus size={20} aria-hidden="true" />{t("admin.relationCreateStep")}</button></section>)}
+        </>}
+        {step === "provisional" && <>
+          <div className="pr-stage-band"><span><UserPlus size={26} aria-hidden="true" /></span><div><h3>2. {t("admin.provisionalTitle")}</h3><p>{t("admin.provisionalHelp")}</p></div></div>
             <div className="admin-guided-fields two">
               <Field
                 label={t("registration.newForm.name")}
@@ -2069,48 +1275,609 @@ function RelationModal({
                 }
               />
             </div>
-            {error && <p className="admin-new-person-search-error">{error}</p>}
-            <button
-              className="admin-button"
-              type="button"
-              disabled={creating}
-              onClick={onCreate}
-            >
-              {t("admin.provisionalCreate")} →
-            </button>
-          </div>
-        )}
-        {step === "define" && selected && (
-          <div className="admin-relation-modal-body">
-            <h3>
-              {t("admin.selectedPerson")} : {text(selected)}
-            </h3>
-            <Select
-              label={t("admin.relationType")}
-              value={typeId}
-              onChange={setTypeId}
-              options={types.map((x) => [x.id, x.libelle ?? "—"])}
+
+          <footer className="pr-footer pr-single"><button type="button" className="pr-primary" disabled={creating} aria-busy={creating} onClick={onCreate}>{t("admin.provisionalCreate")}<ArrowRight size={20} aria-hidden="true" /></button></footer>
+        </>}
+        {step === "define" && selected && <>
+          <div className="pr-stage-band"><span><Network size={26} aria-hidden="true" /></span><h3>3. {t("admin.relationDefineStep")}</h3></div>
+          <div className="pr-selected"><span className="ps-avatar" aria-hidden="true">{initials(selected)}</span><div><small>{t("admin.selectedPerson")}</small><h3>{text(selected)}</h3>{selected.lieu_naissance && <p>{selected.lieu_naissance}</p>}</div></div>
+          <Select label={t("admin.relationType")} value={typeId} onChange={setTypeId} options={types.map(item => [item.id,item.libelle ?? "—"])} />
+          <footer className="pr-footer"><button type="button" className="pr-secondary" onClick={() => setStep("search")}><ArrowLeft size={20} aria-hidden="true" />{t("admin.back")}</button><button type="button" className="pr-primary" disabled={!typeId} onClick={onAdd}><Plus size={20} aria-hidden="true" />{t("admin.relationAdd")}</button></footer>
+        </>}
+        {error && <p className="pr-error" role="alert">{error}</p>}
+      </div>
+    </section>
+  </div>;
+}
+
+interface PersonIdentitySectionsProps {
+  draft: Draft; setDraft: Dispatch<SetStateAction<Draft>>;
+  update: (key: Exclude<keyof Draft, "relations">, value: string) => void;
+  t: ReturnType<typeof useLanguage>["t"]; language: string;
+  sexes: SexeReference[]; statuts: StatutReference[]; liens: LienReference[];
+  pays: PaysReference[]; regions: RegionReference[]; villes: VilleReference[];
+  razambes: ElementReference[]; taranakas: ElementReference[]; sampanas: ElementReference[];
+  types: TypeRelation[]; pendingFamily: boolean; deceased: boolean;
+  isDeceasedStatus: (id: string) => boolean;
+  openBranchCreate: (type: BranchType) => void; openModal: () => void;
+  branchCreateHint: string | null; emailType: "text" | "email";
+}
+function PersonIdentitySections({draft,setDraft,update,t,language,sexes,statuts,liens,pays,regions,villes,razambes,taranakas,sampanas,types,pendingFamily,deceased,isDeceasedStatus,openBranchCreate,openModal,branchCreateHint,emailType}: PersonIdentitySectionsProps) {
+  return <div className="pif-sections">        <IdentitySection kind="identity" title={"1. " + t("admin.guidedSituation")} description={t("admin.guidedSituationHelp")}>
+          <div className="admin-guided-fields four">
+            <IdentityControl icon="person"><Field
+              label={t("registration.newForm.name")}
+              required
+              value={draft.nom}
+              onChange={(v) => update("nom", v)}
+            /></IdentityControl>
+            <IdentityControl icon="person"><Field
+              label={t("registration.newForm.firstName")}
+              value={draft.prenom}
+              onChange={(v) => update("prenom", v)}
+            /></IdentityControl>
+            <IdentityControl icon="tag"><Field
+              label={t("registration.newForm.usageName")}
+              value={draft.nom_usage}
+              onChange={(v) => update("nom_usage", v)}
+            /></IdentityControl>
+            <IdentityControl icon="tag"><Field
+              label={t("registration.newForm.aliases")}
+              value={draft.autres_appellations}
+              onChange={(v) => update("autres_appellations", v)}
+            /></IdentityControl>
+            <IdentityControl icon="sex"><Select
+              label={t("registration.newForm.sex")}
+              value={draft.id_sexe}
+              onChange={(v) => update("id_sexe", v)}
+              options={sexes.map((x) => [x.id, refLabel(x, language)])}
+            /></IdentityControl>
+            <IdentityControl icon="status"><Select
+              label={t("registration.newForm.status")}
+              value={draft.id_statut}
+              onChange={(v) =>
+                setDraft((current) => ({
+                  ...current,
+                  id_statut: v,
+                  ...(isDeceasedStatus(v)
+                    ? {}
+                    : { date_deces: "", annee_deces: "" }),
+                }))
+              }
+              options={statuts.map((x) => [x.id, refLabel(x, language)])}
+            /></IdentityControl>
+            <Field
+              label={t("registration.newForm.birthDate")}
+              type="date"
+              value={draft.date_naissance}
+              onChange={(v) => update("date_naissance", v)}
             />
-            <footer>
-              <button
-                className="admin-entry-mode-outline"
-                type="button"
-                onClick={() => setStep("search")}
-              >
-                ← {t("admin.back")}
-              </button>
+            <IdentityControl icon="calendar"><Field
+              label={t("registration.newForm.birthYear")}
+              type="number"
+              value={draft.annee_naissance}
+              onChange={(v) => update("annee_naissance", v)}
+            /></IdentityControl>
+            <IdentityControl icon="location"><Field
+              label={t("registration.newForm.birthPlace")}
+              value={draft.lieu_naissance}
+              onChange={(v) => update("lieu_naissance", v)}
+            /></IdentityControl>
+          </div>
+          {deceased && (
+            <div className="admin-guided-fields two admin-death-fields">
+              <Field
+                label={t("registration.newForm.deathDate")}
+                type="date"
+                value={draft.date_deces}
+                onChange={(v) => update("date_deces", v)}
+              />
+              <IdentityControl icon="calendar"><Field
+                label={t("registration.newForm.deathYear")}
+                type="number"
+                value={draft.annee_deces}
+                onChange={(v) => update("annee_deces", v)}
+              /></IdentityControl>
+            </div>
+          )}
+        </IdentitySection>
+        <IdentitySection kind="coordinates" title={"2. " + t("admin.guidedCoordinates")} description={t("admin.guidedCoordinatesHelp")}>
+          <div className="admin-guided-fields four">
+            <IdentityControl icon="house"><Field
+              label={t("registration.newForm.address")}
+              value={draft.adresse}
+              onChange={(v) => update("adresse", v)}
+            /></IdentityControl>
+            <IdentityControl icon="globe"><Select
+              label={t("registration.newForm.country")}
+              value={draft.id_pays}
+              onChange={(v) =>
+                setDraft((c) => ({
+                  ...c,
+                  id_pays: v,
+                  id_region: "",
+                  id_ville: "",
+                }))
+              }
+              options={pays.map((x) => [x.id, x.nom])}
+            /></IdentityControl>
+            <IdentityControl icon="map"><Select
+              label={t("registration.newForm.region")}
+              value={draft.id_region}
+              onChange={(v) =>
+                setDraft((c) => ({ ...c, id_region: v, id_ville: "" }))
+              }
+              options={regions
+                .filter((x) => x.id_pays === draft.id_pays)
+                .map((x) => [x.id, x.nom])}
+              disabled={!draft.id_pays}
+            /></IdentityControl>
+            <IdentityControl icon="city"><Select
+              label={t("registration.newForm.city")}
+              value={draft.id_ville}
+              onChange={(v) => update("id_ville", v)}
+              options={villes
+                .filter((x) => x.id_region === draft.id_region)
+                .map((x) => [x.id, x.nom])}
+              disabled={!draft.id_region}
+            /></IdentityControl>
+            <IdentityControl icon="phone"><Field
+              label={t("registration.newForm.phone")}
+              value={draft.telephone}
+              onChange={(v) => update("telephone", v)}
+            /></IdentityControl>
+            <IdentityControl icon="message"><Field
+              label={t("registration.newForm.whatsapp")}
+              value={draft.whatsapp}
+              onChange={(v) => update("whatsapp", v)}
+            /></IdentityControl>
+            <IdentityControl icon="email"><Field
+              label={t("registration.newForm.email")}
+              type={emailType}
+              value={draft.email}
+              onChange={(v) => update("email", v)}
+            /></IdentityControl>
+            <IdentityControl icon="link"><Field
+              label={t("registration.newForm.facebook")}
+              value={draft.facebook}
+              onChange={(v) => update("facebook", v)}
+            /></IdentityControl>
+            <IdentityControl icon="link"><Field
+              label={t("registration.newForm.facebookLink")}
+              value={draft.lien_facebook}
+              onChange={(v) => update("lien_facebook", v)}
+            /></IdentityControl>
+          <div className="pif-link"><IdentityControl icon="family"><Select
+            label={t("registration.newForm.link")}
+            value={draft.id_lien}
+            onChange={(v) => update("id_lien", v)}
+            options={liens.map((x) => [x.id, refLabel(x, language)])}
+          /></IdentityControl></div>
+          </div>
+        </IdentitySection>
+        <IdentitySection kind="family" title={"3. " + t("admin.guidedFamily")} description={t("admin.guidedFamilyHelp")}>
+          <div className="admin-guided-family">
+            <section>
+              <h3>{t("admin.attachment")}</h3>
+              <div className="admin-guided-fields three">
+                <div className="admin-guided-branch-field"><IdentityControl icon="family"><Select
+                  label={t("admin.razambe")}
+                  value={draft.id_razambe}
+                  disabled={Boolean(pendingFamily)}
+                  onChange={(v) =>
+                    setDraft((c) => ({
+                      ...c,
+                      id_razambe: v,
+                      id_taranaka: "",
+                      id_sampana: "",
+                    }))
+                  }
+                  options={razambes.map((x) => [x.id, x.nom])}
+                /></IdentityControl><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addRazambe")} onClick={() => openBranchCreate("RAZAMBE")}>{t("admin.branchAdd")}</button></div>
+                <div className="admin-guided-branch-field"><IdentityControl icon="family"><Select
+                  label={t("admin.taranaka")}
+                  value={draft.id_taranaka}
+                  onChange={(v) =>
+                    setDraft((c) => ({ ...c, id_taranaka: v, id_sampana: "" }))
+                  }
+                  options={taranakas.map((x) => [x.id, x.nom])}
+                  disabled={!draft.id_razambe || Boolean(pendingFamily)}
+                /></IdentityControl><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addTaranaka")} onClick={() => openBranchCreate("TARANAKA")}>{t("admin.branchAdd")}</button></div>
+                <div className="admin-guided-branch-field"><IdentityControl icon="family"><Select
+                  label={t("admin.sampana")}
+                  value={draft.id_sampana}
+                  onChange={(v) => update("id_sampana", v)}
+                  options={sampanas.map((x) => [x.id, x.nom])}
+                  disabled={!draft.id_taranaka || Boolean(pendingFamily)}
+                /></IdentityControl><button type="button" className="admin-guided-branch-add" aria-label={t("admin.addSampana")} onClick={() => openBranchCreate("SAMPANA")}>{t("admin.branchAdd")}</button></div>
+              </div>
+              {branchCreateHint && <p className="person-edit-branch-hint" role="status">{branchCreateHint}</p>}
+            </section>
+            <section className="admin-guided-relations">
+              <div>
+                <h3>{t("admin.relationTitle")}</h3>
+                <p>{t("admin.relationHelp")}</p>
+              </div>
               <button
                 className="admin-button"
                 type="button"
-                disabled={!typeId}
-                onClick={onAdd}
+                onClick={openModal}
               >
-                {t("admin.relationAdd")}
+                + {t("admin.addRelation")}
               </button>
-            </footer>
+              <RelationTable
+                relations={draft.relations}
+                types={types}
+                onRemove={(index) =>
+                  setDraft((c) => ({
+                    ...c,
+                    relations: c.relations.filter((_, i) => i !== index),
+                  }))
+                }
+                t={t}
+              />
+            </section>
           </div>
-        )}
-      </section>
-    </div>
-  );
+        </IdentitySection>
+</div>;
+}
+
+interface PersonProfileSectionsProps {
+  draft: Draft; setDraft: Dispatch<SetStateAction<Draft>>; t: ReturnType<typeof useLanguage>["t"]; grouped: boolean;
+  domains: DomaineActivite[]; activities: Activite[]; skills: Competence[]; interests: CentreInteret[];
+  catalogLabel: (item: {traductions: {libelle: string;code_langue?: string}[]}) => string;
+  activityDomain: string; setActivityDomain: Dispatch<SetStateAction<string>>;
+  activitySearch: string; setActivitySearch: Dispatch<SetStateAction<string>>;
+  skillSearch: string; setSkillSearch: Dispatch<SetStateAction<string>>;
+  interestSearch: string; setInterestSearch: Dispatch<SetStateAction<string>>;
+  activitiesExpanded: boolean; setActivitiesExpanded: Dispatch<SetStateAction<boolean>>;
+  skillsExpanded: boolean; setSkillsExpanded: Dispatch<SetStateAction<boolean>>;
+  interestsExpanded: boolean; setInterestsExpanded: Dispatch<SetStateAction<boolean>>;
+  availableActivities: Activite[]; availableSkills: Competence[]; availableInterests: CentreInteret[];
+  displayCatalog: <T>(entries: T[],expanded: boolean,term: string) => T[];
+  remainingCount: (entries: unknown[]) => number; photoPreview: string | null;
+}
+function PersonProfileSections({draft,setDraft,t,grouped,domains,activities,skills,interests,catalogLabel,activityDomain,setActivityDomain,activitySearch,setActivitySearch,skillSearch,setSkillSearch,interestSearch,setInterestSearch,activitiesExpanded,setActivitiesExpanded,skillsExpanded,setSkillsExpanded,interestsExpanded,setInterestsExpanded,availableActivities,availableSkills,availableInterests,displayCatalog,remainingCount,photoPreview}: PersonProfileSectionsProps) {
+  return <div className="pif-sections person-profile-sections">        <IdentitySection kind="activity" title={(grouped ? 4 : 1) + ". " + t("personProfile.activityTitle")} description={t("personProfile.activityHelp")}>
+          <div className="admin-profile-grid">
+            <div>
+              <IdentityControl icon="domain"><Select
+                label={t("registration.newForm.domain")}
+                value={activityDomain}
+                onChange={setActivityDomain}
+                options={domains.map((x) => [x.id, catalogLabel(x)])}
+              /></IdentityControl>
+              <IdentityControl icon="search"><Field
+                label={t("registration.newForm.searchActivity")}
+                value={activitySearch}
+                onChange={setActivitySearch}
+              /></IdentityControl>
+              <div
+                className={`admin-catalog-list ${activitiesExpanded || activitySearch.trim() ? "expanded" : ""}`}
+              >
+                {displayCatalog(
+                  availableActivities,
+                  activitiesExpanded,
+                  activitySearch,
+                ).map((x) => (
+                  <button
+                    type="button"
+                    className="reference-chip"
+                    key={x.id}
+                    disabled={!grouped && draft.activites.length >= 20}
+                    onClick={() =>
+                      setDraft((d) => (grouped && d.activites.length >= 20 ? d : {
+                        ...d,
+                        activites: [
+                          ...d.activites,
+                          {
+                            id_activite: x.id,
+                            lieu_travail: null,
+                            etude_en_cours: null,
+                            formations: null,
+                            experience_anterieur: null,
+                            diplome_ou_apprentissage: null,
+                          },
+                        ],
+                      }))
+                    }
+                  >
+                    <Plus size={17} aria-hidden="true" />{catalogLabel(x)}
+                  </button>
+                ))}
+              </div>
+              {!activitySearch.trim() && availableActivities.length > 6 && (
+                <button
+                  className="admin-catalog-toggle"
+                  type="button"
+                  onClick={() => setActivitiesExpanded((value) => !value)}
+                >
+                  {activitiesExpanded
+                    ? t("admin.seeLessCompact")
+                    : `${t("admin.seeMoreCompact")} (${remainingCount(availableActivities)})`}
+                </button>
+              )}
+            </div>
+            <div>
+              {draft.activites.length === 0 && <p className="pp-empty">{t("personProfile.empty")}</p>}{draft.activites.map((a, i) => (
+                <article className="admin-profile-selected" key={a.id_activite}><header className="pp-selected-header"><BriefcaseBusiness size={20} aria-hidden="true" />
+                  <b>
+                    {catalogLabel(
+                      activities.find((x) => x.id === a.id_activite) ?? {
+                        traductions: [],
+                      },
+                    )}
+                  </b>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((d) => ({
+                        ...d,
+                        activites: d.activites.filter((_, n) => n !== i),
+                      }))
+                    }
+                  >
+                    <Trash2 size={16} aria-hidden="true" />{t("registration.newForm.remove")}
+                  </button></header>
+                  {(
+                    [
+                      "lieu_travail",
+                      "etude_en_cours",
+                      "formations",
+                      "experience_anterieur",
+                      "diplome_ou_apprentissage",
+                    ] as const
+                  ).map((k) => (
+                    <IdentityControl icon={({lieu_travail:"work",etude_en_cours:"study",formations:"training",experience_anterieur:"experience",diplome_ou_apprentissage:"award"} as const)[k]}><Field
+                      key={k}
+                      label={
+                        (
+                          {
+                            lieu_travail: t("registration.newForm.workPlace"),
+                            etude_en_cours: t("registration.newForm.studies"),
+                            formations: t("registration.newForm.training"),
+                            experience_anterieur: t(
+                              "registration.newForm.experience",
+                            ),
+                            diplome_ou_apprentissage: t(
+                              "registration.newForm.diploma",
+                            ),
+                          } as Record<string, string>
+                        )[k]
+                      }
+                      value={a[k] ?? ""}
+                      onChange={(v) =>
+                        setDraft((d) => ({
+                          ...d,
+                          activites: d.activites.map((z, n) =>
+                            n === i ? { ...z, [k]: v } : z,
+                          ),
+                        }))
+                      }
+                    /></IdentityControl>
+                  ))}
+                </article>
+              ))}
+            </div>
+          </div>
+        </IdentitySection>
+        <IdentitySection kind="skill" title={(grouped ? 5 : 2) + ". " + t("registration.newForm.competences")} description={t("personProfile.skillHelp")}>
+          <div className="admin-profile-grid">
+            <div>
+              <IdentityControl icon="search"><Field
+                label={t("registration.newForm.searchSkill")}
+                value={skillSearch}
+                onChange={setSkillSearch}
+              /></IdentityControl>
+              <div
+                className={`admin-catalog-list ${skillsExpanded || skillSearch.trim() ? "expanded" : ""}`}
+              >
+                {displayCatalog(
+                  availableSkills,
+                  skillsExpanded,
+                  skillSearch,
+                ).map((x) => (
+                  <button
+                    type="button"
+                    className="reference-chip"
+                    key={x.id}
+                    onClick={() =>
+                      setDraft((d) => ({
+                        ...d,
+                        competences: [
+                          ...d.competences,
+                          { id_competence: x.id, partageable: false },
+                        ],
+                      }))
+                    }
+                  >
+                    <Plus size={17} aria-hidden="true" />{catalogLabel(x)}
+                  </button>
+                ))}
+              </div>
+              {!skillSearch.trim() && availableSkills.length > 6 && (
+                <button
+                  className="admin-catalog-toggle"
+                  type="button"
+                  onClick={() => setSkillsExpanded((value) => !value)}
+                >
+                  {skillsExpanded
+                    ? t("admin.seeLessCompact")
+                    : `${t("admin.seeMoreCompact")} (${remainingCount(availableSkills)})`}
+                </button>
+              )}
+            </div>
+            <div>
+              {draft.competences.length === 0 && <p className="pp-empty">{t("personProfile.empty")}</p>}{draft.competences.map((x, i) => (
+                <article
+                  className="admin-profile-selected"
+                  key={x.id_competence}
+                ><header className="pp-selected-header"><Award size={20} aria-hidden="true" />
+                  <b>
+                    {catalogLabel(
+                      skills.find((s) => s.id === x.id_competence) ?? {
+                        traductions: [],
+                      },
+                    )}
+                  </b>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={x.partageable}
+                      onChange={(e) =>
+                        setDraft((d) => ({
+                          ...d,
+                          competences: d.competences.map((z, n) =>
+                            n === i
+                              ? { ...z, partageable: e.target.checked }
+                              : z,
+                          ),
+                        }))
+                      }
+                    />
+                    {x.partageable
+                      ? t("registration.newForm.shareable")
+                      : t("registration.newForm.notShareable")}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((d) => ({
+                        ...d,
+                        competences: d.competences.filter((_, n) => n !== i),
+                      }))
+                    }
+                  >
+                    <Trash2 size={16} aria-hidden="true" />{t("registration.newForm.remove")}
+                  </button></header>
+                </article>
+              ))}
+            </div>
+          </div>
+        </IdentitySection>
+        <IdentitySection kind="interest" title={(grouped ? 6 : 3) + ". " + t("registration.newForm.interests")} description={t("personProfile.interestHelp")}>
+          <div className="admin-profile-grid">
+            <div>
+              <IdentityControl icon="search"><Field
+                label={t("registration.newForm.searchInterest")}
+                value={interestSearch}
+                onChange={setInterestSearch}
+              /></IdentityControl>
+              <div
+                className={`admin-catalog-list ${interestsExpanded || interestSearch.trim() ? "expanded" : ""}`}
+              >
+                {displayCatalog(
+                  availableInterests,
+                  interestsExpanded,
+                  interestSearch,
+                ).map((x) => (
+                  <button
+                    type="button"
+                    className="reference-chip"
+                    key={x.id}
+                    onClick={() =>
+                      setDraft((d) => ({
+                        ...d,
+                        centres: [...d.centres, { id_centre_interet: x.id }],
+                      }))
+                    }
+                  >
+                    <Plus size={17} aria-hidden="true" />{catalogLabel(x)}
+                  </button>
+                ))}
+              </div>
+              {!interestSearch.trim() && availableInterests.length > 6 && (
+                <button
+                  className="admin-catalog-toggle"
+                  type="button"
+                  onClick={() => setInterestsExpanded((value) => !value)}
+                >
+                  {interestsExpanded
+                    ? t("admin.seeLessCompact")
+                    : `${t("admin.seeMoreCompact")} (${remainingCount(availableInterests)})`}
+                </button>
+              )}
+            </div>
+            <div>
+              {draft.centres.length === 0 && <p className="pp-empty">{t("personProfile.empty")}</p>}{draft.centres.map((x, i) => (
+                <article
+                  className="admin-profile-selected"
+                  key={x.id_centre_interet}
+                ><header className="pp-selected-header"><Star size={20} aria-hidden="true" />
+                  <b>
+                    {catalogLabel(
+                      interests.find((s) => s.id === x.id_centre_interet) ?? {
+                        traductions: [],
+                      },
+                    )}
+                  </b>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((d) => ({
+                        ...d,
+                        centres: d.centres.filter((_, n) => n !== i),
+                      }))
+                    }
+                  >
+                    <Trash2 size={16} aria-hidden="true" />{t("registration.newForm.remove")}
+                  </button></header>
+                </article>
+              ))}
+            </div>
+          </div>
+        </IdentitySection>
+        <IdentitySection kind="photo" title={(grouped ? 7 : 4) + ". " + t("admin.photo")} description={t("personProfile.photoHelp")}>
+          <p className="admin-profile-help">{t("admin.guidedPhotoHelp")}</p>
+          {draft.photo && photoPreview ? (
+            <div className="admin-local-photo-preview">
+              <img src={photoPreview} alt="" />
+              <div>
+                <b>{draft.photo.name}</b>
+                <small>{formatFileSize(draft.photo.size)}</small>
+                <label className="admin-entry-mode-outline">
+                  <Upload size={17} aria-hidden="true" />{t("admin.photoReplace")}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      if (file && isSupportedPhoto(file))
+                        setDraft((current) => ({ ...current, photo: file }));
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="admin-photo-remove"
+                  onClick={() =>
+                    setDraft((current) => ({ ...current, photo: null }))
+                  }
+                >
+                  <Trash2 size={16} aria-hidden="true" />{t("registration.newForm.remove")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <label className="admin-photo-unavailable"><Camera size={32} aria-hidden="true" />
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  if (file && isSupportedPhoto(file))
+                    setDraft((current) => ({ ...current, photo: file }));
+                }}
+              />
+              <b>{t("admin.addPhoto")}</b>
+              <small>{t("admin.photoFormats")}</small>
+            </label>
+          )}
+        </IdentitySection>
+</div>;
+}
+
+function ReviewPrivacyIcon({field}: {field: keyof Confidentialite}) {
+  const Icon = {email: Mail, telephone: Phone, whatsapp: MessageCircle, facebook: Link2, adresse: House, photo: Image}[field];
+  return <Icon size={23} />;
 }

@@ -1,0 +1,63 @@
+/* Only the relation wizard; common frame/search/result styles come from PersonSearchScreen.css. */
+.person-relation-overlay { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgb(15 23 42 / 45%); }
+.person-relation-dialog.person-search-screen { width: min(1120px,100%); max-width: 100%; max-height: 92dvh; padding: 0; overflow-x: hidden; overflow-y: auto; border-radius: 16px; box-shadow: 0 12px 36px rgb(16 43 80 / 14%); }
+.person-relation-dialog .pr-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 24px 28px 20px; border-bottom: 1px solid #dce5f0; }
+.person-relation-dialog .pr-header h2 { margin: 0; font-size: 26px; font-weight: 600; color: #102b50; }
+.person-relation-dialog .pr-header p { margin: 6px 0 0; font-size: 15px; color: #526582; }
+.person-relation-dialog .pr-close { width: 42px; height: 42px; min-height: 42px; flex: 0 0 42px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 9px; color: #526582; background: #fff; }
+.person-relation-dialog .pr-close:hover { background: #edf4ff; }
+.person-relation-dialog .pr-progress { display: flex; justify-content: center; gap: 22px; padding: 20px 28px; margin: 0; list-style: none; }
+.person-relation-dialog .pr-progress li { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; min-width: 0; font-size: 14px; color: #526582; font-weight: 500; }
+.person-relation-dialog .pr-progress li + li::before { content: ''; position: absolute; right: calc(100% + 5px); width: 12px; height: 1px; background: #dce5f0; }
+.person-relation-dialog .pr-progress li > span { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border: 1px solid #cbd5e1; border-radius: 50%; color: #526582; background: #fff; font-size: 18px; }
+.person-relation-dialog .pr-progress .active { color: #005bcb; font-weight: 600; }
+.person-relation-dialog .pr-progress .active > span { background: #005bcb; color: #fff; border-color: #005bcb; }
+.person-relation-dialog .pr-progress .complete > span { background: #edf4ff; color: #005bcb; border-color: #005bcb; }
+.person-relation-dialog .pr-body { padding: 8px 24px 24px; min-width: 0; }
+.person-relation-dialog .pr-body .ps-search h3 { font-size: 21px; }
+.person-relation-dialog .pr-body .ps-search { padding: 18px; }
+.person-relation-dialog .pr-stage-band { display: flex; align-items: center; gap: 12px; padding: 14px; background: #edf4ff; border: 1px solid #dce5f0; border-radius: 10px; }
+.person-relation-dialog .pr-stage-band > span { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; background: #dbeafe; color: #005bcb; }
+.person-relation-dialog .pr-stage-band h3 { font-size: 20px; font-weight: 600; }
+.person-relation-dialog .pr-stage-band p { margin: 4px 0 0; color: #526582; font-size: 13px; }
+.person-relation-dialog .admin-guided-fields.two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 20px; margin: 18px 0; align-items: end; }
+.person-relation-dialog .admin-guided-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 70px; color: #102b50; font-size: 13px; font-weight: 500; }
+.person-relation-dialog .admin-guided-field :is(input,select) { width: 100%; min-width: 0; height: 42px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; color: #334155; background: #fff; font: inherit; font-size: 14px; font-weight: 400; box-shadow: none; }
+.person-relation-dialog .admin-guided-field :is(input,select):focus-visible { outline: 3px solid #005bcb; outline-offset: 2px; }
+.person-relation-dialog .pr-results { margin-top: 18px; }
+.person-relation-dialog .pr-result { min-width: 0; }
+.person-relation-dialog .pr-select { display: flex; justify-content: flex-start; width: 100%; margin-top: 8px; padding: 12px 16px; border: 1px solid #dce5f0; border-radius: 8px; background: #edf4ff; color: #005bcb; text-align: left; overflow-wrap: anywhere; }
+.person-relation-dialog .pr-select:hover { background: #dbeafe; }
+.person-relation-dialog .pr-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #dce5f0; }
+.person-relation-dialog .pr-footer.pr-single { justify-content: flex-end; }
+.person-relation-dialog .pr-secondary { min-height: 44px; padding: 10px 20px; border: 1px solid #005bcb; color: #005bcb; background: #fff; }
+.person-relation-dialog .pr-secondary:hover { background: #edf4ff; }
+.person-relation-dialog .pr-primary { min-height: 44px; padding: 10px 20px; border: 1px solid #ff7900; color: #102b50; background: #ff7900; }
+.person-relation-dialog .pr-primary:hover:not(:disabled) { background: #f06f00; }
+.person-relation-dialog .pr-primary:disabled { color: #64748b; background: #f1f5f9; border-color: #dce5f0; cursor: not-allowed; }
+.person-relation-dialog .pr-selected { display: flex; align-items: center; gap: 16px; margin: 18px 0; padding: 16px; border: 1px solid #dce5f0; border-radius: 10px; background: #fff; }
+.person-relation-dialog .pr-selected > div { min-width: 0; }
+.person-relation-dialog .pr-selected small { display: block; margin-bottom: 4px; font-size: 13px; color: #64748b; }
+.person-relation-dialog .pr-selected h3 { color: #102b50; font-size: 18px; font-weight: 600; }
+.person-relation-dialog .pr-selected p { color: #64748b; font-size: 13px; }
+.person-relation-dialog .pr-error { margin: 14px 0 0; padding: 12px; border: 1px solid #fecaca; border-radius: 8px; color: #b91c1c; background: #fef2f2; font-size: 14px; overflow-wrap: anywhere; }
+@container (max-width: 650px) {
+  .person-relation-dialog .pr-header { padding: 18px; gap: 12px; }
+  .person-relation-dialog .pr-header h2 { font-size: 23px; }
+  .person-relation-dialog .pr-header p { font-size: 14px; }
+  .person-relation-dialog .pr-progress { padding: 16px; gap: 10px; }
+  .person-relation-dialog .pr-progress li { flex-direction: column; text-align: center; font-size: 12px; gap: 6px; }
+  .person-relation-dialog .pr-progress li + li::before { right: calc(50% + 22px); top: 18px; width: calc(100% - 36px); }
+  .person-relation-dialog .pr-body { padding: 6px 14px 18px; }
+  .person-relation-dialog .pr-body .ps-search { padding: 12px; }
+}
+@container (max-width: 480px) {
+  .person-relation-dialog .admin-guided-fields.two { grid-template-columns: 1fr; }
+  .person-relation-dialog .pr-footer > button { width: 100%; }
+  .person-relation-dialog .pr-selected { padding: 12px; gap: 10px; }
+  .person-relation-dialog .pr-body .ps-search h3, .person-relation-dialog .pr-stage-band h3 { font-size: 18px; }
+}
+@media (max-width: 500px) {
+  .person-relation-overlay { padding: 8px; }
+  .person-relation-dialog.person-search-screen { max-height: 94dvh; }
+}

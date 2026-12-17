@@ -1,0 +1,161 @@
+/* Only /personnes. Shared profile and people-without-account styles stay intact. */
+.admin-people-page.personnes-list-page {
+  --people-blue: #0866d9;
+  --people-ink: #20354d;
+  --people-text: #334155;
+  --people-muted: #64748b;
+  --people-border: #e0e7ef;
+  --people-pastel: #eaf3ff;
+  width: 100%;
+  max-width: 1600px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 24px 24px 36px;
+  color: var(--people-text);
+  font-weight: 400;
+  container: people-list / inline-size;
+}
+.personnes-list-page *, .personnes-list-page *::before { box-sizing: border-box; }
+.personnes-list-page .admin-people-sheet {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--people-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(16, 35, 79, .055);
+}
+.personnes-list-page .admin-page-heading {
+  position: relative;
+  isolation: isolate;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  gap: 20px;
+}
+.personnes-list-page .people-heading-content { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.personnes-list-page .people-heading-content > div { min-width: 0; }
+.personnes-list-page .admin-page-heading .people-heading-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  background: var(--people-pastel);
+  color: var(--people-blue);
+}
+.personnes-list-page .admin-page-heading h2 { margin: 0 0 5px; color: var(--people-ink); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.personnes-list-page .admin-page-heading p { margin: 0; color: var(--people-muted); font-size: .9rem; font-weight: 400; line-height: 1.5; }
+.personnes-list-page .people-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 11px 20px;
+  border: 1px solid #c85000;
+  border-radius: 9px;
+  background: #c85000;
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.personnes-list-page .people-add-button:hover { background: #bb4700; border-color: #bb4700; color: #fff; }
+.personnes-list-page .people-add-button[aria-disabled=true] { opacity: .55; cursor: not-allowed; }
+.personnes-list-page .admin-people-tools { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.personnes-list-page .admin-people-tools .admin-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 1000px;
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0 13px;
+  border: 1px solid var(--people-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--people-muted);
+}
+.personnes-list-page .admin-search svg { flex-shrink: 0; }
+.personnes-list-page .admin-people-tools .admin-search input { min-width: 0; width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: var(--people-text); font: inherit; font-size: .875rem; font-weight: 400; }
+.personnes-list-page .admin-search input::placeholder { color: var(--people-muted); opacity: 1; }
+.personnes-list-page .admin-search:focus-within { border-color: var(--people-blue); box-shadow: 0 0 0 3px #dceaff; }
+.personnes-list-page .admin-people-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 16px; }
+.personnes-list-page .admin-people-filters label { display: grid; min-width: 0; gap: 7px; color: var(--people-ink); font-size: .81rem; font-weight: 500; }
+.personnes-list-page .admin-people-filters select { width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; border: 1px solid var(--people-border); border-radius: 8px; background: #fff; color: var(--people-text); font: inherit; font-size: .875rem; font-weight: 400; }
+.personnes-list-page .admin-people-filters select:disabled { background: #f8fafc; color: var(--people-muted); opacity: 1; cursor: not-allowed; }
+.personnes-list-page .admin-reset-filter { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 9px 13px; border: 1px solid var(--people-border); border-radius: 8px; background: var(--people-pastel); color: var(--people-blue); font: inherit; font-size: .81rem; font-weight: 500; white-space: normal; }
+.personnes-list-page .admin-reset-filter svg { flex-shrink: 0; }
+.personnes-list-page .admin-reset-filter:hover { border-color: #bfdbfe; background: #e5efff; }
+.personnes-list-page :is(a, button, select):focus-visible { outline: 3px solid var(--people-blue); outline-offset: 3px; }
+.personnes-list-page .admin-people-table-wrap { max-width: 100%; margin-top: 24px; border: 1px solid var(--people-border); border-radius: 10px; overflow-x: auto; box-shadow: none; }
+.personnes-list-page .admin-people-table { width: 100%; min-width: 860px; table-layout: fixed; }
+.personnes-list-page .admin-people-table :is(th, td) { height: auto; padding: 11px 12px; border-bottom: 1px solid var(--people-border); color: var(--people-text); font-size: .86rem; font-weight: 400; line-height: 1.5; text-align: left; vertical-align: middle; white-space: normal; overflow-wrap: anywhere; }
+.personnes-list-page .admin-people-table th { padding-block: 10px; background: var(--people-pastel); color: var(--people-ink); font-size: .8rem; font-weight: 600; }
+.personnes-list-page .admin-people-table th:nth-child(1) { width: 21%; }
+.personnes-list-page .admin-people-table th:nth-child(2) { width: 13%; }
+.personnes-list-page .admin-people-table th:nth-child(3) { width: calc(51% - 216px); }
+.personnes-list-page .admin-people-table th:nth-child(4) { width: 15%; }
+.personnes-list-page .admin-people-table td:nth-child(4) { word-break: normal; overflow-wrap: break-word; hyphens: manual; }
+.personnes-list-page .admin-people-table th:nth-child(5) { width: 108px; }
+.personnes-list-page .admin-people-table th:nth-child(6) { width: 108px; }
+.personnes-list-page .admin-people-table tbody tr { background: #fff; }
+.personnes-list-page .admin-people-table tbody tr:nth-child(even) { background: #f8fafc; }
+.personnes-list-page .admin-people-table tbody tr:hover { background: var(--people-pastel); }
+.personnes-list-page .admin-people-table tbody tr:last-child td { border-bottom: 0; }
+.personnes-list-page .admin-person-cell { display: inline-flex; align-items: center; gap: 11px; min-width: 0; max-width: 100%; color: var(--people-text); text-decoration: none; }
+.personnes-list-page .admin-person-cell strong { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.personnes-list-page .admin-person-name-link:hover { color: var(--people-blue); }
+.personnes-list-page .admin-person-initials { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: var(--people-pastel); color: var(--people-blue); font-size: .8rem; font-weight: 600; text-transform: uppercase; }
+.personnes-list-page :is(tbody tr, .admin-people-mobile-list article):nth-child(3n+2) .admin-person-initials { background: #fff1e3; color: #954200; }
+.personnes-list-page :is(tbody tr, .admin-people-mobile-list article):nth-child(3n+3) .admin-person-initials { background: #f8fafc; color: var(--people-muted); }
+.personnes-list-page .admin-people-table :is(th, td),
+.personnes-list-page .admin-person-cell strong { word-break: normal; overflow-wrap: break-word; hyphens: manual; }
+.personnes-list-page .people-family-cell { line-height: 1.5; }
+.personnes-list-page .people-life-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 28px; padding: 5px 9px; border-radius: 999px; font-size: .75rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.personnes-list-page .people-life-badge::before { content: ''; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.personnes-list-page .people-life-living { background: #dcfce7; color: #166534; }
+.personnes-list-page .people-life-deceased { background: #e2e8f0; color: #334155; }
+.personnes-list-page .people-life-neutral { background: #f1f5f9; color: var(--people-text); }
+.personnes-list-page .admin-person-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.personnes-list-page .admin-person-actions :is(.admin-person-view, .admin-more-action) { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--people-border); border-radius: 8px; background: #fff; color: var(--people-blue); text-decoration: none; }
+.personnes-list-page .admin-person-actions a:hover { background: var(--people-pastel); border-color: #a9c5e8; }
+.personnes-list-page .admin-pagination { flex-wrap: wrap; min-width: 0; margin: 0; padding: 20px 0 0; border: 0; gap: 14px; color: var(--people-muted); font-size: .82rem; }
+.personnes-list-page .admin-pagination > span { min-width: 0; overflow-wrap: anywhere; }
+.personnes-list-page .admin-pagination > div { max-width: 100%; min-width: 0; overflow-x: auto; padding: 4px; gap: 6px; }
+.personnes-list-page .admin-pagination button { flex: 0 0 auto; min-width: 40px; height: 40px; padding: 0 11px; border: 1px solid var(--people-border); border-radius: 8px; background: #fff; color: var(--people-blue); font: inherit; font-weight: 500; }
+.personnes-list-page .admin-pagination button.active { background: var(--people-blue); border-color: var(--people-blue); color: #fff; font-weight: 500; }
+.personnes-list-page .admin-pagination button:not(.active):hover:not(:disabled) { background: var(--people-pastel); }
+.personnes-list-page .admin-pagination button:disabled { background: #f3f6fa; color: #6b7b90; opacity: .65; cursor: not-allowed; }
+.personnes-list-page .admin-state { margin: 0; padding: 20px 0; }
+.personnes-list-page .admin-empty { margin: 20px 0 0; padding: 28px 16px; border: 1px dashed var(--people-border); border-radius: 9px; background: #f8fafd; color: var(--people-muted); }
+.personnes-list-page .admin-people-mobile-list { display: none; }
+@container people-list (max-width: 850px) {
+  .personnes-list-page .admin-people-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .personnes-list-page .admin-reset-filter { width: 100%; }
+}
+@container people-list (max-width: 520px) {
+  .personnes-list-page .admin-people-filters { grid-template-columns: minmax(0, 1fr); }
+}
+/* Preserve the existing table-to-cards breakpoint. */
+@media (max-width: 42rem) {
+  .admin-people-page.personnes-list-page { padding: 16px 12px 28px; }
+  .personnes-list-page .admin-people-sheet { padding: 16px 14px; border-radius: 12px; }
+  .personnes-list-page .admin-page-heading { align-items: stretch; flex-direction: column; margin-bottom: 20px; gap: 16px; }
+  .personnes-list-page .people-heading-content { gap: 12px; align-items: flex-start; }
+  .personnes-list-page .people-add-button { width: 100%; }
+  .personnes-list-page .admin-people-table-wrap { display: none; }
+  .personnes-list-page .admin-people-mobile-list { display: grid; min-width: 0; gap: 12px; margin-top: 20px; }
+  .personnes-list-page .admin-people-mobile-list article { display: grid; min-width: 0; padding: 15px; border: 1px solid var(--people-border); border-radius: 10px; gap: 12px; background: #fff; box-shadow: none; }
+  .personnes-list-page .admin-people-mobile-list .people-mobile-identity { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .personnes-list-page .people-mobile-identity .admin-person-cell { flex: 1 1 180px; }
+  .personnes-list-page .admin-people-mobile-list p { margin: 0; color: var(--people-text); font-size: .83rem; font-weight: 400; line-height: 1.6; overflow-wrap: anywhere; }
+  .personnes-list-page .people-mobile-footer small { min-width: 0; color: var(--people-muted); font-weight: 400; word-break: normal; overflow-wrap: break-word; }
+  .personnes-list-page .admin-person-actions :is(.admin-person-view, .admin-more-action) { width: 44px; height: 44px; }
+  .personnes-list-page .admin-pagination { gap: 12px; }
+  .personnes-list-page .admin-pagination > div { width: 100%; }
+  .personnes-list-page .admin-pagination button { min-width: 40px; height: 40px; }
+}

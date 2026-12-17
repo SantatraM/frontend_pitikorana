@@ -10,6 +10,7 @@ export interface TetikasaPerson {
 }
 
 export interface TetikasaListItem {
+  devise?: string
   id: string
   titre: string | null
   statut: { code: TetikasaStatusCode }
@@ -72,7 +73,9 @@ export interface TetikasaMainUpdatePayload {
 }
 
 export interface TetikasaDetail {
+  perimetre_financier?: 'EGLISE' | 'ZA' | null
   id: string
+  participations_ouvertes: boolean
   id_soso_kevitra_source: string | null
   titre: string | null
   description: string | null
@@ -96,5 +99,5 @@ export interface TetikasaDetail {
   ressources: Array<{ id: string; type_ressource: TetikasaRessourceType; description: string; quantite: string | null; unite: string | null; observation: string | null; ordre: number }>
   budget: Array<{ id: string; designation: string; quantite: string; prix_unitaire_estime: string; ordre: number }>
   total_budget_calcule: string
-  historique: Array<{ id: string; action: string; commentaire: string | null; date_creation: string; acteur: TetikasaPerson }>
+  historique: Array<{ id: string; action: string; commentaire: string | null; date_creation: string; acteur: TetikasaPerson; donnees_avant?: Record<string, unknown> | null; donnees_apres?: Record<string, unknown> | null }>
 }

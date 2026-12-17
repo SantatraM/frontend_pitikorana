@@ -1,0 +1,46 @@
+/* Only privacy/review sections and final creation controls. Common frame/bands reuse 004-BIS. */
+.person-review-sections .admin-privacy-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 18px; margin: 14px 0 4px; }
+.person-review-sections .admin-privacy-grid fieldset { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 10px 12px; border: 1px solid #dce5f0; border-radius: 10px; background: #fff; }
+.person-review-sections .pv-legend { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.person-review-sections .pv-caption { display: flex; align-items: center; gap: 12px; min-width: 0; color: #102b50; font-size: 14px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.person-review-sections .pv-caption > svg { flex-shrink: 0; color: #0066ff; }
+.person-review-sections .pv-caption.pv-message > svg { color: #00876c; }
+.person-review-sections .pv-options { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.person-review-sections .admin-privacy-grid label { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 4px; border-radius: 7px; color: #334155; font-size: 13px; font-weight: 400; cursor: pointer; }
+.person-review-sections .admin-privacy-grid label:hover { background: #edf4ff; }
+.person-review-sections input[type=radio] { width: 18px; height: 18px; margin: 0; accent-color: #005bcb; }
+.person-review-sections :is(input,button):focus-visible { outline: 3px solid #005bcb; outline-offset: 2px; }
+.person-review-sections .admin-complete-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 18px; margin-top: 14px; }
+.person-review-sections .admin-complete-card { min-width: 0; min-height: 0; margin: 0; padding: 12px; border: 1px solid #dce5f0; border-radius: 10px; background: #f8fafd; }
+.person-review-sections .admin-complete-card > header { display: grid; grid-template-columns: 38px minmax(0,1fr) auto; align-items: start; gap: 10px; margin: 0 0 8px; }
+.person-review-sections .pv-summary-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: #0066ff; background: #d5e6ff; }
+.person-review-sections .admin-complete-card h3 { margin: 3px 0 0; color: #102b50; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.person-review-sections .admin-complete-card button { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 38px; padding: 7px 10px; border: 1px solid #005bcb; border-radius: 7px; background: #fff; color: #005bcb; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.person-review-sections .admin-complete-card button:hover { background: #edf4ff; }
+.person-review-sections .admin-complete-card > :not(header) { margin-left: 48px; }
+.person-review-sections .admin-complete-card p { margin-top: 5px; margin-bottom: 5px; color: #334155; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.person-review-sections .admin-complete-card b { font-weight: 500; }
+.person-review-sections .admin-complete-photo { width: 100px; height: 100px; max-width: calc(100% - 48px); border-radius: 8px; object-fit: contain; background: #fff; }
+.person-review-screen .pif-footer .admin-button:disabled, .person-review-final .admin-button:disabled { background: #f1f5f9; border-color: #dce5f0; color: #64748b; cursor: not-allowed; }
+.person-review-screen .admin-new-person-search-error, .person-review-final .admin-new-person-search-error { padding: 12px; margin: 12px 0 0; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-size: 14px; overflow-wrap: anywhere; }
+.person-review-screen .admin-complete-success { max-width: none; padding: 20px; border: 1px solid #bbf7d0; border-radius: 12px; background: #f0fdf4; text-align: center; }
+.person-review-screen .admin-complete-success :is(h2,p) { color: #166534; }
+.person-review-screen .admin-complete-success .admin-button { border: 1px solid #005bcb; background: #fff; color: #005bcb; }
+.person-review-final { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 14px; padding: 14px 0 0; border-top: 1px solid #dce5f0; background: #fff; }
+.person-review-final .admin-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 1px solid #ff7900; border-radius: 8px; color: #102b50; background: #ff7900; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.person-review-final .admin-button:hover:not(:disabled) { background: #f06f00; }
+.person-review-final .admin-button:focus-visible { outline: 3px solid #005bcb; outline-offset: 2px; }
+.person-review-final .admin-new-person-search-error { width: 100%; }
+@container (max-width: 850px) {
+  .person-review-sections .admin-privacy-grid fieldset { grid-template-columns: 1fr; gap: 4px; }
+  .person-review-sections .pv-options { padding-left: 34px; }
+}
+@container (max-width: 620px) {
+  .person-review-sections .admin-privacy-grid, .person-review-sections .admin-complete-summary { grid-template-columns: 1fr; }
+}
+@container (max-width: 380px) {
+  .person-review-sections .admin-complete-card > header { grid-template-columns: 34px minmax(0,1fr); }
+  .person-review-sections .admin-complete-card button { grid-column: 2; justify-self: start; }
+  .person-review-sections .admin-complete-card > :not(header) { margin-left: 0; }
+  .person-review-sections .admin-complete-photo { max-width: 100%; }
+}

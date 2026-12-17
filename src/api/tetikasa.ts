@@ -39,10 +39,10 @@ export function getTetikasa(id: string) {
   return apiClient<ApiSuccess<TetikasaDetail>>(`/api/tetikasa/${encodeURIComponent(id)}`)
 }
 
-export function updateTetikasa(id: string, payload: TetikasaMainUpdatePayload) {
-  return apiClient<ApiSuccess<{ modified: boolean; tetikasa: { id: string; statut: string } }>>(
+export function updateTetikasa(id: string, payload: TetikasaMainUpdatePayload, revision: string) {
+  return apiClient<ApiSuccess<{ modified: boolean; tetikasa: { id: string; statut: string; revision: string } }>>(
     `/api/tetikasa/${encodeURIComponent(id)}`,
-    { method: 'PUT', body: payload },
+    { method: 'PUT', body: { ...payload, revision } },
   )
 }
 

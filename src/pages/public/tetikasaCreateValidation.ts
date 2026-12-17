@@ -1,4 +1,5 @@
 import type { TetikasaCreationPayload } from '../../api/tetikasa'
+import { isDecimalWithin } from '../../utils/tetikasaBudget.ts'
 
 export const CREATION_CURRENCY = 'MGA' as const
 
@@ -13,8 +14,7 @@ export type CreationForm = {
 export type CreationIssue = { step: number; code: 'title' | 'dates' | 'actions' | 'resources' | 'budget' | 'incomplete' }
 const nullable = (value: string) => value.trim() || null
 function decimalValid(value: string, precision: number, scale: number, positive: boolean) {
-  const match = /^(\d+)(?:\.(\d+))?$/.exec(value.trim())
-  return !!match && match[1].length + (match[2]?.length ?? 0) <= precision && (match[2]?.length ?? 0) <= scale && (!positive || /[1-9]/.test(value))
+  return isDecimalWithin(value, precision, scale, positive)
 }
 export function validateCreation(form: CreationForm, action: 'BROUILLON' | 'SOUMETTRE'): CreationIssue | null {
   const { general: g, responsables, actions, resources, budget } = form

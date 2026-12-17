@@ -8,6 +8,16 @@ export type SosoKevitraStatusCode =
   | "ACCEPTE"
   | "REFUSE";
 
+export const sosoSuggestionCategoryCodes = [
+  'TETIKASA',
+  'ASA',
+  'FAMPAHAFANTARANA',
+  'FANDRAISAN_ANJARA',
+  'HAFA',
+] as const;
+
+export type SosoSuggestionCategoryCode = typeof sosoSuggestionCategoryCodes[number];
+
 export type ContributionState = "VISIBLE" | "RETIRE" | "MASQUE";
 
 export interface SosoStatut {
@@ -57,6 +67,8 @@ export interface SosoCategory {
 }
 
 export interface SosoPublicItem {
+  categorie_code: SosoSuggestionCategoryCode | null;
+  nombre_contributions: number;
   id: string;
   titre: string | null;
   description: string | null;
@@ -151,6 +163,7 @@ export interface SosoTetikasaConversionResult {
 }
 
 export interface SosoDraftPayload {
+  categorie_code?: SosoSuggestionCategoryCode | null;
   titre?: string;
   description?: string;
   raison?: string;
@@ -168,6 +181,8 @@ export interface SosoDraftPayload {
 }
 
 export interface SosoMyItem {
+  categorie_code?: SosoSuggestionCategoryCode | null;
+  date_soumission?: string | null;
   id: string;
   titre: string | null;
   date_creation: string;

@@ -1,3 +1,4 @@
+import {GenealogyProposeLink} from '../../components/tetiarana/GenealogyProfileTools'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Expand, Maximize2, Minus, Plus, RotateCcw, TreeDeciduous, UserRound, X } from 'lucide-react'
@@ -96,7 +97,7 @@ export function PersonneArbrePage() {
     <main className="genealogy-page">
       <header className="genealogy-heading">
         <div><span className="genealogy-heading-icon"><TreeDeciduous size={28} aria-hidden="true" /></span><div><h1>{t('admin.personEdit.genealogyTitle')}</h1><p>{t('admin.personEdit.genealogySubtitle')}</p></div></div>
-      </header>
+      </header><GenealogyProposeLink personId={selected?.id??id} provenance/>
       <section className="genealogy-workspace">
         <div className="genealogy-toolbar" aria-label={t('admin.personEdit.genealogyToolbar')}>
           <div className="genealogy-control-group"><button type="button" aria-label={t('admin.personEdit.genealogyZoomOut')} onClick={() => setZoom((value) => clamp(value - .1, .6, 1.5))}><Minus size={18} /></button><output>{Math.round(zoom * 100)} %</output><button type="button" aria-label={t('admin.personEdit.genealogyZoomIn')} onClick={() => setZoom((value) => clamp(value + .1, .6, 1.5))}><Plus size={18} /></button></div>

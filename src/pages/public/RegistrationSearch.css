@@ -1,0 +1,158 @@
+.registration-search-page .registration-search-layout {
+  display: grid;
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+  min-height: 0;
+  width: min(calc(100% - 1rem), 64rem);
+  margin: .65rem auto 1.5rem;
+  padding: clamp(.85rem, 3vw, 2.5rem) clamp(.8rem, 3vw, 2.5rem) 4.25rem;
+  color: var(--entry-ink);
+  background: var(--entry-wave) bottom / 100% 3.3rem no-repeat,
+    radial-gradient(ellipse at 85% 0%, #c3e8fc, transparent 68%),
+    linear-gradient(140deg, #ecf8ff, #f7fbff);
+  border: 1px solid #d7eafa;
+  border-radius: 1.5rem;
+}
+
+.registration-search-page .registration-search-layout .registration-back-link {
+  position: static;
+  justify-self: start;
+  margin: 0;
+  border-color: #bfd9ee;
+  border-radius: .65rem;
+  gap: .45rem;
+}
+
+.registration-search-page .registration-search-layout .registration-back-link span { font-size: .875rem; }
+.registration-search-page .registration-search-layout .registration-back-link span::after { content: none; }
+
+.registration-search-intro { min-width: 0; }
+
+.registration-search-page .registration-search-intro h1 {
+  font-size: clamp(1.65rem, 4.5vw, 2.75rem);
+  font-weight: 850;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+
+.registration-search-intro h1::after {
+  display: block;
+  width: 3em;
+  height: .18em;
+  margin: .45em 0;
+  border-radius: 1rem;
+  background: var(--entry-orange);
+  content: "";
+}
+
+.registration-search-intro > p { line-height: 1.45; }
+
+.registration-search-page .registration-search-intro .registration-privacy-note {
+  display: flex;
+  gap: .65rem;
+  margin-top: 1rem;
+  padding: .85rem;
+  border-radius: .95rem;
+  background: linear-gradient(145deg, #e6f5ff, #d1eafb);
+  color: var(--entry-ink);
+}
+
+.registration-search-intro .registration-privacy-note > svg {
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: .25rem;
+  border-radius: 50%;
+  background: var(--entry-blue);
+  color: white;
+}
+
+.registration-search-intro .registration-privacy-note p { font-size: .93rem; line-height: 1.45; }
+.registration-search-intro .registration-privacy-note p > * { display: block; }
+.registration-search-intro .registration-privacy-note strong { margin-bottom: .3rem; }
+
+.registration-search-page .registration-search-layout .registration-card {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.registration-search-page .registration-search-layout .registration-search-form {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.registration-search-page .registration-search-layout .registration-search-form > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+}
+
+.registration-search-page .registration-search-layout .registration-search-form label {
+  color: var(--entry-ink);
+  font-size: clamp(1.08rem, 2.7vw, 1.6rem);
+  line-height: 1.2;
+}
+
+.registration-search-page .registration-search-input > svg {
+  position: absolute;
+  inset-inline-start: .85rem;
+  top: 50%;
+  width: 1.2rem;
+  height: 1.2rem;
+  transform: translateY(-50%);
+  color: var(--entry-blue);
+  pointer-events: none;
+}
+
+.registration-search-page .registration-search-layout .registration-search-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding-inline-start: 2.65rem;
+  border: 1px solid #a9c6df;
+  border-radius: .8rem;
+  background: white;
+  font-size: 1rem;
+}
+
+.registration-search-page .registration-search-layout .registration-search-help { color: #375578; }
+.registration-search-page .registration-search-layout .registration-search-form button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .7em;
+  min-height: 48px;
+  width: 100%;
+  border: 0;
+  border-radius: .8rem;
+  background: linear-gradient(#0969bc, #062d64);
+  color: white;
+}
+
+.registration-search-page .registration-search-layout .registration-search-form button:disabled { opacity: .72; cursor: wait; }
+.registration-search-page .registration-search-layout .registration-search-form button:hover:not(:disabled) {
+  background: linear-gradient(#0758a5, #062858);
+}
+.registration-search-page .registration-search-form button svg { width: 1.25em; height: 1.25em; }
+.registration-search-page .registration-results-list { overflow-wrap: anywhere; }
+
+@media (min-width: 48rem) {
+  .registration-search-page .registration-search-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    width: min(calc(100% - 2rem), 70rem);
+    margin-top: 1.25rem;
+  }
+
+  .registration-search-page .registration-search-layout .registration-back-link { grid-column: 1 / -1; }
+  .registration-search-page .registration-search-layout .registration-card {
+    margin-top: .65rem;
+    padding: clamp(1rem, 3vw, 1.75rem) clamp(1rem, 3vw, 1.75rem) 3rem;
+    border: 1px solid #b8d6ed;
+    border-radius: 1.25rem;
+    background: var(--entry-wave) bottom / 100% 2.25rem no-repeat, linear-gradient(145deg, #fff, #edf7ff);
+    box-shadow: 0 10px 24px #1268a717;
+  }
+}

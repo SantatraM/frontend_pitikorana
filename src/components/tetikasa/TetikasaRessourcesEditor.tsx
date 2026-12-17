@@ -1,14 +1,18 @@
+import {useDraftEditText} from './TetikasaDraftEditText'
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, Package, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '../../api/apiClient'
 import { useLanguage } from '../../hooks/useLanguage'
 import { getTetikasa, updateTetikasaRessources } from '../../api/tetikasa'
 import type { TetikasaDetail, TetikasaRessourcePayload, TetikasaRessourceType } from '../../types/tetikasa'
+import { isDecimalWithin,formatBudgetQuantity } from '../../utils/tetikasaBudget.ts'
 
 type Props = {
   id: string
   item: TetikasaDetail
   enabled: boolean
+  compact?: boolean
+  onDirtyChange?: (dirty: boolean) => void
   onUpdated: (item: TetikasaDetail) => void
 }
 
@@ -48,13 +52,11 @@ function resourceTypeLabel(type: TetikasaRessourceType, t: (key: any) => string)
 }
 
 function isValidPositiveQuantity(value: string) {
-  if (!/^\d+(?:\.\d+)?$/.test(value)) return false
-  const [integer, fraction = ''] = value.split('.')
-  return integer.length + fraction.length <= 12 && fraction.length <= 3 && Number(value) > 0
+  return isDecimalWithin(value, 12, 3, true)
 }
 
-export function TetikasaRessourcesEditor({ id, item, enabled, onUpdated }: Props) {
-  const { t } = useLanguage()
+export function TetikasaRessourcesEditor({ id, item, enabled, onUpdated, onDirtyChange, compact=false }: Props) {
+  const { t } = useLanguage(),c=useDraftEditText()
   const [rows, setRows] = useState<ResourceRow[]>([])
   const [initialRows, setInitialRows] = useState<TetikasaRessourcePayload[]>([])
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -77,6 +79,7 @@ export function TetikasaRessourcesEditor({ id, item, enabled, onUpdated }: Props
 
   const payload = useMemo(() => toPayload(rows), [rows])
   const dirty = JSON.stringify(payload) !== JSON.stringify(initialRows)
+  useEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
 
   const updateRow = <Field extends keyof Omit<ResourceRow, 'key' | 'ordre'>>(
     key: string,
@@ -168,7 +171,7 @@ export function TetikasaRessourcesEditor({ id, item, enabled, onUpdated }: Props
     <header className="tetikasa-actions-editor-head">
       <div>
         <h2><Package size={20} />{t('tetikasa.resourcesProject')} <span>{rows.length}</span></h2>
-        <p className="tetikasa-editor-note">Les ressources sont enregistrées dans l’ordre affiché.</p>
+        <p className="tetikasa-editor-note">{compact?c.orderedResources:'Les ressources sont enregistrées dans l’ordre affiché.'}</p>
       </div>
       {enabled && <button type="button" className="tetikasa-add-action" onClick={addResource} disabled={saving}>
         <Plus size={18} aria-hidden='true' />{t('tetikasa.addResource')}
@@ -183,7 +186,7 @@ export function TetikasaRessourcesEditor({ id, item, enabled, onUpdated }: Props
         const expanded = openKey === row.key
         const changed = JSON.stringify(payload[index]) !== JSON.stringify(initialRows[index])
         const rowErrors = errors[row.key]
-        const summary = [resourceTypeLabel(row.type_ressource, t), row.quantite ? `${row.quantite}${row.unite ? ` ${row.unite}` : ''}` : null]
+        const summary = [resourceTypeLabel(row.type_ressource, t), row.quantite ? `${compact?formatBudgetQuantity(row.quantite):row.quantite}${row.unite ? ` ${row.unite}` : ''}` : null]
           .filter(Boolean)
           .join(' · ')
 
@@ -226,19 +229,19 @@ export function TetikasaRessourcesEditor({ id, item, enabled, onUpdated }: Props
                 {rowErrors?.type_ressource && <small className="tetikasa-field-error">{rowErrors.type_ressource}</small>}
               </label>
               <label>
-                Quantité
+                {compact?t('tetikasa.quantity'):'Quantité'}
                 <input inputMode="decimal" value={row.quantite ?? ''} aria-invalid={Boolean(rowErrors?.quantite)} disabled={!enabled || saving} onChange={(event) => updateRow(row.key, 'quantite', event.target.value || null)} />
                 {rowErrors?.quantite && <small className="tetikasa-field-error">{rowErrors.quantite}</small>}
               </label>
               <label>
-                Unité
+                {compact?t('tonona.unit'):'Unité'}
                 <input maxLength={MAX_UNIT_LENGTH} value={row.unite ?? ''} aria-invalid={Boolean(rowErrors?.unite)} disabled={!enabled || saving} onChange={(event) => updateRow(row.key, 'unite', event.target.value || null)} />
                 {rowErrors?.unite && <small className="tetikasa-field-error">{rowErrors.unite}</small>}
               </label>
             </div>
 
             <label>
-              Observation
+              {compact?c.observation:'Observation'}
               <textarea value={row.observation ?? ''} maxLength={MAX_DESCRIPTION_LENGTH} aria-invalid={Boolean(rowErrors?.observation)} disabled={!enabled || saving} onChange={(event) => updateRow(row.key, 'observation', event.target.value || null)} />
               {rowErrors?.observation && <small className="tetikasa-field-error">{rowErrors.observation}</small>}
             </label>

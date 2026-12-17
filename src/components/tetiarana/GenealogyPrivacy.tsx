@@ -1,0 +1,9 @@
+import {useEffect,useState} from 'react'
+import {apiClient} from '../../api/apiClient'
+import {useGen} from './genConsolidation'
+type Preferences={identite_visible:boolean;relations_visibles:boolean;revision:number}
+export function GenealogyPrivacy({personId}:{personId:string}){
+ const c=useGen(),[value,setValue]=useState<Preferences|null>(null),[error,setError]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[version,reload]=useState(0)
+ useEffect(()=>{let active=true;setValue(null);setError(false);apiClient<{data:Preferences}>('/api/tetiarana/confidentialite/'+encodeURIComponent(personId)).then(r=>{if(active)setValue(r.data)}).catch(()=>{if(active)setError(true)});return()=>{active=false}},[personId,version])
+ return <section className="gen-privacy"><h2>{c.privacy}</h2><p>{c.privacyHelp}</p><p>{c.noCertification}</p>{error&&<p role="alert">{c.error}<button type="button" onClick={()=>reload(v=>v+1)}>{c.retry}</button></p>}{!value&&!error&&<p role="status">{c.loading}</p>}{value&&<><label><input type="checkbox" checked={value.identite_visible} disabled={busy} onChange={e=>{setValue({...value,identite_visible:e.target.checked});setSaved(false)}}/>{c.identity}</label><label><input type="checkbox" checked={value.relations_visibles} disabled={busy} onChange={e=>{setValue({...value,relations_visibles:e.target.checked});setSaved(false)}}/>{c.relations}</label><button type="button" disabled={busy} onClick={async()=>{setBusy(true);setError(false);try{const r=await apiClient<{data:Preferences}>('/api/tetiarana/confidentialite/'+encodeURIComponent(personId),{method:'PUT',body:value,retryAfterRefresh:false});setValue(r.data);setSaved(true)}catch{setError(true)}finally{setBusy(false)}}}>{c.save}</button></>}{saved&&<p role="status">{c.saved}</p>}</section>
+}

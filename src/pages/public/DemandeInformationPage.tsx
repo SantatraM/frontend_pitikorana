@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, ShieldCheck, Send } from 'lucide-react'
+import { CheckCircle2, ShieldCheck, Send, MessagesSquare, Mail, Pencil } from 'lucide-react'
 import { ApiError } from '../../api/apiClient'
 import { getPersonne } from '../../api/personnes'
 import { informationErrorMessage, prepareInformation, sendInformation } from '../../api/demandesInformation'
@@ -8,13 +8,15 @@ import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import type { InformationDraft, InformationTicket } from '../../types/demandeInformation'
 import './DemandeInformation.css'
+import { PublicNavigation } from '../../components/layout/PublicNavigation'
+import './DemandeInformationPublic.css'
 
 const blank: InformationDraft = { nom: '', prenom: '', contact: '', message: '' }
 type Field = keyof InformationDraft
 const validContact = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || (/^\+?[\d ()\-.]+$/.test(v.trim()) && v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15)
 
 export function DemandeInformationPage() {
-  const { user, isAuthenticated, isLoading } = useAuth(); const { t, language, setLanguage } = useLanguage()
+  const { user, isAuthenticated, isLoading } = useAuth(); const { t, language } = useLanguage()
   const isConfirmedVisitor = !isLoading && !isAuthenticated && user === null
   const personId = user?.personne.id; const profileName = user?.personne.nom ?? ''; const profileFirstName = user?.personne.prenom ?? ''
   const initial = { ...blank, nom: profileName, prenom: profileFirstName }
@@ -104,18 +106,15 @@ export function DemandeInformationPage() {
     {errors[name] && <small id={`information-${name}-error`} className="information-field-error">{errors[name]}</small>}
   </div>
 
-  return <section className="information-page" aria-labelledby="information-title">
+  return <div className={isConfirmedVisitor ? "public-entry information-public-screen" : undefined}>{isConfirmedVisitor && <PublicNavigation />}<section className="information-page" aria-labelledby="information-title">
     {isConfirmedVisitor && <div className="information-page-tools">
       <Link className="information-back-login" to="/connexion"><span aria-hidden="true">←</span> {t('information.backToLogin')}</Link>
-      <div className="information-language-switch" role="group" aria-label={t('common.languageChoice')}>
-        <button type="button" aria-pressed={language === 'fr'} onClick={() => setLanguage('fr')}>FR</button>
-        <button type="button" aria-pressed={language === 'mg'} onClick={() => setLanguage('mg')}>MG</button>
-      </div>
     </div>}
-    <header className="information-heading"><div>{isConfirmedVisitor && <p className="information-eyebrow">PITIK’ORANA · FJKM FALIMANJAKA</p>}<h1 id="information-title">{t('information.title')}</h1><p>{t('information.subtitle')}</p></div></header>
+    <header className="information-heading">{isConfirmedVisitor && <MessagesSquare aria-hidden="true" />}<div><h1 id="information-title">{t('information.title')}</h1><p>{t('information.subtitle')}</p></div></header>
+    <div className="information-public-panels">{isConfirmedVisitor && !success && <InformationAssistance />}
     {success ? <div className="information-card information-success" role="status"><CheckCircle2 size={42} aria-hidden="true" /><h2>{t('information.success')}</h2><p>{t('information.successHelp')}</p><button type="button" className="information-primary" onClick={reset}>{t('information.another')}</button></div>
       : <form className="information-card information-form" onSubmit={(e: FormEvent) => { e.preventDefault(); void submit() }} noValidate aria-busy={busy}>
-        <div className="information-form-grid">{field('nom')}{field('prenom')}<div className="information-wide">{field('contact')}</div>
+        {isConfirmedVisitor && <h2 className="information-form-title"><Mail aria-hidden="true" />{t('information.message')}</h2>}<div className="information-form-grid">{field('nom')}{field('prenom')}<div className="information-wide">{field('contact')}</div>
           <div className="information-field information-wide"><label htmlFor="information-message">{t('information.message')} <span aria-hidden="true">*</span></label>
             <textarea id="information-message" name="message" value={values.message} onChange={e => edit('message', e.target.value)} minLength={10} maxLength={5000} required disabled={frozen} aria-invalid={!!errors.message} aria-describedby="information-message-help information-message-error" />
             <div className="information-message-help"><small id="information-message-help">{t('information.messageHelp')}</small><small>{values.message.length} / 5 000</small></div>
@@ -133,5 +132,26 @@ export function DemandeInformationPage() {
         </div>}
         <footer className="information-form-footer"><small role="status">{!ticket && prepareError === null ? t('information.preparing') : ''}</small><button className="information-primary" type="submit" disabled={busy || !ticket}><Send size={17} aria-hidden="true" />{busy ? t('information.sending') : attempt ? t('information.retry') : t('information.send')}</button></footer>
       </form>}
-  </section>
+    </div>
+  </section></div>
+}
+
+function InformationAssistance() {
+  const { t } = useLanguage()
+  const sections = [
+    { Icon: Pencil, title: 'information.assistanceWrite', text: 'information.assistanceWriteHelp' },
+    { Icon: Send, title: 'information.send', text: 'information.assistanceSendHelp' },
+    { Icon: ShieldCheck, title: 'information.assistancePrivacy', text: 'information.privacy' },
+  ] as const
+  return (
+    <aside className="information-assistance">
+      <h2><MessagesSquare aria-hidden="true" />{t('information.assistanceTitle')}</h2>
+      <p>{t('information.subtitle')}</p>
+      <ul>
+        {sections.map(({ Icon, title, text }) => (
+          <li key={title}><span><Icon aria-hidden="true" /></span><div><strong>{t(title)}</strong><p>{t(text)}</p></div></li>
+        ))}
+      </ul>
+    </aside>
+  )
 }

@@ -1,0 +1,48 @@
+/* Page frame shared only by SOSO-KEVITRA; spacing follows VAOVAO. */
+.soso-module-container.soso-module-container {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  background: #ffffff;
+  border: 1px solid #d9e3ef;
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 32px);
+  box-shadow: 0 2px 6px rgb(24 61 124 / 0.04);
+}
+
+@media (max-width: 640px) {
+  .soso-module-container.soso-module-container {
+    padding: 16px 12px;
+  }
+}
+
+/* TET-UI-007: targeted readability; application shell unchanged. */
+.soso-module-container .soso-add-contribution{max-width:100%;height:auto;min-height:38px;white-space:normal;overflow-wrap:anywhere;flex-shrink:1}
+.soso-module-container .soso-section-heading,.soso-module-container .soso-section-header{flex-wrap:wrap;gap:8px;min-width:0}
+.soso-module-container .soso-contribution header,.soso-module-container .soso-contribution header>div{min-width:0;flex-wrap:wrap}
+.soso-module-container .soso-contribution strong,.soso-module-container .soso-contribution small,.soso-module-container .soso-contribution-card strong,.soso-module-container .soso-contribution-card small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;max-width:100%;-webkit-line-clamp:unset}
+.soso-module-container .soso-contribution-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;border:1px solid #dbe5ef;border-radius:10px;background:#fff}
+.soso-module-container .soso-contribution-form :is(input,textarea,select){min-width:0;max-width:100%;font-weight:400}
+.soso-module-container .lucide-thumbs-up{color:#075bc5;flex-shrink:0}
+.soso-module-container .soso-community-card button .lucide-thumbs-up{color:#075bc5;background:#fff;border-radius:5px;padding:3px;box-sizing:content-box}
+.soso-module-container .soso-form-section{padding:14px;margin-bottom:12px}
+.soso-module-container .soso-form-section h2{font-size:1rem;margin-bottom:12px}
+.soso-module-container .soso-form-steps{margin-block:12px;gap:6px}
+.soso-module-container .soso-step-passed button{border-color:#16843d;color:#082b63;background:#f1f9f4}
+.soso-module-container .soso-step-passed .soso-step-number{background:#16843d;color:#fff}
+.soso-module-container button.primary:disabled{background:#dbe7f6;color:#314e72;border-color:#a8bed9;opacity:1;cursor:not-allowed}
+.soso-conversion-dialog{width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #dbe5ef;border-radius:14px;padding:22px;background:#fff;color:#082b63;box-shadow:0 12px 48px #082b6326}
+.soso-conversion-dialog::backdrop{background:#082b6366}
+.soso-conversion-dialog h2{font-size:1.15rem;margin:0 0 12px}
+.soso-conversion-dialog p{line-height:1.6}
+.soso-conversion-dialog>div{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.soso-conversion-dialog button{padding:10px 16px;border:1px solid #cad8eb;border-radius:8px;color:#075bc5;background:#fff;font:inherit}
+.soso-conversion-dialog button.primary{background:#075bc5;color:#fff}
+@media(max-width:600px){.soso-module-container .soso-add-contribution{width:100%}.soso-module-container .soso-contribution header{display:flex;flex-direction:column;align-items:stretch}}
+
+.soso-module-container .soso-contributions-heading{flex-wrap:wrap;gap:10px;min-width:0}
+.soso-module-container .soso-contributions-heading h2{min-width:0;flex:1 1 200px;overflow-wrap:anywhere}
+.soso-module-container .soso-contributions-heading .soso-add-contribution{flex:0 1 auto}
+.soso-module-container .soso-contribution>header>div:not(.soso-contribution-menu){flex:1 1 180px}
+
+.soso-module-container .soso-contribution-form-actions{display:flex;flex-wrap:wrap;gap:8px}

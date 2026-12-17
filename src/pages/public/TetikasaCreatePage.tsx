@@ -1,3 +1,4 @@
+import {ModuleHeading} from '../../components/tetikasa/TetikasaUI'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BriefcaseBusiness } from 'lucide-react'
@@ -9,6 +10,7 @@ import type { PersonneRecherchee } from '../../types/demandeInscription'
 import type { TetikasaRessourceType } from '../../types/tetikasa'
 import { CREATION_CURRENCY, creationPayload, validateCreation } from './tetikasaCreateValidation'
 import { TetikasaCreationUncertainAlert } from './TetikasaCreationUncertainAlert'
+import { calculateBudgetTotal, formatBudgetTotal } from '../../utils/tetikasaBudget.ts'
 import './TetikasaCreate.css'
 
 type Responsable = { person: PersonneRecherchee; principal: boolean }
@@ -21,21 +23,9 @@ const messages = {
   mg: { title: 'Tetikasa vaovao', back: 'Hiverina amin’ny tetikasa', steps: ['Mombamomba ankapobeny', 'Fanomanana', 'Teti-bola sy loharano', 'Famintinana'], titre: 'Lohateny', description: 'Famaritana', raison: 'Antony', objectif: 'Tanjona', beneficiaires: 'Mpahazo tombontsoa', lieu: 'Toerana', lieuUnknown: 'Tsy mbola voafaritra ny toerana', debut: 'Daty fanombohana vinavinaina', fin: 'Daty famaranana vinavinaina', required: 'Tsy maintsy fenoina ny lohateny (litera 200 farafahakeliny).', dates: 'Tsy maintsy aorian’ny daty fanombohana ny daty famaranana.', responsables: 'Tompon’andraikitra', search: 'Mitadiava olona (litera 2 farafahakeliny)', searching: 'Mitady…', searchError: 'Tsy afaka mitady olona amin’izao.', noResults: 'Tsy misy olona hita.', principal: 'Tompon’andraikitra lehibe', assigned: 'Esory aloha ny andraikitra amin’ireo asa.', actions: 'Asa', addAction: 'Hanampy asa', none: 'Tsy misy tompon’andraikitra', responsable: 'Tompon’andraikitra', remove: 'Esory', budget: 'Teti-bola', addBudget: 'Hanampy andalana', designation: 'Anaran-javatra', quantity: 'Isa', price: 'Vidin’ny singa vinavinaina', total: 'Teti-bola vinavinaina', invalidAmounts: 'Hamarino ny isa sy ny vidiny mba hikajiana ny totaliny.', resources: 'Loharano', addResource: 'Hanampy loharano', type: 'Karazana', unit: 'Singany', observation: 'Fanamarihana', currency: 'Vola', previous: 'Miverina', next: 'Manaraka', draft: 'Tehirizo ho drafitra', submit: 'Tehirizo ary alefaso hohamarinina', unavailable: 'Mbola tsy azo tehirizina mandra-pifandraisana amin’ny API.', initial: 'Sata voalohany : Drafitra', noItems: 'Tsy misy', types: { OLONA: 'Olona', FAHAIZA_MANAO: 'Fahaiza-manao', FITAOVANA_ZAVATRA: 'Fitaovana', FITATERANA: 'Fitaterana', TOERANA: 'Toerana', HAFA: 'Hafa' } },
 } as const
 
-function scaled(value: string, decimals: number): bigint | null {
-  const match = /^(\d+)(?:\.(\d+))?$/.exec(value.trim())
-  if (!match || (match[2]?.length ?? 0) > decimals) return null
-  return BigInt(match[1]) * 10n ** BigInt(decimals) + BigInt((match[2] ?? '').padEnd(decimals, '0') || '0')
-}
 function budgetTotal(rows: Budget[]): string | null {
-  let total = 0n
-  for (const row of rows) {
-    const quantity = scaled(row.quantite, 3); const price = scaled(row.prix, 2)
-    if (quantity === null || quantity <= 0n || price === null) return null
-    total += quantity * price
-  }
-  const whole = (total / 100000n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
-  const fraction = (total % 100000n).toString().padStart(5, '0').replace(/0+$/, '')
-  return `${whole}${fraction ? `,${fraction}` : ''} Ar`
+  const total = calculateBudgetTotal(rows.map(row => ({ quantite: row.quantite, prix_unitaire_estime: row.prix })))
+  return total === null ? null : formatBudgetTotal(total)
 }
 
 export function TetikasaCreatePage() {
@@ -92,7 +82,7 @@ export function TetikasaCreatePage() {
   const total = budgetTotal(budget)
   const stepLabels = language === 'fr' ? ['Informations principales', 'Responsables et calendrier', 'Actions et ressources', 'Budget et documents', 'Vérification finale'] : ['Mombamomba ny tetikasa', 'Tompon’andraikitra sy fotoana', 'Asa sy loharanon-karena', 'Teti-bola sy tahirin-kevitra', 'Famintinana farany']
   const subtitle = language === 'fr' ? 'Préparez les informations du projet avant son enregistrement.' : 'Omano ny mombamomba ny tetikasa alohan’ny hitehirizana azy.'
-  return <main className="tetikasa-create"><Link to="/tetikasa">← {m.back}</Link><header className="tetikasa-create-heading"><span className="tetikasa-create-heading-icon" aria-hidden="true"><BriefcaseBusiness size={24} /></span><div><small>Tetikasa</small><h1>{m.title}</h1><p>{subtitle}</p></div></header><ol className="tetikasa-create-steps" aria-label={language === 'fr' ? 'Progression' : 'Dingana'}>{stepLabels.map((label, i) => <li key={label} className={i < step ? 'completed' : ''} aria-current={step === i ? 'step' : undefined}><span>{i + 1}</span><strong>{label}</strong></li>)}</ol>{uncertain && <TetikasaCreationUncertainAlert language={language} />}{error && <p role="alert">{error}</p>}
+  return <main className="tetikasa-create tet-ui"><Link to="/tetikasa">← {m.back}</Link><ModuleHeading icon={BriefcaseBusiness} title={m.title} subtitle={subtitle}/><ol className="tetikasa-create-steps" aria-label={language === 'fr' ? 'Progression' : 'Dingana'}>{stepLabels.map((label, i) => <li key={label} className={i < step ? 'completed' : ''} aria-current={step === i ? 'step' : undefined}><span>{i + 1}</span><strong>{label}</strong></li>)}</ol>{uncertain && <TetikasaCreationUncertainAlert language={language} />}{error && <p role="alert">{error}</p>}
     {step === 0 && <section><h2><span>1</span>{stepLabels[0]}</h2><div className="tetikasa-create-fields">{generalText('titre')}{generalText('description')}{generalText('raison')}{generalText('objectif')}{generalText('beneficiaires')}{generalText('lieu')}<label><input type="checkbox" checked={general.lieuUnknown} onChange={(e) => setGeneral({ ...general, lieuUnknown: e.target.checked })} /> {m.lieuUnknown}</label></div></section>}
     {step === 1 && <section><h2><span>2</span>{stepLabels[1]}</h2><h3>{m.responsables}</h3>{textField(m.search, query, setQuery, 'search')}{searchState === 'loading' && <p>{m.searching}</p>}{searchState === 'error' && <p role="alert">{m.searchError}</p>}{searchState === 'done' && results.length === 0 && <p>{m.noResults}</p>}{results.filter((p) => !responsables.some((r) => r.person.id === p.id)).map((p) => <button key={p.id} type="button" onClick={() => { setResponsables([...responsables, { person: p, principal: false }]); setQuery('') }}>{personName(p)}</button>)}{responsables.map((r) => <div className="tetikasa-create-row" key={r.person.id}><strong>{personName(r.person)}</strong><label><input type="radio" name="principal" checked={r.principal} onChange={() => setResponsables(responsables.map((x) => ({ ...x, principal: x.person.id === r.person.id })))} />{m.principal}</label><button type="button" onClick={() => { if (actions.some((a) => a.responsable === r.person.id)) { setError(m.assigned); return } setError(''); setResponsables(responsables.filter((x) => x.person.id !== r.person.id)) }}>{m.remove}</button></div>)}{textField(m.debut, general.debut, (debut) => setGeneral({ ...general, debut }), 'date')}{textField(m.fin, general.fin, (fin) => setGeneral({ ...general, fin }), 'date')}</section>}
     {step === 2 && <section><h2><span>3</span>{stepLabels[2]}</h2><h3>{m.actions}</h3>{actions.map((a, i) => <div className="tetikasa-create-card" key={i}>{textField(m.titre, a.titre, (titre) => updateAction(i, { titre }))}<label>{m.description}<textarea value={a.description} onChange={(e) => updateAction(i, { description: e.target.value })} /></label><label>{m.responsable}<select value={a.responsable} onChange={(e) => updateAction(i, { responsable: e.target.value })}><option value="">{m.none}</option>{responsables.map((r) => <option key={r.person.id} value={r.person.id}>{personName(r.person)}</option>)}</select></label>{textField(m.debut, a.debut, (debut) => updateAction(i, { debut }), 'date')}{textField(m.fin, a.fin, (fin) => updateAction(i, { fin }), 'date')}<button type="button" onClick={() => setActions(actions.filter((_, n) => n !== i))}>{m.remove}</button></div>)}<button type="button" onClick={() => setActions([...actions, { titre: '', description: '', responsable: '', debut: '', fin: '' }])}>{m.addAction}</button><h3>{m.resources}</h3>{resources.map((r, i) => <div className="tetikasa-create-card" key={i}><label>{m.type}<select value={r.type} onChange={(e) => setResources(resources.map((x, n) => n === i ? { ...x, type: e.target.value as TetikasaRessourceType } : x))}>{Object.entries(m.types).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>{(['description', 'quantite', 'unite', 'observation'] as const).map((key) => textField(key === 'quantite' ? m.quantity : key === 'unite' ? m.unit : m[key], r[key], (value) => setResources(resources.map((x, n) => n === i ? { ...x, [key]: value } : x))))}<button type="button" onClick={() => setResources(resources.filter((_, n) => n !== i))}>{m.remove}</button></div>)}<button type="button" onClick={() => setResources([...resources, { type: 'OLONA', description: '', quantite: '', unite: '', observation: '' }])}>{m.addResource}</button></section>}

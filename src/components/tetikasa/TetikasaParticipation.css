@@ -1,0 +1,12 @@
+.tetikasa-participation > p { color: #334155; line-height: 1.5; }
+.tetikasa-participation .tetikasa-participation-note { color: #64748b; font-size: .875rem; }
+.tetikasa-participation .tetikasa-participation-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; margin-block: 14px; }
+.tetikasa-participation .tetikasa-participation-options a { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 14px; border: 1px solid #dce5f0; border-radius: 10px; background: #f8fafd; color: #005bcb; font: inherit; text-align: left; text-decoration:none; }
+.tetikasa-participation .tetikasa-participation-options a:hover { background:#eaf3ff; border-color:#bfdbfe; }
+.tetikasa-participation .tetikasa-participation-options a:focus-visible { outline:2px solid #005bcb; outline-offset:3px; }
+.tetikasa-participation .tetikasa-participation-options svg { width: 20px; height: 20px; flex: 0 0 20px; color: #526782; }
+.tetikasa-participation .tetikasa-participation-options span { min-width: 0; overflow-wrap: anywhere; }
+.tetikasa-participation small { display: block; margin-top: 4px; color: #64748b; font-size: .8rem; line-height: 1.4; }
+.tetikasa-participation .tetikasa-participation-promise { padding: 12px 14px; border: 1px solid #dce5f0; border-radius: 9px; background: #edf4ff; }
+.tetikasa-participation .tetikasa-participation-promise h3 { margin: 0; color: #102b50; font-size: 1rem; font-weight: 600; }
+.tetikasa-participation .tetikasa-participation-promise p { margin: 5px 0 0; color: #334155; line-height: 1.5; }

@@ -7,7 +7,7 @@ import { getTetikasa, updateTetikasaResponsables } from '../../api/tetikasa'
 import type { PersonneRecherchee } from '../../types/demandeInscription'
 import type { TetikasaDetail, TetikasaResponsablePayload } from '../../types/tetikasa'
 
-type Props = { id: string; item: TetikasaDetail; enabled: boolean; onUpdated: (item: TetikasaDetail) => void }
+type Props = { id: string; item: TetikasaDetail; enabled: boolean; onUpdated: (item: TetikasaDetail) => void; onDirtyChange?: (dirty: boolean) => void }
 type ResponsableRow = TetikasaResponsablePayload & { nom: string; prenom: string | null; nom_usage: string | null }
 const MINIMUM_SEARCH_LENGTH = 2
 
@@ -15,7 +15,7 @@ function toPayload(rows: ResponsableRow[]): TetikasaResponsablePayload[] {
   return rows.map(({ id, id_personne, type_responsabilite }) => ({ ...(id ? { id } : {}), id_personne, type_responsabilite }))
 }
 
-export function TetikasaResponsablesEditor({ id, item, enabled, onUpdated }: Props) {
+export function TetikasaResponsablesEditor({ id, item, enabled, onUpdated, onDirtyChange }: Props) {
   const { t } = useLanguage()
   const personName = (person: Pick<ResponsableRow, 'nom' | 'prenom' | 'nom_usage'>) => [person.nom, person.prenom || person.nom_usage].filter(Boolean).join(' ') || t('tetikasa.noPerson')
   const [rows, setRows] = useState<ResponsableRow[]>([])
@@ -55,6 +55,7 @@ export function TetikasaResponsablesEditor({ id, item, enabled, onUpdated }: Pro
 
   const payload = useMemo(() => toPayload(rows), [rows])
   const dirty = JSON.stringify(payload) !== JSON.stringify(initialRows)
+  useEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
   const actionAssignments = useMemo(() => {
     const assignments = new Map<string, string[]>()
     item.actions.forEach((action) => {

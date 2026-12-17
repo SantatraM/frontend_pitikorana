@@ -9,6 +9,7 @@ type Props = {
   id: string
   item: TetikasaDetail
   enabled: boolean
+  onDirtyChange?: (dirty: boolean) => void
   onUpdated: (item: TetikasaDetail) => void
 }
 
@@ -36,7 +37,7 @@ function dateSummary(start: string | null, end: string | null, from: string, unt
   return noPeriod
 }
 
-export function TetikasaActionsEditor({ id, item, enabled, onUpdated }: Props) {
+export function TetikasaActionsEditor({ id, item, enabled, onUpdated, onDirtyChange }: Props) {
   const { t } = useLanguage()
   const [rows, setRows] = useState<ActionRow[]>([])
   const [initialRows, setInitialRows] = useState<TetikasaActionPayload[]>([])
@@ -60,6 +61,7 @@ export function TetikasaActionsEditor({ id, item, enabled, onUpdated }: Props) {
 
   const payload = useMemo(() => toPayload(rows), [rows])
   const dirty = JSON.stringify(payload) !== JSON.stringify(initialRows)
+  useEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
   const responsablesById = useMemo(() => new Map(
     item.responsables.map((row) => [row.personne.id, row.personne]),
   ), [item.responsables])

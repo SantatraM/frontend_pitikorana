@@ -5,6 +5,6 @@ import { PublicNavigation } from './PublicNavigation'
 export function AppLayout() {
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const publicPage = ['/inscription', '/suivi-inscription'].includes(pathname)
+  const publicPage = /^\/(accueil|presentation|connexion|inscription|suivi-inscription)\/?$/i.test(pathname)
   return <>{!user && publicPage && <PublicNavigation />}<Outlet /></>
 }

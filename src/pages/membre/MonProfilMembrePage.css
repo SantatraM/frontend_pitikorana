@@ -1,0 +1,196 @@
+.member-profile-page.person-profile-page {
+  container-type: inline-size;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(10px, 1.4vw, 20px);
+  background: #fff;
+  border: 1px solid #e2eaf5;
+  border-radius: 14px;
+  color: #082b63;
+}
+
+.member-profile-page .person-profile-hero {
+  --portrait-size: clamp(76px, 12cqi, 136px);
+  grid-template-columns: var(--portrait-size) minmax(0, 1fr);
+  grid-template-areas:
+    "avatar identity"
+    "avatar family"
+    ". actions";
+  align-items: start;
+  gap: 10px 16px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid #e2eaf5;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.member-profile-page .person-profile-avatar { grid-area: avatar; }
+.member-profile-page .person-profile-avatar :is(img, span) {
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.member-profile-page .member-profile-identity { grid-area: identity; min-width: 0; }
+.member-profile-page .person-profile-hero-title { gap: 6px; }
+.member-profile-page .person-profile-hero h1 {
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0 0 2px;
+  font-size: clamp(20px, 2.3vw, 30px);
+  letter-spacing: -.02em;
+  overflow-wrap: break-word;
+}
+.member-profile-page .person-profile-meta {
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.member-profile-page .person-profile-meta span {
+  padding: 0;
+  border: 0;
+  overflow-wrap: break-word;
+}
+
+.member-profile-page .person-profile-family-summary { grid-area: family; gap: 6px; }
+.member-profile-page .person-profile-family-summary > div {
+  gap: 8px;
+  align-items: center;
+  min-height: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--family-border);
+  background: var(--family-bg);
+}
+.member-profile-page .member-profile-family--razambe {
+  --family-border: #ffe1bd;
+  --family-bg: #fff3e5;
+  --family-text: #874100;
+}
+.member-profile-page .member-profile-family--taranaka {
+  --family-border: #d1e5ff;
+  --family-bg: #edf5ff;
+  --family-text: #084893;
+}
+.member-profile-page .member-profile-family--sampana {
+  --family-border: #ccebd5;
+  --family-bg: #edf8ef;
+  --family-text: #146333;
+}
+.member-profile-page .person-profile-family-summary :is(svg, small, strong) { color: var(--family-text); }
+.member-profile-page .person-profile-family-summary strong { overflow-wrap: break-word; }
+
+.member-profile-page .member-profile-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.member-profile-page .person-profile-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid #bed7f4;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #075bc5;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.member-profile-page .person-profile-edit:first-child {
+  background: #075bc5;
+  border-color: #075bc5;
+  color: #fff;
+}
+
+.member-profile-page .person-profile-layout { margin: 0; gap: 10px; align-items: start; }
+.member-profile-page .person-profile-card {
+  padding: clamp(10px, 1.1vw, 14px);
+  border-color: #e2eaf5;
+  box-shadow: none;
+}
+.member-profile-page .person-profile-section-title { gap: 7px; margin-bottom: 10px; }
+.member-profile-page .person-profile-section-title h2 { font-size: 16px; }
+.member-profile-page .person-profile-section-icon,
+.member-profile-page .person-profile-section-number { width: 28px; height: 28px; flex-basis: 28px; }
+.member-profile-page :is(.person-profile-field-grid, .person-profile-address-list, .person-profile-family-list) { gap: 8px 14px; }
+.member-profile-page .person-profile-detail {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.member-profile-page .person-profile-family-list .person-profile-detail {
+  grid-template-columns: minmax(0, 90px) minmax(0, 1fr);
+  gap: 8px;
+}
+.member-profile-page :is(.person-profile-detail strong, .person-profile-table td) { overflow-wrap: break-word; }
+
+.member-profile-page .person-profile-coordinates { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.member-profile-page .person-profile-contact-list {
+  padding: 4px 0 0;
+  border: 0;
+  border-top: 1px solid #e2eaf5;
+}
+.member-profile-page .person-profile-contact-list > div {
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 2px 8px;
+  padding: 5px 0;
+}
+.member-profile-page .person-profile-contact-list :is(strong, a) { grid-column: 2; }
+.member-profile-page .person-profile-table-wrap { overflow-x: auto; }
+.member-profile-page :is(.person-profile-relations-table, .person-profile-competence-table) { table-layout: auto; }
+.member-profile-page .person-profile-relations-table :is(th, td):last-child { width: 1%; }
+.member-profile-page .person-profile-empty-relations { min-height: 44px; }
+
+.member-profile-page .gen-profile-tools {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 0 0;
+  border-color: #e2eaf5;
+}
+.member-profile-page .gen-profile-tools > a { display: none; }
+.member-profile-page :is(.gen-profile-tools > p, .gen-privacy) { margin: 0; }
+.member-profile-page .gen-privacy { padding: 12px; border-color: #e2eaf5; }
+.member-profile-page .gen-privacy h2 { font-size: 16px; }
+.member-profile-page .gen-privacy label { min-height: 44px; margin: 4px 0; }
+.member-profile-page .gen-privacy > button { min-height: 44px; }
+
+@container (min-width: 1000px) {
+  .member-profile-page .person-profile-hero {
+    grid-template-columns: var(--portrait-size) minmax(0, 1fr) fit-content(34%);
+    grid-template-areas:
+      "avatar identity actions"
+      "avatar family family";
+  }
+  .member-profile-page .member-profile-actions { justify-content: flex-end; }
+  .member-profile-page .person-profile-coordinates { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .member-profile-page .person-profile-contact-list { padding: 0 0 0 10px; border-top: 0; border-left: 1px solid #e2eaf5; }
+}
+
+@container (max-width: 740px) {
+  .member-profile-page .person-profile-hero {
+    grid-template-areas:
+      "avatar identity"
+      "family family"
+      "actions actions";
+    column-gap: 10px;
+  }
+  .member-profile-page .person-profile-family-summary,
+  .member-profile-page .person-profile-layout,
+  .member-profile-page .person-profile-privacy-grid { grid-template-columns: minmax(0, 1fr); }
+  .member-profile-page .person-profile-family-summary span {
+    grid-template-columns: minmax(64px, .3fr) minmax(0, 1fr);
+    align-items: baseline;
+    flex: 1;
+    gap: 8px;
+  }
+  .member-profile-page .person-profile-meta { display: grid; }
+  .member-profile-page .member-profile-actions > a { flex: 1 1 165px; justify-content: center; }
+}

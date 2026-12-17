@@ -96,10 +96,17 @@ export interface CreatePersonneCompleteResult {
   id_personne: string;
   personne: Personne;
 }
+export interface CreateRepresentativeCompleteResult {
+  id_personne: string;
+  personne: Pick<Personne, 'id'|'nom'|'prenom'>;
+  element_id: string;
+  personne_id: string;
+  filiation_differee: boolean;
+}
 export const createPersonneComplete = (
-  payload: CreatePersonneCompletePayload,
+  payload: CreatePersonneCompletePayload & { element_represente?: { operation_id: string; element: { type: 'RAZAMBE'|'TARANAKA'|'SAMPANA'; nom: string; parent_id: string|null } } },
 ) =>
-  apiClient<ApiSuccess<CreatePersonneCompleteResult>>(
+  apiClient<ApiSuccess<CreatePersonneCompleteResult | CreateRepresentativeCompleteResult>>(
     "/api/personnes/complete",
     { method: "POST", body: payload },
   );

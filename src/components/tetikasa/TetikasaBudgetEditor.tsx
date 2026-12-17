@@ -1,4 +1,6 @@
+import {formatBudgetAmount,formatBudgetQuantity} from '../../utils/tetikasaBudget'
 import { useEffect, useMemo, useState } from "react";
+import { QUANTITY_SCALE, PRICE_SCALE, isDecimalWithin, decimalToScaled, calculateLineTotal, formatBudgetTotal as formatMGA } from "../../utils/tetikasaBudget.ts";
 
 import { Banknote, ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
 
@@ -15,6 +17,8 @@ type Props = {
   id: string;
   item: TetikasaDetail;
   enabled: boolean;
+  presentation?: "cards" | "table";
+  onDirtyChange?: (dirty: boolean) => void
   onUpdated: (item: TetikasaDetail) => void;
 };
 
@@ -25,9 +29,9 @@ type FieldErrors = Partial<
 >;
 
 const MAX_DESIGNATION_LENGTH = 100000;
-const QUANTITY_SCALE = 3;
-const PRICE_SCALE = 2;
-const TOTAL_SCALE = QUANTITY_SCALE + PRICE_SCALE;
+
+
+
 
 function toPayload(rows: BudgetRow[]): TetikasaBudgetPayload[] {
   return rows.map((row, index) => ({
@@ -39,73 +43,7 @@ function toPayload(rows: BudgetRow[]): TetikasaBudgetPayload[] {
   }));
 }
 
-function isDecimalWithin(
-  value: string,
-  precision: number,
-  scale: number,
-  strictlyPositive: boolean,
-) {
-  if (!/^\d+(?:\.\d+)?$/.test(value)) return false;
-
-  const [integer, fraction = ""] = value.split(".");
-
-  if (integer.length + fraction.length > precision || fraction.length > scale) {
-    return false;
-  }
-
-  const unscaled = BigInt(`${integer}${fraction.padEnd(scale, "0")}`);
-
-  return strictlyPositive ? unscaled > 0n : unscaled >= 0n;
-}
-
-function decimalToScaled(value: string, scale: number) {
-  if (!/^\d+(?:\.\d+)?$/.test(value)) return null;
-
-  const [integer, fraction = ""] = value.split(".");
-
-  if (fraction.length > scale) return null;
-
-  return BigInt(`${integer}${fraction.padEnd(scale, "0")}`);
-}
-
-function calculateLineTotal(quantity: string, unitPrice: string) {
-  const normalizedQuantity = quantity.trim();
-  const normalizedPrice = unitPrice.trim();
-
-  if (!isDecimalWithin(normalizedQuantity, 12, QUANTITY_SCALE, true)) {
-    return null;
-  }
-
-  if (!isDecimalWithin(normalizedPrice, 18, PRICE_SCALE, false)) {
-    return null;
-  }
-
-  const quantityScaled = decimalToScaled(normalizedQuantity, QUANTITY_SCALE);
-
-  const priceScaled = decimalToScaled(normalizedPrice, PRICE_SCALE);
-
-  if (quantityScaled === null || priceScaled === null) return null;
-
-  return quantityScaled * priceScaled;
-}
-
-function formatMGA(value: bigint | null) {
-  if (value === null) return "—";
-
-  const divisor = 10n ** BigInt(TOTAL_SCALE);
-  const whole = value / divisor;
-
-  const fraction = (value % divisor)
-    .toString()
-    .padStart(TOTAL_SCALE, "0")
-    .replace(/0+$/, "");
-
-  const grouped = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-
-  return `${grouped}${fraction ? `,${fraction}` : ""} Ar`;
-}
-
-export function TetikasaBudgetEditor({ id, item, enabled, onUpdated }: Props) {
+export function TetikasaBudgetEditor({ id, item, enabled, onUpdated, onDirtyChange, presentation="cards" }: Props) {
   const { t } = useLanguage();
 
   const [rows, setRows] = useState<BudgetRow[]>([]);
@@ -139,6 +77,7 @@ export function TetikasaBudgetEditor({ id, item, enabled, onUpdated }: Props) {
   const payload = useMemo(() => toPayload(rows), [rows]);
 
   const dirty = JSON.stringify(payload) !== JSON.stringify(initialRows);
+  useEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange]);
 
   const lineTotals = useMemo(
     () =>
@@ -325,10 +264,10 @@ export function TetikasaBudgetEditor({ id, item, enabled, onUpdated }: Props) {
         )}
       </header>
 
-      <div className="tetikasa-budget-editor-total" aria-live="polite">
+      {presentation!=="table"&&<div className="tetikasa-budget-editor-total" aria-live="polite">
         <span>{t("tetikasa.currentTotal")}</span>
         <strong>{formatMGA(total)}</strong>
-      </div>
+      </div>}
 
       {error && (
         <p className="form-error" role="alert">
@@ -342,6 +281,7 @@ export function TetikasaBudgetEditor({ id, item, enabled, onUpdated }: Props) {
         </p>
       )}
 
+      {presentation==="table"&&<div className="tet-draft-budget-table"><table><thead><tr>{[t("tetikasa.designation"),t("tetikasa.quantity"),t("tetikasa.unitPrice"),t("tetikasa.subtotal"),t("tonona.actions")].map((label,i)=><th key={i}>{label}</th>)}</tr></thead><tbody>{rows.map((row,index)=><tr key={row.key}><td>{row.designation||t("tetikasa.newBudgetLine")}</td><td>{formatBudgetQuantity(row.quantite)}</td><td className="amount">{formatBudgetAmount(row.prix_unitaire_estime,item.devise)}</td><td className="amount">{formatMGA(lineTotals[index],item.devise)}</td><td>{enabled&&<div className="tet-draft-row-actions"><button type="button" disabled={saving} aria-expanded={openKey===row.key} onClick={()=>setOpenKey(openKey===row.key?null:row.key)}><Pencil size={14} aria-hidden="true"/>{t("tetikasa.editItem")}</button><button type="button" disabled={saving} onClick={()=>removeBudgetLine(row)}><Trash2 size={14} aria-hidden="true"/>{t("tetikasa.removeItem")}</button></div>}</td></tr>)}</tbody><tfoot><tr><th colSpan={3}>{t("tetikasa.currentTotal")}</th><td className="amount">{formatMGA(total,item.devise)}</td><td/></tr></tfoot></table></div>}
       {rows.length > 0 ? (
         <div className="tetikasa-action-editor-list">
           {rows.map((row, index) => {
@@ -357,6 +297,7 @@ export function TetikasaBudgetEditor({ id, item, enabled, onUpdated }: Props) {
             return (
               <article
                 key={row.key}
+                hidden={presentation==="table"&&!expanded}
                 className={`tetikasa-action-editor-row${
                   expanded ? " is-open" : ""
                 }${changed ? " is-changed" : ""}`}
@@ -378,7 +319,7 @@ export function TetikasaBudgetEditor({ id, item, enabled, onUpdated }: Props) {
 
                     <small>
                       {row.quantite && row.prix_unitaire_estime
-                        ? `${row.quantite} × ${formatMGA(
+                        ? `${presentation==="table"?formatBudgetQuantity(row.quantite):row.quantite} × ${formatMGA(
                             decimalToScaled(
                               row.prix_unitaire_estime,
                               PRICE_SCALE,
@@ -470,7 +411,7 @@ export function TetikasaBudgetEditor({ id, item, enabled, onUpdated }: Props) {
                       </label>
 
                       <label>
-                        {t("tetikasa.unitPrice")} (Ar) *
+                        {t("tetikasa.unitPrice")} ({presentation==="table"?item.devise:"Ar"}) *
                         <input
                           inputMode="decimal"
                           value={row.prix_unitaire_estime}

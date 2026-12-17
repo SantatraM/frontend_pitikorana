@@ -1,0 +1,169 @@
+/* Contractual M1/M2/M3 finish. Deliberately scoped: no shared profile rules. */
+.admin-content:has(> .tet > .gen010-sheet) { width: 100%; max-width: none; padding: 10px 12px; }
+.gen010-sheet {
+  --gen-blue: #075bc5;
+  --gen-ink: #082b63;
+  container: gen-sheet / inline-size;
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.gen010-sheet :is(h1,h2,h3,strong,td,span) { word-break: normal; hyphens: none; }
+.gen010-sheet h1 { overflow-wrap: normal; font-weight: 750; letter-spacing: -.025em; }
+.gen010-sheet svg { flex-shrink: 0; vertical-align: middle; }
+.gen010-sheet.gen010-sheet a.gen010-add,
+.gen010-sheet .gen010-person-heading a.gen010-add {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: #ef790b; color: #fff; border: 1px solid #ef790b;
+  border-radius: 8px; padding: 10px 16px; font-weight: 650;
+}
+.gen010-sheet a.gen010-add svg { color: #fff; }
+.gen010-sheet a.gen010-add:hover { background: #d96905; border-color: #d96905; }
+.gen010-directory > header { margin: 0 0 20px; gap: 14px; flex-wrap: nowrap; }
+.gen010-directory > header > div { min-width: 0; }
+.gen010-directory > header p { margin: 3px 0 0; font-size: 15px; }
+.gen010-title-icon { color: #ef790b; }
+.gen010-search-row { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+.gen010-sheet :is(label.gen010-search,label.gen010-tree-search) {
+  position: relative; display: flex; flex-direction: row; align-items: center;
+  gap: 0; padding: 0; margin: 0; min-height: 40px;
+  border: 1px solid #cbd9ec; border-radius: 8px; background: #fff;
+  box-shadow: none; color: #4a6080;
+}
+.gen010-search-row .gen010-search { flex: 1; max-width: 780px; }
+.gen010-sheet :is(.gen010-search,.gen010-tree-search) > svg {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; pointer-events: none;
+}
+.gen010-sheet.gen010-sheet :is(.gen010-search,.gen010-tree-search) > input {
+  display: block; width: 100%; height: 40px; min-height: 0;
+  margin: 0; padding: 8px 12px 8px 39px; border: 0; border-radius: 8px;
+  box-shadow: none; font: inherit; font-weight: 400; background: transparent;
+}
+.gen010-sheet :is(.gen010-search,.gen010-tree-search):focus-within {
+  outline: 2px solid #075bc5; outline-offset: 2px;
+}
+.gen010-filters { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)) auto; gap: 16px; margin: 16px 0 22px; }
+.gen010-filters label { min-width: 0; gap: 4px; font-size: 13px; font-weight: 600; }
+.gen010-filters select { min-width: 0; width: 100%; height: 38px; padding: 7px 10px; font-weight: 400; }
+.gen010-filters button { align-self: end; white-space: nowrap; height: 38px; font-size: 13px; }
+.gen010-directory table { table-layout: auto; min-width: 880px; font-size: 14px; }
+.gen010-directory th { padding: 10px 9px; font-weight: 700; }
+.gen010-directory td { padding: 6px 9px; overflow-wrap: normal; word-break: normal; }
+.gen010-directory td:first-child { width: 20%; }
+.gen010-directory td:nth-child(2) { width: 15%; }
+.gen010-directory td:nth-child(3) { width: 29%; max-width: 350px; }
+.gen010-directory td:nth-child(4) { width: 12%; }
+.gen010-directory td:last-child { width: 24%; }
+.gen010-directory .gen010-name { gap: 10px !important; overflow-wrap: normal; }
+.gen010-name strong { font-size: 15px; font-weight: 700; white-space: normal; }
+.gen010-attachments { gap: 5px; align-items: center; }
+.gen010-attachments > span { padding: 4px 7px; font-size: 11px; line-height: 1.35; overflow-wrap: normal; }
+.gen010-row-actions { gap: 6px; flex-wrap: nowrap; }
+.gen010-row-actions a { padding: 6px 9px; min-height: 32px; font-size: 12px; font-weight: 600; }
+.gen010-directory footer { margin-top: 20px; font-size: 13px; }
+.gen010-directory footer nav button { min-width: 34px; height: 34px; padding: 5px 9px; }
+.gen010-back { margin-bottom: 12px; font-weight: 600; font-size: 13px; }
+.gen010-person-heading { gap: 18px; padding-bottom: 14px; margin-bottom: 10px; }
+.gen010-person-title h1 { font-size: 25px; line-height: 1.2; margin-bottom: 7px; }
+.gen010-person-title > p { font-size: 13px; margin: 0 0 8px; overflow-wrap: normal; }
+.gen010-person-heading .gen010-attachments > span { font-size: 12px; }
+.gen010-person-heading nav { gap: 7px; max-width: 43%; }
+.gen010-person-heading nav a { padding: 8px 10px; font-size: 12px; font-weight: 600; }
+.gen010-person-tabs { gap: 10px; margin-bottom: 14px; padding-bottom: 10px; }
+.gen010-person-tabs a { padding: 9px 15px; font-size: 14px; }
+.gen010-tree > header { gap: 10px; margin-bottom: 14px; }
+.gen010-tree > header > div:first-child { min-width: 190px; }
+.gen010-tree > header h2 { display: flex; align-items: center; gap: 9px; font-size: 18px; margin: 0 0 2px; }
+.gen010-tree > header h2 svg { color: #075bc5; }
+.gen010-tree > header p { font-size: 12px; }
+.gen010-sheet label.gen010-tree-search { width: 210px; min-height: 36px; }
+.gen010-sheet.gen010-sheet .gen010-tree-search > input { height: 36px; font-size: 12px; }
+.gen010-tree > header > label:not(.gen010-tree-search) { display: grid; gap: 2px; font-size: 11px; font-weight: 600; }
+.gen010-tree > header select { padding: 5px 9px; min-height: 30px; min-width: 90px; }
+.gen010-toolbar { gap: 5px; }
+.gen010-toolbar button { display: grid; place-items: center; width: 34px; height: 34px; min-height: 34px; padding: 6px; }
+.gen010-toolbar output { min-width: 40px; font-size: 12px; }
+.gen010-graph-box { grid-template-columns: minmax(0,1fr) 155px; gap: 14px; align-items: start; }
+.gen010-viewport { height: clamp(380px,57vh,730px); border: 0; border-radius: 8px; cursor: grab; }
+.gen010-viewport:active { cursor: grabbing; }
+.gen010-canvas path { stroke: #4d77a5; stroke-width: 2; stroke-linejoin: round; }
+.gen010-canvas path.conjoint { stroke: #ef790b; stroke-width: 2.2; stroke-dasharray: 7 4; }
+.gen010-canvas path.fratrie { stroke: #567696; stroke-dasharray: 3 4; }
+.gen010-canvas path.review { stroke: #b36a0b; stroke-dasharray: 5 4; }
+.gen010-node { border-radius: 10px; box-shadow: 0 2px 2px #082b631a; }
+.gen010-node.neutral { background: #fff; border-color: #cbd9ec; }
+.gen010-node.central { background: #fff1dc; border-color: #ef790b; }
+.gen010-node-main { gap: 9px; padding: 8px !important; }
+.gen010-node-main :is(img,.gen010-initials) { width: 42px; height: 42px; flex: 0 0 42px; }
+.gen010-node-main strong { font-size: 14px; line-height: 1.3; font-weight: 700; overflow-wrap: normal; max-height: 58px; }
+.gen010-node-copy { min-width: 0; max-height: 58px; overflow: auto; }
+.gen010-node-copy strong { display: block; max-height: none; overflow: visible; }
+.gen010-node-copy small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; }
+.gen010-node-actions { top: 69px; gap: 5px; z-index: 1; }
+.gen010-node-actions button { display: grid; place-items: center; width: 29px; height: 29px; min-height: 29px; background: #075bc5; border: 2px solid #fff; color: #fff; font-size: 20px; line-height: 1; box-shadow: 0 1px 3px #082b6326; }
+.gen010-legend { padding: 12px; font-size: 11px; margin-top: 8px; box-shadow: 0 2px 5px #082b630d; }
+.gen010-legend h3 { margin: 0 0 12px; font-size: 14px; }
+.gen010-legend p { gap: 7px; margin: 9px 0; line-height: 1.4; }
+.gen010-legend i { width: 22px; }
+.gen010-selection { padding: 8px 0; margin-top: 8px; }
+/* M3: the same fields and component, with room for complete values. */
+.gen010-person-content .person-profile-layout { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 12px; }
+.gen010-person-content .person-profile-page .person-profile-card { padding: 12px; min-height: 0; height: auto; align-self: start; }
+.gen010-person-content .person-profile-section-title { gap: 8px; margin-bottom: 9px; }
+.gen010-person-content .person-profile-section-title h2 { font-size: 16px; font-weight: 700; }
+.gen010-person-content :is(.person-profile-section-icon,.person-profile-section-number) { width: 26px; height: 26px; flex-basis: 26px; font-size: 13px; }
+.gen010-person-content .person-profile-section-icon svg { width: 18px; height: 18px; }
+.gen010-person-content .person-profile-field-grid { gap: 6px 16px; }
+.gen010-person-content .person-profile-detail { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: baseline; gap: 8px; padding: 3px 0; }
+.gen010-person-content .person-profile-detail > span { font-size: 12px; line-height: 1.3; }
+.gen010-person-content .person-profile-detail > strong { font-size: 13px; line-height: 1.35; overflow-wrap: normal; word-break: normal; }
+.gen010-person-content .person-profile-coordinates { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 14px; }
+.gen010-person-content .person-profile-address-list { display: grid; align-content: start; gap: 4px; }
+.gen010-person-content .person-profile-address-list .person-profile-detail { display: block; }
+.gen010-person-content .person-profile-address-list .person-profile-detail > :is(span,strong) { display: block; }
+.gen010-person-content .person-profile-contact-list { padding: 0 0 0 14px; border-left: 1px solid #e0e8f3; border-top: 0; align-content: start; }
+.gen010-person-content .person-profile-contact-list > div { grid-template-columns: 18px minmax(0,1fr); gap: 1px 8px; padding: 5px 0; }
+.gen010-person-content .person-profile-contact-list > div > svg { grid-row: 1 / 3; align-self: start; margin-top: 2px; }
+.gen010-person-content .person-profile-contact-list :is(strong,a) { grid-column: 2; font-size: 13px; overflow-wrap: break-word; word-break: normal; }
+.gen010-person-content .person-profile-contact-list > div:nth-child(-n+2) strong { white-space: nowrap; }
+.gen010-person-content .person-profile-family-list { gap: 2px; }
+.gen010-person-content .person-profile-family-list .person-profile-detail { grid-template-columns: minmax(85px,.7fr) minmax(0,1.3fr); }
+.gen010-person-content .person-profile-empty-relations { min-height: 45px; }
+.gen010-person-content .person-profile-table-wrap { overflow-x: auto; }
+.gen010-person-content .person-profile-table :is(th,td) { padding: 5px 8px; overflow-wrap: normal; word-break: normal; }
+.gen010-person-content .person-profile-relations-table { table-layout: auto; }
+.gen010-person-content .person-profile-relations-table :is(th,td):last-child { width: 65px; }
+.gen010-person-content .person-profile-privacy-grid { gap: 6px 12px; }
+.gen010-person-content .person-profile-privacy-row { padding: 5px 0; }
+@container gen-sheet (max-width: 1050px) {
+  .gen010-filters { gap: 10px; }
+  .gen010-person-heading { flex-wrap: wrap; }
+  .gen010-person-heading nav { max-width: none; margin-left: auto; }
+  .gen010-person-content .person-profile-field-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .gen010-person-content .person-profile-field-grid .person-profile-detail { display: block; }
+  .gen010-person-content .person-profile-field-grid .person-profile-detail > :is(span,strong) { display: block; }
+}
+@container gen-sheet (max-width: 760px) {
+  .gen010-tree > header > div:first-child { flex-basis: 100%; }
+  .gen010-person-content .person-profile-layout { grid-template-columns: 1fr; }
+  .gen010-person-content .person-profile-field-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .gen010-graph-box { grid-template-columns: minmax(0,1fr); }
+  .gen010-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 8px; margin: 0; }
+  .gen010-legend :is(h3,p) { margin: 0; }
+  .gen010-search-row { gap: 12px; flex-wrap: wrap; }
+  .gen010-search-row .gen010-search { flex-basis: 100%; }
+  .gen010-search-row .gen010-add { margin-left: auto; }
+  .gen010-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .gen010-filters button { grid-column: auto; }
+}
+@container gen-sheet (max-width: 460px) {
+  .gen010-person-content .person-profile-field-grid { grid-template-columns: 1fr; }
+  .gen010-person-content .person-profile-coordinates { grid-template-columns: 1fr; }
+  .gen010-person-content .person-profile-contact-list { padding: 6px 0 0; border-left: 0; border-top: 1px solid #e0e8f3; }
+  .gen010-person-title h1 { font-size: 21px; }
+  .gen010-person-heading nav { margin-left: 0; justify-content: flex-start; }
+  .gen010-person-tabs { flex-wrap: wrap; }
+  .gen010-tree > header { gap: 8px; }
+  .gen010-sheet label.gen010-tree-search { width: 100%; }
+}

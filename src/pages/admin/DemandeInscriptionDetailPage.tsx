@@ -1,3 +1,6 @@
+import {useGen009} from '../../components/tetiarana/gen009R'
+import {RegistrationMatching} from '../../components/registration/RegistrationMatching'
+import type {RegistrationChoice} from '../../api/registrationPrivacy'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, BriefcaseBusiness, Check, Heart, Lock, MapPin, Network, ShieldCheck, User, Users, X } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
@@ -22,10 +25,10 @@ function refLabel(value: { traductions?: Array<{ libelle: string; langue?: { cod
 function blank(value: string | number | null | undefined) { return value === null || value === undefined || value === '' ? null : String(value) }
 function Section({ number, title, icon, children }: { number: string; title: string; icon: React.ReactNode; children: React.ReactNode }) { return <section className="request-detail-section"><h3><span className="request-detail-icon">{icon}</span><b>{number}</b>{title}</h3>{children}</section> }
 function DetailLine({ label, value }: { label: string; value: string | number | null | undefined }) { const shown = blank(value); return shown ? <div className="request-detail-line"><span>{label}</span><strong>{shown}</strong></div> : null }
-function DeclaredOriginLine({ label, level, elements, t }: { label: string; level: { id: string | null; nom_propose: string | null }; elements: ElementReference[]; t: ReturnType<typeof useLanguage>['t'] }) { const value = level.nom_propose ?? elements.find((item) => item.id === level.id)?.nom; return value ? <div className="request-detail-line"><span>{label} · {level.id ? t('registration.newForm.existing') : t('registration.newForm.new')}</span><strong>{value}</strong></div> : null }
+function DeclaredOriginLine({ label, level, elements, t }: { label: string; level: { id: string | null; nom_propose: string | null; representant_demandeur?: boolean }; elements: ElementReference[]; t: ReturnType<typeof useLanguage>['t'] }) { const value = level.nom_propose ?? elements.find((item) => item.id === level.id)?.nom; return value ? <div className="request-detail-line"><span>{label} · {level.id ? t('registration.newForm.existing') : t('registration.newForm.new')}</span><strong>{value}{level.representant_demandeur && <small> · {t('tetiarana.applicantRepresentative')}</small>}</strong></div> : null }
 export function DemandeInscriptionDetailPage() {
   const { id = '' } = useParams()
-  const { language, t } = useLanguage()
+  const { language, t } = useLanguage(); const copy=useGen009()
   const { user } = useAuth()
   const isAdmin = user?.compte.role === 'ADMIN'
   const [demande, setDemande] = useState<AdminDemandeInscription | null>(null)
@@ -40,13 +43,15 @@ export function DemandeInscriptionDetailPage() {
   const [role, setRole] = useState<'MEMBRE' | 'ADMIN' | 'PASTEUR' | 'BUREAU_ZANAKA_AMPIELEZANA'>('MEMBRE')
   const [comment, setComment] = useState('')
   const [busy, setBusy] = useState(false)
+  const [representativeConfirmed, setRepresentativeConfirmed] = useState(false)
+  const [matchingChoice,setMatchingChoice]=useState<RegistrationChoice>({ready:false,personne_existante_id:null,identite_confirmee:false,creation_distincte_confirmee:false})
   const [confirmation, setConfirmation] = useState<ConfirmationAction>(null)
   const { startRequest, isCurrentRequest } = useLatestRequest()
 
   const load = async () => {
     const requestSequence = startRequest()
     if (isCurrentRequest(requestSequence)) {
-      setLoading(true); setError(null); setProfile(null); setProfileError(null); setReferences(emptyReferences); setReferencesError(null)
+      setRepresentativeConfirmed(false); setLoading(true); setError(null); setProfile(null); setProfileError(null); setReferences(emptyReferences); setReferencesError(null)
     }
     try {
       const response = await getDemandeInscription(id)
@@ -86,11 +91,13 @@ export function DemandeInscriptionDetailPage() {
     if (!demande || busy) return
     setBusy(true); setError(null)
     try {
-      if (action === 'valider') await validerDemandeInscription(id, { role, commentaire_admin: comment || null })
+      if(action==='valider'&&!demande.id_personne&&(!matchingChoice.ready||matchingChoice.creation_distincte_confirmee&&!comment.trim()))return;
+      const {ready:_ready,...choice}=matchingChoice;void _ready;
+      if (action === 'valider') await validerDemandeInscription(id, { ...(!demande.id_personne?choice:{}),role, commentaire_admin: comment || null, ...(Object.values(demande.donnees.origine_declaree ?? {}).some(v => v.representant_demandeur) ? { representant_confirme: representativeConfirmed } : {}) })
       else await refuserDemandeInscription(id, { commentaire_admin: comment || null })
       setConfirmation(null)
       await load()
-    } catch (caught) { setError(caught instanceof ApiError ? caught.message : t('admin.treatmentUnavailable')); await load() } finally { setBusy(false) }
+    } catch (caught) { setError(caught instanceof ApiError && String(caught.response?.code).startsWith('REGISTRATION_') ? caught.response?.code==='REGISTRATION_MATCH_REPRESENTATIVE'?copy.matchRepresentative:caught.response?.code==='REGISTRATION_MATCH_INVALID'?copy.matchChanged:copy.matchRequired : caught instanceof ApiError && caught.response?.code === 'ORIGINE_REPRESENTANT_EXISTANT' ? t('tetiarana.proposalBecameExisting') : caught instanceof ApiError ? caught.message : t('admin.treatmentUnavailable')) } finally { setBusy(false) }
   }
 
   const family = useMemo(() => {
@@ -109,6 +116,7 @@ export function DemandeInscriptionDetailPage() {
   const isExisting = Boolean(demande.id_personne)
   const personDraft = demande.donnees.personne
   const declaredOrigin = demande.donnees.origine_declaree
+  const selfDeclared = Object.values(declaredOrigin ?? {}).some(v => v.representant_demandeur)
   const current = profile?.personne
   const contact = isExisting ? current?.contact : demande.donnees.contact
   const city = isExisting ? current?.ville : references.villes.find((item) => item.id === personDraft?.id_ville) ?? null
@@ -140,8 +148,8 @@ export function DemandeInscriptionDetailPage() {
       <Section number="5" title={t('admin.skills')} icon={<ShieldCheck size={17} aria-hidden="true"/>}>{skills.length ? <div className="request-detail-skills">{skills.map((item) => { const label = 'competence' in item && typeof item.competence === 'string' ? item.competence : refLabel(references.competences.find((reference) => reference.id === item.id_competence), language); return <div key={item.id_competence}><strong>{label ?? '-'}</strong><span className={item.partageable ? 'request-detail-shareable yes' : 'request-detail-shareable'}>{item.partageable ? t('admin.personEdit.yes') : t('admin.personEdit.no')}</span></div> })}</div> : <p className="request-detail-empty">{t('admin.detailNoData')}</p>}</Section>
       <Section number="6" title={t('admin.interests')} icon={<Heart size={17} aria-hidden="true"/>}>{interests.length ? <div className="request-detail-interests">{interests.map((item) => { const label = 'centre_interet' in item && typeof item.centre_interet === 'string' ? item.centre_interet : refLabel(references.centres.find((reference) => reference.id === item.id_centre_interet), language); return <span key={item.id_centre_interet}>{label ?? '-'}</span> })}</div> : <p className="request-detail-empty">{t('admin.detailNoData')}</p>}</Section>
       <Section number="7" title={t('admin.detailPrivacy')} icon={<Lock size={17} aria-hidden="true"/>}>{Object.entries(privacy).length ? <div className="request-detail-privacy">{Object.entries(privacy).map(([key, value]) => <div key={key}><span>{privacyLabels[key] ?? key}</span><strong>{value === 'PRIVE' ? t('registration.newForm.private') : t('registration.newForm.members')}</strong></div>)}</div> : <p className="request-detail-empty">{t('admin.detailNoData')}</p>}</Section>
-      <section className="request-detail-treatment"><h3><Users size={17} aria-hidden="true"/>{t('admin.processing')}</h3>{pending ? <><label>{t('admin.accountRole')}<select value={role} onChange={(event) => setRole(event.target.value as 'MEMBRE' | 'ADMIN')}><option value="MEMBRE">{t('admin.member')}</option>{isAdmin && <><option value="ADMIN">{t('admin.adminRole')}</option><option value="PASTEUR">Pasteur</option><option value="BUREAU_ZANAKA_AMPIELEZANA">Bureau Zanaka Ampielezana</option></>}</select></label><label>{t('admin.optionalComment')}<textarea value={comment} onChange={(event) => setComment(event.target.value)} /></label><div><button type="button" className="request-detail-reject" disabled={busy} onClick={() => setConfirmation('refuser')}><X size={16} aria-hidden="true"/>{busy && confirmation === 'refuser' ? t('admin.detailProcessing') : t('admin.reject')}</button><button type="button" disabled={busy} onClick={() => setConfirmation('valider')}><Check size={16} aria-hidden="true"/>{busy && confirmation === 'valider' ? t('admin.detailProcessing') : t('admin.validate')}</button></div></> : <div className="request-detail-treatment-read"><DetailLine label={t('admin.status')} value={statusText(demande.statut.code, t)}/>{demande.date_traitement && <DetailLine label={t('admin.processedOn')} value={format(demande.date_traitement)}/>} {demande.role_attribue && <DetailLine label={t('admin.assignedRole')} value={demande.role_attribue.code === 'ADMIN' ? t('admin.adminRole') : demande.role_attribue.code === 'PASTEUR' ? 'Pasteur' : demande.role_attribue.code === 'BUREAU_ZANAKA_AMPIELEZANA' ? 'Bureau Zanaka Ampielezana' : t('admin.member')}/>} {demande.commentaire_admin && <DetailLine label={t('admin.comment')} value={demande.commentaire_admin}/>}</div>}</section>
+      {pending&&!isExisting&&<RegistrationMatching key={id} id={id} onChoice={setMatchingChoice}/>}<section className="request-detail-treatment"><h3><Users size={17} aria-hidden="true"/>{t('admin.processing')}</h3>{pending ? <><label>{t('admin.accountRole')}<select value={role} onChange={(event) => setRole(event.target.value as 'MEMBRE' | 'ADMIN')}><option value="MEMBRE">{t('admin.member')}</option>{isAdmin && <><option value="ADMIN">{t('admin.adminRole')}</option><option value="PASTEUR">Pasteur</option><option value="BUREAU_ZANAKA_AMPIELEZANA">Bureau Zanaka Ampielezana</option></>}</select></label><label>{t('admin.optionalComment')}<textarea value={comment} onChange={(event) => setComment(event.target.value)} /></label><div><button type="button" className="request-detail-reject" disabled={busy} onClick={() => setConfirmation('refuser')}><X size={16} aria-hidden="true"/>{busy && confirmation === 'refuser' ? t('admin.detailProcessing') : t('admin.reject')}</button><button type="button" disabled={busy} onClick={() => setConfirmation('valider')}><Check size={16} aria-hidden="true"/>{busy && confirmation === 'valider' ? t('admin.detailProcessing') : t('admin.validate')}</button></div></> : <div className="request-detail-treatment-read"><DetailLine label={t('admin.status')} value={statusText(demande.statut.code, t)}/>{demande.date_traitement && <DetailLine label={t('admin.processedOn')} value={format(demande.date_traitement)}/>} {demande.role_attribue && <DetailLine label={t('admin.assignedRole')} value={demande.role_attribue.code === 'ADMIN' ? t('admin.adminRole') : demande.role_attribue.code === 'PASTEUR' ? 'Pasteur' : demande.role_attribue.code === 'BUREAU_ZANAKA_AMPIELEZANA' ? 'Bureau Zanaka Ampielezana' : t('admin.member')}/>} {demande.commentaire_admin && <DetailLine label={t('admin.comment')} value={demande.commentaire_admin}/>}</div>}</section>
     </div>
-    {confirmation && <div className="request-detail-confirm" role="dialog" aria-modal="true" aria-labelledby="request-confirm-title"><div><button type="button" aria-label={t('admin.cancel')} onClick={() => setConfirmation(null)}><X size={18} aria-hidden="true"/></button><h2 id="request-confirm-title">{confirmation === 'valider' ? t('admin.detailConfirmValidate') : t('admin.detailConfirmReject')}</h2><p>{confirmation === 'valider' ? t('admin.confirmValidateMember') : t('admin.confirmReject')}</p><footer><button type="button" onClick={() => setConfirmation(null)} disabled={busy}>{t('admin.cancel')}</button><button type="button" onClick={() => void treat(confirmation)} disabled={busy}>{confirmation === 'valider' ? t('admin.validate') : t('admin.reject')}</button></footer></div></div>}
+    {confirmation && <div className="request-detail-confirm" role="dialog" aria-modal="true" aria-labelledby="request-confirm-title"><div><button type="button" aria-label={t('admin.cancel')} onClick={() => setConfirmation(null)}><X size={18} aria-hidden="true"/></button><h2 id="request-confirm-title">{confirmation === 'valider' ? t('admin.detailConfirmValidate') : t('admin.detailConfirmReject')}</h2><p>{confirmation === 'valider' ? t('admin.confirmValidateMember') : t('admin.confirmReject')}</p>{confirmation === 'valider' && selfDeclared && <label><input type="checkbox" checked={representativeConfirmed} onChange={e => setRepresentativeConfirmed(e.target.checked)} />{t('tetiarana.adminRepresentativeConfirm')}</label>}<footer><button type="button" onClick={() => setConfirmation(null)} disabled={busy}>{t('admin.cancel')}</button><button type="button" onClick={() => void treat(confirmation)} disabled={busy || (confirmation==='valider'&&!isExisting&&(!matchingChoice.ready||matchingChoice.creation_distincte_confirmee&&!comment.trim())) || (confirmation === 'valider' && selfDeclared && !representativeConfirmed)}>{confirmation === 'valider' ? t('admin.validate') : t('admin.reject')}</button></footer></div></div>}
   </section>
 }

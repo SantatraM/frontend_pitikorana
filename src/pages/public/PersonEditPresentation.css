@@ -1,0 +1,84 @@
+/* Shared presentation for member profile editing and /personnes/:id/modifier.
+   The admin self-profile and dialogs keep their existing styles and layout. */
+.person-edit-page.person-edit-harmonized {
+  --edit-blue: #0866c6;
+  --edit-ink: #102d50;
+  --edit-border: #e2e8f0;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  margin: 24px auto;
+  padding: 24px;
+  border: 1px solid var(--edit-border);
+  border-radius: 16px;
+  background: #fff;
+  color: #334155;
+  box-shadow: 0 2px 12px rgb(16 45 80 / 6%);
+}
+.person-edit-harmonized > .person-profile-back { display: inline-flex; margin-bottom: 14px; color: var(--edit-blue); font-size: 14px; font-weight: 500; }
+.person-edit-harmonized > .person-edit-main-icon { position: absolute; top: 60px; left: 24px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 14px; background: #fff1e2; color: #c85000; }
+.person-edit-harmonized > h1 { margin: 0 0 4px 78px; color: var(--edit-ink); font-size: clamp(24px, 2.4vw, 32px); font-weight: 600; line-height: 1.25; }
+.person-edit-harmonized > p { min-height: 28px; margin: 0 0 20px 78px; color: #64748b; font-size: 14px; line-height: 1.5; }
+.person-edit-harmonized > form { min-width: 0; }
+.person-edit-harmonized > form .person-edit-hero { padding: 16px; gap: 20px; border-color: var(--edit-border); border-radius: 12px; background: #fff; box-shadow: none; }
+.person-edit-harmonized > form .person-edit-hero > div { min-width: 0; }
+.person-edit-harmonized > form .person-profile-avatar { max-width: 100%; background: #eaf3ff; color: var(--edit-blue); }
+.person-edit-harmonized > form .person-profile-avatar img { object-fit: contain; }
+.person-edit-harmonized > form .person-edit-hero h2 { color: var(--edit-ink); font-weight: 600; overflow-wrap: anywhere; }
+.person-edit-harmonized > form .person-edit-hero p { color: #64748b; line-height: 1.5; overflow-wrap: anywhere; }
+.person-edit-harmonized > form .person-edit-hero .person-profile-status { background: #f1f5f9; color: #475569; font-weight: 500; }
+.person-edit-harmonized > form .person-profile-status[data-life-status=VIVANT] { background: #e8f7ef; color: #166534; }
+.person-edit-harmonized > form .person-edit-family-summary span { background: #eaf3ff; border-radius: 8px; }
+.person-edit-harmonized > form .person-edit-family-summary small { color: #64748b; font-weight: 400; }
+.person-edit-harmonized > form .person-edit-family-summary strong { color: var(--edit-ink); font-weight: 600; }
+.person-edit-harmonized > form .person-edit-card { min-width: 0; padding: 14px; border: 1px solid var(--edit-border); border-radius: 12px; background: #fff; box-shadow: none; overflow-x: auto; }
+.person-edit-harmonized > form .person-edit-card > h2 { padding: 8px 10px; border-radius: 8px; background: #eaf3ff; color: var(--edit-ink); font-size: 16px; font-weight: 600; line-height: 1.4; }
+.person-edit-harmonized > form .person-edit-card:nth-child(3) > h2,
+.person-edit-harmonized > form .person-edit-card:nth-child(7) > h2 { background: #fff1e2; }
+.person-edit-harmonized > form .person-edit-heading-icon { flex-shrink: 0; background: #d5e6ff; color: var(--edit-blue); }
+.person-edit-harmonized > form .person-edit-card h2 > span { background: var(--edit-blue); color: #fff; font-weight: 600; }
+.person-edit-harmonized > form .person-edit-field { color: var(--edit-ink); font-size: 13px; font-weight: 500; line-height: 1.4; }
+.person-edit-harmonized > form :is(.person-edit-field input, .person-edit-field select, .person-profile-privacy-row select) { box-sizing: border-box; min-height: 42px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #334155; font: inherit; font-size: 14px; font-weight: 400; }
+.person-edit-harmonized > form :is(input, select):disabled { background: #f8fafc; color: #64748b; cursor: not-allowed; }
+.person-edit-harmonized > form :is(input, select, button, a):focus-visible,
+.person-edit-harmonized > .person-profile-back:focus-visible { outline: 3px solid var(--edit-blue); outline-offset: 2px; }
+.person-edit-harmonized > form button { font-family: inherit; cursor: pointer; }
+.person-edit-harmonized > form button:disabled { opacity: .55; cursor: not-allowed; }
+.person-edit-harmonized > form :is(.person-edit-section-actions button, .person-edit-card > button, .person-edit-branch-add) { min-height: 38px; border: 1px solid #bfdbfe; border-radius: 7px; background: #eaf3ff; color: var(--edit-blue); font-size: 13px; font-weight: 500; box-shadow: none; transform: none; }
+.person-edit-harmonized > form .person-edit-branch-add { min-height: 42px; background: #e8f7ef; color: #166534; border-color: #c5e7d5; }
+.person-edit-harmonized > form .person-edit-relations-card > button { top: 18px; right: 20px; background: #c85000; color: #fff; border-color: #c85000; }
+.person-edit-harmonized > form .person-edit-relations-card > h2 { padding-right: 210px; }
+.person-edit-harmonized > form :is(.person-edit-section-actions button, .person-edit-card > button):hover:not(:disabled) { background: #dbeafe; color: var(--edit-blue); border-color: #93c5fd; transform: none; }
+.person-edit-harmonized > form .person-edit-relations-card > button:hover:not(:disabled) { background: #bb4700; color: #fff; border-color: #bb4700; }
+.person-edit-harmonized > form .person-edit-relations > div { background: #f8fafc; border-color: var(--edit-border); border-radius: 8px; }
+.person-edit-harmonized > form .person-edit-relations > div span { color: #334155; font-weight: 400; overflow-wrap: anywhere; }
+.person-edit-harmonized > form .person-edit-relations > div button { width: auto; min-width: 32px; height: auto; min-height: 32px; padding: 6px; background: #fff; color: var(--edit-blue); border-color: #bfdbfe; }
+.person-edit-harmonized > form .person-profile-table { border-color: var(--edit-border); }
+.person-edit-harmonized > form .person-profile-table th { background: #eaf3ff; color: var(--edit-ink); font-size: 13px; font-weight: 600; }
+.person-edit-harmonized > form .person-profile-table td { padding-block: 10px; border-color: var(--edit-border); color: #334155; font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
+.person-edit-harmonized > form .person-profile-table td:first-child { color: #334155; font-weight: 500; }
+.person-edit-harmonized > form .person-profile-table td button { min-width: 34px; min-height: 34px; background: #fff; color: var(--edit-blue); font-weight: 500; }
+.person-edit-harmonized > form :is(.person-profile-table, .person-edit-relations) button:has(.lucide-trash-2),
+.person-edit-harmonized > form .person-profile-chips button { border-color: #fecdd3; background: #fff1f2; color: #b91c1c; }
+.person-edit-harmonized > form .person-profile-chips > span { background: #f8fafc; border-color: var(--edit-border); border-radius: 8px; color: #334155; font-weight: 500; }
+.person-edit-harmonized > form .person-profile-privacy-row { flex-wrap: wrap; background: #fff; border-color: var(--edit-border); color: var(--edit-ink); font-size: 13px; font-weight: 500; }
+.person-edit-harmonized > form .person-profile-privacy-row select { max-width: 100%; }
+.person-edit-harmonized > form .person-edit-card input[type=file] { box-sizing: border-box; width: 100%; min-height: 80px; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 9px; background: #fff; color: #64748b; font-size: 13px; }
+.person-edit-harmonized > form input[type=file]::file-selector-button { margin-right: 10px; padding: 8px 12px; border: 1px solid #bfdbfe; border-radius: 7px; background: #eaf3ff; color: #0866c6; cursor: pointer; }
+.person-edit-harmonized > form .form-error { color: #b91c1c; }
+.person-edit-harmonized > form .person-edit-actions { margin-top: 20px; padding: 16px 0 0; gap: 12px; border-top: 1px solid var(--edit-border); background: #fff; box-shadow: none; backdrop-filter: none; }
+.person-edit-harmonized > form .person-edit-actions :is(a, button) { min-height: 44px; padding: 10px 16px; border: 1px solid var(--edit-blue); border-radius: 8px; background: #fff; color: var(--edit-blue); font-size: 14px; font-weight: 500; }
+.person-edit-harmonized > form .person-edit-actions button { background: var(--edit-blue); color: #fff; }
+.person-edit-harmonized > form .person-edit-actions a:hover { background: #eaf3ff; }
+.person-edit-harmonized > form .person-edit-actions button:hover:not(:disabled) { background: #0758ad; }
+@media (max-width: 640px) {
+  .person-edit-page.person-edit-harmonized { margin-block: 14px; padding: 16px; }
+  .person-edit-harmonized > .person-edit-main-icon { left: 16px; width: 48px; height: 48px; }
+  .person-edit-harmonized > h1, .person-edit-harmonized > p { margin-left: 62px; }
+  .person-edit-harmonized > form .person-edit-relations-card > h2 { padding-right: 10px; }
+  .person-edit-harmonized > form .person-edit-relations-card > button { position: static; width: 100%; }
+  .person-edit-harmonized > form .person-edit-actions { padding-bottom: 4px; }
+  .person-edit-harmonized > form .person-edit-actions :is(a, button) { white-space: normal; text-align: center; }
+}

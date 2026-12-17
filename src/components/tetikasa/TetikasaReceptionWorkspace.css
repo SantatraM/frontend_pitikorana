@@ -1,0 +1,44 @@
+/* TET-UI-009. Restricted to the reception/participation workspace. */
+.tet-participation-records .tet-work-categories{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.tet-participation-records .tet-work-categories button{background:#fff;border-color:#d4e1f0;color:#082b63;min-height:40px;margin:0;padding:9px 14px}
+.tet-participation-records .tet-work-categories button[aria-pressed=true]{color:#fff;background:#075bc5;border-color:#075bc5}
+.tet-participation-records .tet-work-filters{background:#f8fbff;border:1px solid #dbe6f3;border-radius:10px;padding:12px;margin:12px 0}
+.tet-participation-records .tet-work-filters fieldset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tet-participation-records .tet-work-filters .wide{grid-column:span 2}
+.tet-participation-records .tet-work-filters label{margin:0;font-size:12px;gap:5px}
+.tet-participation-records .tet-work-filters :is(input,select){min-height:38px;padding:8px;font-weight:400;background:#fff}
+.tet-participation-records .tet-work-filters>div{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.tet-participation-records .tet-work-filters button[type=submit]{background:#075bc5;color:#fff}
+.tet-participation-records .tet-dossier-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e1e8f0;padding-bottom:8px}
+.tet-participation-records .tet-dossier-top h2{flex:1;margin:0;font-size:18px}
+.tet-participation-records .tet-dossier-tabs{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;margin:12px 0 16px;padding-bottom:4px}
+.tet-participation-records .tet-dossier-tabs button{white-space:nowrap;flex:none;background:#fff;color:#075bc5;margin:0;font-size:13px}
+.tet-participation-records .tet-dossier-tabs button[aria-pressed=true]{background:#075bc5;color:#fff}
+.tet-participation-records .tet-dossier-primary{display:flex;justify-content:flex-end}
+.tet-participation-records .tet-dossier-primary button{background:#075bc5;color:#fff}
+.tet-participation-records .tet-work-operation{border:1px solid #c7daf0;border-radius:10px;background:#fff;padding:16px;margin-top:16px;min-width:0}
+.tet-participation-records .tet-work-operation h3{margin:0 0 8px;font-size:18px}
+.tet-participation-records .tet-work-operation fieldset{gap:10px 16px;align-items:start}
+.tet-participation-records .tet-work-operation :is(input,select,textarea){font-weight:400;width:100%;max-width:100%}
+.tet-participation-records .tet-work-operation label{position:relative;margin-block:6px;line-height:1.5}
+.tet-participation-records .tet-work-operation .tet-fin-check,.tet-participation-records .tet-work-operation .tet-reception-fields{grid-column:1/-1}
+.tet-participation-records .tet-work-operation .tet-reception-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.tet-participation-records .tet-reception-fields>p[role=alert]{grid-column:1/-1;background:#fff1f2;color:#9f1239;padding:10px;border-radius:7px}
+.tet-participation-records .tet-work-missing{background:#fff7e9;border:1px solid #f3d6a3;color:#784310;border-radius:8px;padding:10px;margin:12px 0}
+.tet-participation-records .tet-work-missing ul{margin:8px 0 0;padding-inline-start:20px;display:flex;flex-wrap:wrap;gap:5px 28px;font-size:12px}
+.tet-participation-records .tet-required{color:#b42318;font-weight:700}
+.tet-participation-records .tet-decision-valider{color:#fff;background:#16843d;border-color:#16843d}
+.tet-participation-records .tet-decision-refuser{color:#fff;background:#b42318;border-color:#b42318}
+.tet-participation-records .tet-decision-corriger{color:#8b4210;background:#fff0de;border-color:#efab62}
+.tet-participation-records .tet-final-confirm{color:#fff;background:#075bc5;border-color:#075bc5;min-height:42px;margin-top:12px}
+.tet-participation-records .tet-final-decision{min-height:42px;margin-top:12px}
+.tet-participation-records .tet-work-operation button:disabled{opacity:1;background:#e7edf4;color:#5e7189;border-color:#d4dfeb;cursor:not-allowed}
+.tet-participation-records .tet-work-upload{background:#f8fbff;border:1px dashed #8fb5e7;border-radius:10px;padding:14px;margin:12px 0}
+.tet-participation-records .tet-work-upload h3{margin-top:0}
+.tet-participation-records .tet-work-upload p{font-size:13px;margin:6px 0}
+.tet-participation-records .tet-private-proof p{padding:8px 0;border-bottom:1px solid #e5ebf2;overflow-wrap:anywhere}
+.tet-participation-records .tet-declaration-list td>div+div{border-top:1px solid #e5ebf2;padding-top:6px;margin-top:6px}
+.tet-participation-records .tet-declaration-list td{min-width:100px;font-variant-numeric:tabular-nums}
+.tet-participation-records .tet-declaration-list small{font-size:11px;margin-top:3px}
+@media(max-width:1000px){.tet-participation-records .tet-work-filters fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tet-participation-records .tet-work-filters fieldset,.tet-participation-records .tet-work-operation fieldset,.tet-participation-records .tet-work-operation .tet-reception-fields{grid-template-columns:minmax(0,1fr)}.tet-participation-records .tet-work-filters .wide{grid-column:auto}.tet-participation-records .tet-dossier-top h2{flex-basis:100%}.tet-participation-records .tet-work-operation{padding:10px}.tet-participation-records .tet-dossier-primary{justify-content:stretch}.tet-participation-records .tet-dossier-primary button{width:100%}.tet-participation-records .tet-work-categories{gap:6px}.tet-participation-records .tet-work-categories button{padding:8px 10px;font-size:12px}}

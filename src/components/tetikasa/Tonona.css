@@ -1,0 +1,16 @@
+.tonona-panel { min-width: 0; color: #334155; }
+.tonona-panel .tonona-form { margin: 16px 0; padding: 16px; border: 1px solid #dce5f0; border-radius: 10px; background: #fff; }
+.tonona-panel fieldset { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); gap: 14px; border: 0; margin: 0; padding: 0; }
+.tonona-panel label { display: grid; gap: 6px; min-width: 0; font-size: 14px; }
+.tonona-panel :is(input,select,textarea) { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #334155; font: inherit; }
+.tonona-panel .tonona-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
+.tonona-panel button { padding: 8px 12px; border: 1px solid #bfdbfe; border-radius: 7px; background: #edf4ff; color: #005bcb; font: inherit; cursor: pointer; }
+.tonona-panel button:disabled { opacity: .55; cursor: not-allowed; }
+.tonona-panel :is(button,input,select,textarea):focus-visible { outline: 2px solid #005bcb; outline-offset: 2px; }
+.tonona-panel .tonona-table-wrap { max-width: 100%; overflow-x: auto; }
+.tonona-panel table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tonona-panel :is(th,td) { padding: 10px; border-bottom: 1px solid #dce5f0; text-align: left; vertical-align: top; }
+.tonona-panel th { background: #edf4ff; }
+.tonona-panel .tonona-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr)); gap: 10px; }
+.tonona-panel .tonona-summary dd { margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tonona-panel .tonona-summary dt { font-weight: 600; }

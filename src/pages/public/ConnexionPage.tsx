@@ -1,11 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Eye, EyeOff, Lock, UserRound } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/apiClient'
 import { getInitialisationStatut } from '../../api/initialisation'
 import { useAuth } from '../../hooks/useAuth'
 import { isBusinessManagerRole } from '../../types/auth'
 import { useLanguage } from '../../hooks/useLanguage'
-import type { Language, Translator } from '../../i18n/types'
+import type { Translator } from '../../i18n/types'
+import './AccueilPublicPages.css'
+import './ConnexionPage.css'
 
 function errorMessage(error: unknown, t: Translator) {
   if (error instanceof ApiError) {
@@ -19,7 +22,7 @@ function errorMessage(error: unknown, t: Translator) {
 
 export function ConnexionPage() {
   const { user, isLoading, login } = useAuth()
-  const { language, setLanguage, t } = useLanguage()
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const [identifiant, setIdentifiant] = useState('')
@@ -34,9 +37,7 @@ export function ConnexionPage() {
     signIn: t('auth.login.title'), signInDescription: t('auth.login.description'), identifier: t('auth.login.identifier'), password: t('auth.login.password'),
     showPassword: t('auth.login.showPassword'), hidePassword: t('auth.login.hidePassword'), show: t('auth.login.show'), hide: t('auth.login.hide'),
     submit: t('auth.login.submit'), submitting: t('auth.login.submitting'), forgotPassword: t('auth.login.forgotPassword'),
-    passwordRecoveryUnavailable: t('auth.login.passwordRecoveryUnavailable'), or: t('auth.login.or'), createAccount: t('auth.login.createAccount'),
-    createAccountDescription: t('auth.login.createAccountDescription'), followRequest: t('auth.login.followRequest'),
-    followRequestDescription: t('auth.login.followRequestDescription'), firstAdministrator: t('auth.login.firstAdministrator'),
+    firstAdministrator: t('auth.login.firstAdministrator'),
     firstAdministratorDescription: t('auth.login.firstAdministratorDescription'), wordmark: t('auth.login.wordmark'),
   }
 
@@ -65,44 +66,54 @@ export function ConnexionPage() {
     } catch (caughtError) { setError(errorMessage(caughtError, t)) } finally { setIsSubmitting(false) }
   }
 
-  return <section className="login-screen" aria-labelledby="connexion-title">
-    <aside className="login-hero" aria-label="FJKM Falimanjaka">
-      <img className="login-hero-image" src="/images/eglise-falimanjaka.png" alt="Église FJKM Falimanjaka" />
-      <div className="login-hero-content">
-        <div className="login-identity"><span className="login-wordmark">PITIK’ORANA</span><span className="login-identity-divider" aria-hidden="true" /><span><strong>{copy.institution}</strong><small>{copy.institutionFull}</small></span></div>
-        <div className="login-welcome"><span className="login-welcome-accent" aria-hidden="true" /><p>{copy.welcomePrefix}</p><h2>{copy.welcomeTitle}</h2><strong>{copy.welcomeTagline}</strong><p className="login-welcome-text">{copy.welcomeText}</p></div>
-      </div>
-    </aside>
-    <main className="login-panel">
-      <header className="login-mobile-header"><span className="login-wordmark">{copy.wordmark}</span><LanguageSwitch language={language} onChange={setLanguage} /></header>
-      <div className="login-panel-language"><LanguageSwitch language={language} onChange={setLanguage} /></div>
-      <div className="login-card">
-        <div className="login-card-brand"><span className="login-wordmark">{copy.wordmark}</span><small>{copy.welcomeTagline}</small></div>
-        <h1 id="connexion-title">{copy.signIn}</h1><p className="login-form-intro">{copy.signInDescription}</p>
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="login-field"><label htmlFor="identifiant">{copy.identifier}</label><input id="identifiant" name="identifiant" type="text" autoComplete="username" value={identifiant} onChange={(event) => setIdentifiant(event.target.value)} required disabled={isSubmitting} /></div>
-          <div className="login-field"><label htmlFor="mot-de-passe">{copy.password}</label><div className="login-password-input"><input id="mot-de-passe" name="mot_de_passe" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={motDePasse} onChange={(event) => setMotDePasse(event.target.value)} required disabled={isSubmitting} /><button type="button" className="password-visibility" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? copy.hidePassword : copy.showPassword} aria-pressed={showPassword} disabled={isSubmitting}>{showPassword ? copy.hide : copy.show}</button></div></div>
-          {error && <p className="login-form-error" role="alert">{error}</p>}
-          <button className="login-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? copy.submitting : <>{copy.submit} <span aria-hidden="true">→</span></>}</button>
-        </form>
-        <div className="login-help-links"><Link className="forgot-password" to="/mot-de-passe-oublie">{copy.forgotPassword}</Link><Link className="forgot-password" to="/demande-information">{t('auth.login.needHelp')}</Link></div>
-        <div className="login-divider"><span />{copy.or}<span /></div>
-        <div className="login-shortcuts">
-          <Shortcut to="/inscription" tone="blue" title={copy.createAccount} description={copy.createAccountDescription} icon="＋" />
-          <Shortcut to="/suivi-inscription" tone="sand" title={copy.followRequest} description={copy.followRequestDescription} icon="▣" />
-          {bootstrapRequired === true && <Shortcut to="/initialisation" tone="green" title={copy.firstAdministrator} description={copy.firstAdministratorDescription} icon="✓" />}
+  return <section className="public-entry connexion-page" aria-labelledby="connexion-title">
+    <div className="login-screen">
+      <aside className="login-hero" aria-label="FJKM Falimanjaka">
+        <img className="login-hero-image" src="/images/eglise-falimanjaka.png" alt="Église FJKM Falimanjaka" />
+        <div className="login-hero-content">
+          <div className="login-identity"><span className="login-wordmark">PITIK’ORANA</span><span className="login-identity-divider" aria-hidden="true" /><span><strong>{copy.institution}</strong><small>{copy.institutionFull}</small></span></div>
+          <div className="login-welcome"><span className="login-welcome-accent" aria-hidden="true" /><p>{copy.welcomePrefix}</p><h2>{copy.welcomeTitle}</h2><strong>{copy.welcomeTagline}</strong><p className="login-welcome-text">{copy.welcomeText}</p></div>
         </div>
-      </div>
-    </main>
+      </aside>
+      <main className="login-panel">
+        <div className="login-card">
+          <div className="login-card-brand">
+            <img src="/images/accueil/embleme.png" alt="" width="254" height="245" />
+            <span className="login-wordmark">{copy.wordmark}</span>
+            <small>{copy.welcomeTagline}</small>
+          </div>
+          <h1 id="connexion-title">{copy.signIn}</h1><p className="login-form-intro">{copy.signInDescription}</p>
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="login-field">
+              <label className="connexion-field-label" htmlFor="identifiant">{copy.identifier}</label>
+              <div className="connexion-input">
+                <UserRound className="connexion-field-icon" aria-hidden="true" />
+                <input id="identifiant" name="identifiant" type="text" autoComplete="username" placeholder={copy.identifier} value={identifiant} onChange={(event) => setIdentifiant(event.target.value)} required disabled={isSubmitting} />
+              </div>
+            </div>
+            <div className="login-field">
+              <label className="connexion-field-label" htmlFor="mot-de-passe">{copy.password}</label>
+              <div className="login-password-input connexion-input">
+                <Lock className="connexion-field-icon" aria-hidden="true" />
+                <input id="mot-de-passe" name="mot_de_passe" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder={copy.password} value={motDePasse} onChange={(event) => setMotDePasse(event.target.value)} required disabled={isSubmitting} />
+                <button type="button" className="password-visibility" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? copy.hidePassword : copy.showPassword} title={showPassword ? copy.hide : copy.show} aria-pressed={showPassword} disabled={isSubmitting}>
+                  {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+            {error && <p className="login-form-error" role="alert">{error}</p>}
+            <button className="login-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? copy.submitting : <>{copy.submit} <span aria-hidden="true">→</span></>}</button>
+          </form>
+          <div className="login-help-links"><Link className="forgot-password" to="/mot-de-passe-oublie">{copy.forgotPassword}</Link><Link className="forgot-password" to="/demande-information">{t('auth.login.needHelp')}</Link></div>
+          {bootstrapRequired === true && (
+            <Link className="login-shortcut login-shortcut-green" to="/initialisation">
+              <span className="login-shortcut-icon" aria-hidden="true">✓</span>
+              <span><strong>{copy.firstAdministrator}</strong><small>{copy.firstAdministratorDescription}</small></span>
+              <span className="login-shortcut-arrow" aria-hidden="true">→</span>
+            </Link>
+          )}
+        </div>
+      </main>
+    </div>
   </section>
 }
-
-function LanguageSwitch({ language, onChange }: { language: Language; onChange: (language: Language) => void }) {
-  const { t } = useLanguage()
-  return <div className="language-switch" aria-label={t('common.languageChoice')}><button type="button" className={language === 'fr' ? 'active' : ''} onClick={() => onChange('fr')} aria-pressed={language === 'fr'}>FR</button><button type="button" className={language === 'mg' ? 'active' : ''} onClick={() => onChange('mg')} aria-pressed={language === 'mg'}>MG</button></div>
-}
-
-function Shortcut({ to, tone, title, description, icon }: { to: string; tone: 'blue' | 'sand' | 'green'; title: string; description: string; icon: string }) {
-  return <Link className={`login-shortcut login-shortcut-${tone}`} to={to}><span className="login-shortcut-icon" aria-hidden="true">{icon}</span><span><strong>{title}</strong><small>{description}</small></span><span className="login-shortcut-arrow" aria-hidden="true">→</span></Link>
-}
-

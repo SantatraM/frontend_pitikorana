@@ -1,0 +1,92 @@
+/* M5 — scoped to TONONA; existing project/application shells stay unchanged. */
+.tet-ui.tetikasa-page.tet-tononako-page{background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin:8px;padding:16px 18px;max-width:none;box-shadow:0 2px 7px #082b6308}
+.tet-tononako-page>.tetikasa-panel{border:0;box-shadow:none;padding:0;margin:0}
+.tet-tononako-page>.tet-ui-heading{margin:12px 0 16px;padding:0;gap:12px}
+.tet-tononako-page>.tet-ui-heading h1{font-size:29px;color:#082b63}
+.tet-tononako-page>.tet-ui-heading .tet-ui-heading-icon{width:58px;height:58px;color:#ef790b}
+.tet-tononako-page>.tetikasa-panel>.tonona-m5>.tonona-intro{display:none}
+.tet-ui .tonona-panel.tonona-m5{color:#082b63;background:#fff;min-width:0}
+.tonona-m5 .tonona-intro{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.tonona-m5 .tonona-heading-icon{display:grid;place-items:center;flex:none;background:#fff8f0;border:1px solid #ffe2c3;color:#ef790b;width:52px;height:52px;border-radius:50%}
+.tonona-m5 .tonona-intro h2{margin:0 0 4px;font-size:25px;color:#082b63}
+.tonona-m5 .tonona-intro p{margin:0;font-size:13px;line-height:1.5}
+.tonona-m5 .tet-ui-tonona-count{margin:0;max-width:none;padding:6px 0;border-radius:10px;box-shadow:none}
+.tonona-m5 .tet-ui-tonona-count .tet-ui-metric{padding:7px 14px;gap:12px}
+.tonona-m5 .tet-ui-tonona-count .tet-ui-metric dd{margin:4px 0 0;font-size:23px;color:#ef790b}
+.tonona-m5 .tet-ui-tonona-count .tet-ui-metric-icon{color:#ef790b;background:#fff4e9;width:42px;height:42px}
+.tonona-m5 .tonona-caption{font-size:12px;color:#64748b;margin:7px 0 12px;line-height:1.5}
+.tonona-m5>a{display:inline-flex;margin:0 0 12px;color:#075bc5;font-size:13px}
+.tonona-m5 .tonona-project-summary{border:1px solid #e2e8f0;border-radius:10px;padding:13px;margin:12px 0 16px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:18px;min-width:0}
+.tonona-m5 .tonona-project-name{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.tonona-m5 .tonona-project-name>div{min-width:0}
+.tonona-m5 .tonona-project-name h3{margin:4px 0;color:#082b63;font-size:19px;overflow-wrap:anywhere}
+.tonona-m5 .tonona-project-name :is(span,p){font-size:12px;margin:3px 0}
+.tonona-m5 .tonona-project-name p{white-space:pre-line;overflow-wrap:anywhere}
+.tonona-m5 .tonona-project-official{min-width:0;border-left:1px solid #e2e8f0;padding-left:16px}
+.tonona-m5 .tonona-project-budget{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 10px}
+.tonona-m5 .tonona-project-budget dt{display:flex;gap:7px;align-items:center;font-size:13px}
+.tonona-m5 .tonona-project-budget dd{font-size:19px;color:#075bc5;font-weight:700;font-variant-numeric:tabular-nums;margin:0;overflow-wrap:anywhere}
+.tonona-m5 .tonona-project-official .tet-funding{padding:0;margin:0;border:0;background:transparent}
+.tonona-m5 .tonona-project-official .tet-funding dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tonona-m5 .tonona-project-official .tet-funding dl>div{min-width:0;flex:auto}
+.tonona-m5 .tonona-project-official .tet-funding dd{font-size:15px;margin:5px 0;line-height:1.4}
+.tonona-m5 .tonona-project-official .tet-ui-progress{margin:7px 0}
+.tonona-m5 .tonona-project-official .tet-ui-progress>div:first-child{margin-bottom:4px;font-size:11px}
+.tonona-m5 .tonona-project-official .tet-funding p{margin:4px 0;font-size:11px}
+.tonona-m5 .tonona-editor-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:18px;align-items:start}
+.tet-ui .tonona-m5 .tonona-form,.tonona-m5 .tonona-editor-grid>.tet-ui-guide{background:#fff;border:1px solid #dce5f0;border-radius:11px;padding:16px;margin:0 0 16px;box-shadow:0 2px 5px #082b6306}
+.tonona-m5 .tonona-form>h3{margin:0 0 8px;color:#082b63;font-size:19px}
+.tonona-m5 .tonona-form>p{margin:4px 0 12px;font-size:13px}
+.tet-ui .tonona-m5 .tonona-form fieldset{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tonona-m5 .tonona-form fieldset>label{display:grid;grid-template-columns:minmax(110px,.42fr) minmax(0,1fr);grid-column:1/-1;align-items:start;gap:10px;font-size:13px;margin:0}
+.tonona-m5 .tonona-form :is(input:not([type=radio]),select,textarea){width:100%;padding:8px 10px;font-size:13px;border-color:#cbd8e8;color:#082b63;min-height:38px}
+.tonona-m5 .tonona-form textarea{min-height:70px}
+.tonona-m5 .tonona-nature-field{grid-column:1/-1;min-width:0}
+.tonona-m5 .tonona-nature-field>strong{font-size:13px;display:block;margin-bottom:8px;font-weight:600}
+.tonona-m5 .tonona-nature-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tonona-m5 label.tonona-nature-card{display:flex;align-items:center;gap:7px;min-width:0;border:1px solid #dce5f0;border-radius:9px;padding:10px 8px;min-height:58px;cursor:pointer;background:#fff;box-sizing:border-box;font-size:12px;line-height:1.35}
+.tonona-m5 .tonona-nature-card>span{min-width:0;overflow-wrap:anywhere}
+.tonona-m5 .tonona-nature-card>svg{width:21px;height:21px;flex:none;color:#075bc5}
+.tonona-m5 .tonona-nature-card input[type=radio]{width:15px;height:15px;min-height:15px;padding:0;margin:0;flex:none;accent-color:#ef790b}
+.tonona-m5 label.tonona-nature-card.is-selected{border-color:#ef790b;background:#fff7ed;color:#a64c03}
+.tonona-m5 .tonona-nature-card.is-selected>svg{color:#ef790b}
+.tonona-m5 .tonona-nature-card:focus-within{outline:2px solid #075bc5;outline-offset:2px}
+.tonona-m5 fieldset:disabled .tonona-nature-card{opacity:.7;cursor:default}
+.tonona-m5 .tonona-actions{gap:7px;margin:10px 0;min-width:0}
+.tonona-m5 .tonona-actions button{padding:7px 11px;font-size:12px;min-height:36px;background:#fff;border-color:#cdddf2;color:#075bc5}
+.tonona-m5 .tonona-form>.tonona-actions{border-top:1px solid #e5ebf3;padding-top:12px;justify-content:flex-end;margin-bottom:0}
+.tonona-m5 .tonona-form>.tonona-actions>button[type=submit]{color:#fff;background:#075bc5;border-color:#075bc5;min-width:130px;min-height:40px}
+.tonona-m5 .tonona-editor-grid .tet-ui-guide h2{font-size:18px;margin:0 0 12px}
+.tonona-m5 .tonona-editor-grid .tet-ui-guide article{padding:10px;margin-top:10px;background:#f9fbff;gap:10px}
+.tonona-m5 .tonona-editor-grid .tet-ui-guide article:nth-of-type(3){background:#fff7ed}
+.tonona-m5 .tonona-editor-grid .tet-ui-guide p{font-size:12px;line-height:1.5}
+.tonona-m5 .tonona-advice{border-top:1px solid #e2e8f0;padding-top:12px;margin-top:14px;display:flex;gap:9px}
+.tonona-m5 .tonona-advice>svg{width:23px;flex:none;color:#ef790b}
+.tonona-m5 .tonona-advice h3{margin:0 0 7px;font-size:15px;color:#a64c03}
+.tonona-m5 .tonona-advice p{margin:7px 0}
+.tonona-m5 .tonona-list-heading{margin:14px 0 10px}
+.tonona-m5 .tonona-list-heading h3{display:flex;gap:8px;align-items:center;margin:0;font-size:19px;color:#082b63}
+.tonona-m5 .tonona-list-heading svg{color:#075bc5}
+.tonona-m5 .tonona-list-heading p{margin:5px 0;font-size:12px;color:#64748b}
+.tonona-m5 .tonona-table-wrap{border:1px solid #e2e8f0;border-radius:10px;overflow-x:auto;max-width:100%}
+.tonona-m5 .tonona-table-wrap table{min-width:1000px;font-size:12px}
+.tonona-m5 .tonona-table-wrap :is(th,td){padding:9px 10px;line-height:1.4;vertical-align:middle}
+.tonona-m5 .tonona-table-wrap th{background:#edf4ff;color:#082b63;font-weight:600}
+.tonona-m5 .tonona-table-wrap td:first-child{max-width:165px;overflow-wrap:anywhere}
+.tonona-m5 .tonona-table-wrap td:nth-child(4),.tonona-m5 .tonona-official-amount{text-align:right;font-variant-numeric:tabular-nums}
+.tonona-m5 .tonona-table-wrap small{font-size:10px;margin-top:4px;display:block;color:#64748b}
+.tonona-m5 .tonona-promise-open .tonona-expected{color:#a64c03;background:#fffaf3;font-weight:600}
+.tonona-m5 .tonona-promise-open td:first-child{border-left:3px solid #ef790b}
+.tonona-m5 .tonona-table-wrap .tonona-actions{margin:0;gap:4px;max-width:230px}
+.tonona-m5 .tonona-table-wrap .tonona-actions :is(button,a){font-size:11px;padding:5px 8px;min-height:32px;white-space:nowrap}
+.tonona-m5 .tonona-table-wrap .tonona-actions a{display:inline-flex;text-decoration:none;border:1px solid #d3e1f4;border-radius:7px}
+.tonona-m5 .tonona-remainder-cancelled{color:#64748b}
+.tonona-m5 .tonona-summary{padding:12px;border:1px solid #dce5f0;background:#f8fbff;border-radius:9px;gap:10px;margin:10px 0}
+.tonona-m5 .tonona-summary :is(dt,dd){font-size:13px}
+.tonona-m5 .tonona-form ol{padding-left:22px;font-size:13px}
+.tonona-m5 .tonona-form li{padding:7px 0;border-bottom:1px solid #e5ebf3}
+@media(max-width:1050px){.tonona-m5 .tonona-project-summary{grid-template-columns:1fr}.tonona-m5 .tonona-project-official{padding:12px 0 0;border:0;border-top:1px solid #e2e8f0}.tonona-m5 .tonona-nature-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.tonona-m5 .tonona-editor-grid{grid-template-columns:1fr;gap:0}}
+@media(max-width:540px){.tet-ui.tetikasa-page.tet-tononako-page{padding:12px;margin:6px}.tet-tononako-page>.tet-ui-heading h1{font-size:24px}.tonona-m5 .tonona-intro h2{font-size:22px}.tet-ui .tonona-m5 .tonona-form fieldset>label{grid-template-columns:1fr;gap:5px}.tonona-m5 .tonona-project-official .tet-funding dl{grid-template-columns:1fr;gap:5px}.tonona-m5 .tonona-form>.tonona-actions>button{flex:1;min-height:42px}.tonona-m5 .tonona-table-wrap .tonona-actions :is(button,a){min-height:40px}.tonona-m5 .tonona-project-summary{padding:11px}.tet-ui .tonona-m5 .tonona-form,.tonona-m5 .tonona-editor-grid>.tet-ui-guide{padding:13px}}
+/* The TONONA wrapper inside Handray anjara remains within the existing white project shell. */
+.tet-ui .tetikasa-participation-promise:has(.tonona-m5){background:#fff;border-color:#e2e8f0;padding:14px;margin-top:16px}

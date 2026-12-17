@@ -1,3 +1,4 @@
+import {GenealogyProposeLink} from '../../components/tetiarana/GenealogyProfileTools'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, GitBranch, Network, Search, Users } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
@@ -124,7 +125,7 @@ export function BrancheFamilialePage() {
       <span className="family-branch-type"><Network size={17} aria-hidden="true" />{typeLabel}</span>
       <h1>{element.nom}</h1>
       <p>{heroDescription}</p>
-    </header>
+    </header><GenealogyProposeLink/>
     <section className="family-branch-card family-branch-path-card">
       <h2><GitBranch size={18} aria-hidden="true" />{t('admin.familyPath')}</h2>
       <nav className="family-branch-breadcrumb" aria-label={t('admin.familyPath')}>

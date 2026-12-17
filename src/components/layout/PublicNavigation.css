@@ -1,0 +1,83 @@
+.public-navigation {
+  --entry-max: 68.75rem;
+  --entry-ink: #072456;
+  --entry-orange: #ff8c00;
+}
+
+.public-navigation .entry-header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .35rem;
+  min-height: 0;
+  padding-block: .45rem .65rem;
+}
+
+.public-navigation a { color: #fff; text-decoration: none; }
+.public-navigation .entry-brand { min-width: 0; margin-right: 0; }
+.public-navigation .entry-brand img { width: clamp(2rem, 7vw, 3.4rem); }
+.public-navigation .entry-brand strong { font-size: clamp(.95rem, 2vw, 1.35rem); }
+.public-navigation .entry-brand span span { font-size: clamp(.68rem, 1.35vw, .92rem); }
+.public-navigation .entry-language { grid-area: 1 / 2; }
+.public-navigation .entry-language button { min-width: 36px; min-height: 44px; }
+
+.public-menu-toggle {
+  grid-area: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff50;
+  border-radius: .6rem;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.public-menu {
+  grid-column: 1 / -1;
+  display: none;
+  gap: .15rem .85rem;
+}
+
+.public-menu-toggle[aria-expanded="true"] + .public-menu { display: grid; }
+
+.public-menu a, .public-track-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .4rem .6rem;
+  font-size: .9rem;
+  font-weight: 750;
+}
+
+.public-menu a[aria-current="page"] {
+  text-decoration: underline 3px var(--entry-orange);
+  text-underline-offset: .4em;
+}
+
+.public-navigation .public-track-link {
+  grid-column: 1 / -1;
+  justify-content: center;
+  border-radius: .75rem;
+  background: #FF9F1C;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+.public-navigation .public-track-link:hover { background: #F28C00; }
+.public-navigation .public-track-link[aria-current="page"] { box-shadow: inset 0 -3px #ffaf49; }
+
+@media (min-width: 64rem) {
+  .public-navigation .entry-header-inner {
+    display: flex;
+    gap: clamp(.65rem, 1.25vw, 1.25rem);
+    min-height: 4.4rem;
+  }
+
+  .public-navigation .entry-brand { margin-right: auto; }
+  .public-navigation .entry-language { order: 1; }
+  .public-menu-toggle, .public-menu a:last-child { display: none; }
+  .public-menu, .public-menu-toggle[aria-expanded="true"] + .public-menu { display: flex; }
+  .public-menu { gap: .1rem; }
+}

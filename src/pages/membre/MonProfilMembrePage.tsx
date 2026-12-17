@@ -7,6 +7,8 @@ import { PersonneProfileContent } from '../../components/personne/PersonneProfil
 import type { PreferencesConfidentialitePersonne } from '../../types/confidentialitePersonne'
 import type { ProfilPersonne } from '../../types/profil'
 
+import './MonProfilMembrePage.css'
+
 export function MonProfilMembrePage() {
   const { user } = useAuth(); const { t, language } = useLanguage()
   const [profile, setProfile] = useState<ProfilPersonne | null>(null); const [privacy, setPrivacy] = useState<PreferencesConfidentialitePersonne | null>(null); const [error, setError] = useState(false)
@@ -18,5 +20,5 @@ export function MonProfilMembrePage() {
     return () => { active = false }
   }, [personId, language])
   if (!personId || !profile) return <p className={error ? 'form-error' : 'auth-loading'} role={error ? 'alert' : undefined}>{error ? t('member.profileLoadError') : t('member.loadingProfile')}</p>
-  return <PersonneProfileContent profile={profile} privacy={privacy} showEdit heroBadge={t('member.member')} editTo="/membre/profil/modifier" editLabel={t('member.editProfile')} />
+  return <PersonneProfileContent profile={profile} privacy={privacy} memberProfile showEdit heroBadge={t('member.member')} editTo="/membre/profil/modifier" editLabel={t('member.editProfile')} />
 }

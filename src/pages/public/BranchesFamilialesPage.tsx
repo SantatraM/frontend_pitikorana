@@ -1,3 +1,4 @@
+import {GenealogyProposeLink} from '../../components/tetiarana/GenealogyProfileTools'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, GitBranch, Plus, Search, UsersRound, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -73,15 +74,15 @@ export function BranchesFamilialesPage() {
   const pageBranches = useMemo(() => branches.slice((safePage - 1) * pageSize, safePage * pageSize), [branches, safePage])
   const paginationPages = useMemo(() => Array.from({ length: pageCount }, (_, index) => index + 1).filter((value) => value === 1 || value === pageCount || Math.abs(value - safePage) <= 1), [pageCount, safePage])
 
-  useEffect(() => { if (page !== safePage) setPage(safePage) }, [page, safePage])
-  useEffect(() => { if (selectedTaranaka && !taranakaOptions.some((item) => item.id === selectedTaranaka)) setSelectedTaranaka('') }, [selectedTaranaka, taranakaOptions])
+  if (page !== safePage) setPage(safePage)
+  if (selectedTaranaka && !taranakaOptions.some((item) => item.id === selectedTaranaka)) setSelectedTaranaka('')
 
   const emptyLabel = activeType === 'RAZAMBE' ? t('admin.noRazambe') : activeType === 'TARANAKA' ? t('admin.noTaranaka') : t('admin.noSampana')
   const description = activeType === 'RAZAMBE' ? t('admin.razambeDescription') : activeType === 'TARANAKA' ? t('admin.taranakaDescription') : t('admin.sampanaDescription')
   const hasActiveFilters = Boolean(search || selectedRazambe || selectedTaranaka)
   const rangeStart = branches.length ? (safePage - 1) * pageSize + 1 : 0
   const rangeEnd = Math.min(safePage * pageSize, branches.length)
-  const canCreate = user?.compte.role === 'ADMIN' || user?.compte.role === 'MEMBRE'
+  const canCreate = user?.compte.role === 'ADMIN' || user?.compte.role === 'PASTEUR'
   const selectTab = (type: BranchType) => { setActiveType(type); setPage(1) }
   const selectRazambe = (value: string) => { setSelectedRazambe(value); setSelectedTaranaka(''); setPage(1) }
   const selectTaranaka = (value: string) => { setSelectedTaranaka(value); setPage(1) }
@@ -104,7 +105,7 @@ export function BranchesFamilialesPage() {
         <div><UsersRound aria-hidden="true" /><p><strong>{t('admin.navigateBranches')}</strong><span>{t('admin.familyHierarchy')}</span></p></div>
         <div><Search aria-hidden="true" /><p><strong>{t('admin.searchAction')}</strong><span>{t('admin.searchBranchQuickly')}</span></p></div>
       </div>
-    </header>
+    </header><GenealogyProposeLink/>
     {createSuccess && <p className="branches-directory-feedback" role="status">{createSuccess}</p>}
     <label className="branches-directory-search"><Search size={20} aria-hidden="true" /><span className="sr-only">{t('admin.searchBranches')}</span><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} placeholder={t('admin.searchBranches')} />{search && <button type="button" onClick={() => { setSearch(''); setPage(1) }} aria-label={t('admin.clearBranchSearch')}><X size={19} aria-hidden="true" /></button>}</label>
     <div className="branches-directory-controls"><div className="branches-directory-tabs" role="tablist" aria-label={t('admin.familyBranch')}>{branchTypes.map((type) => <button key={type} type="button" role="tab" aria-selected={activeType === type} className={activeType === type ? 'active' : ''} onClick={() => selectTab(type)}>{t(translationKeyFor(type))}<b>{counts[type]}</b></button>)}</div></div>

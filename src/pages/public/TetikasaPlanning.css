@@ -1,0 +1,48 @@
+/* TET-UI-003B: scoped exclusively to the preparation/budget panel. */
+#tet-project-planning.tet-plan-section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+#tet-project-planning.tet-plan-section>.tetikasa-panel{margin:0;padding:14px 16px;border:1px solid #e4ebf4;border-radius:11px;background:#fff;box-shadow:0 2px 4px #082b6305;min-width:0}
+#tet-project-planning.tet-plan-section>.tetikasa-panel>h2{font-size:16px;line-height:1.3;gap:8px;margin:0 0 10px;color:#082b63}
+#tet-project-planning .tetikasa-panel>h2>svg{color:#075bc5;width:20px;height:20px}
+#tet-project-planning .tetikasa-actions{margin:0;padding:0;list-style:none}
+#tet-project-planning .tetikasa-actions li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:9px;padding:9px 0;border-bottom:1px solid #e9eef5;position:static}
+#tet-project-planning .tetikasa-actions li:last-child{border-bottom:0;padding-bottom:0}
+#tet-project-planning .tetikasa-actions li:first-child{padding-top:2px}
+#tet-project-planning .tetikasa-actions li::before{display:none!important;content:none!important}
+#tet-project-planning .tetikasa-actions li>span{position:static;width:26px;height:26px;box-sizing:border-box;display:grid;place-items:center;border:1px solid #ccdef8;border-radius:50%;background:#edf4ff;color:#075bc5;font-size:11px;font-weight:700;z-index:auto}
+#tet-project-planning .tetikasa-actions li>div{min-width:0}
+#tet-project-planning .tetikasa-actions strong{font-size:13px;line-height:1.4;font-weight:650;color:#082b63;overflow-wrap:break-word}
+#tet-project-planning .tetikasa-actions p{margin:3px 0;font-size:12px;line-height:1.45;color:#385679;white-space:pre-wrap;overflow-wrap:break-word}
+#tet-project-planning .tetikasa-actions small{font-size:11px;line-height:1.4;margin-top:4px;color:#526782}
+#tet-project-planning .tetikasa-actions .tet-plan-assignee{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+#tet-project-planning .tet-plan-assignee>svg{flex:none;color:#075bc5}
+#tet-project-planning .tet-plan-resources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+#tet-project-planning .tet-plan-resource{min-width:0;padding:11px 12px;border:1px solid #e0eaf7;border-radius:9px;background:#f5f9ff}
+#tet-project-planning .tet-plan-resource[data-resource-type=OLONA],#tet-project-planning .tet-plan-resource[data-resource-type=FAHAIZA_MANAO]{border-color:#deece2;background:#f4fbf6}
+#tet-project-planning .tet-plan-resource[data-resource-type=TOERANA]{border-color:#f2e6d7;background:#fff9f2}
+#tet-project-planning .tet-plan-resource[data-resource-type=HAFA]{border-color:#e5eaf0;background:#fafcff}
+#tet-project-planning .tet-plan-resource h3{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;line-height:1.4;color:#075bc5;margin:0 0 6px}
+#tet-project-planning .tet-plan-resource h3>svg{flex:none}
+#tet-project-planning .tet-plan-resource[data-resource-type=OLONA] h3,#tet-project-planning .tet-plan-resource[data-resource-type=FAHAIZA_MANAO] h3{color:#16843d}
+#tet-project-planning .tet-plan-resource[data-resource-type=TOERANA] h3{color:#ad610d}
+#tet-project-planning .tet-plan-resource>strong{display:block;font-size:13px;font-weight:600;line-height:1.4;color:#082b63;white-space:pre-wrap;overflow-wrap:break-word}
+#tet-project-planning .tet-plan-resource p{font-size:12px;font-variant-numeric:tabular-nums;line-height:1.4;margin:5px 0 0;color:#385679}
+#tet-project-planning .tet-plan-resource small{display:block;margin-top:5px;font-size:11px;line-height:1.4;white-space:pre-wrap;overflow-wrap:break-word;color:#526782}
+#tet-project-planning .tetikasa-budget-wrap{margin:0;max-width:100%;overflow-x:auto;border:1px solid #dde7f5;border-radius:9px}
+#tet-project-planning .tetikasa-budget-wrap table{width:100%;min-width:560px;border-collapse:collapse;table-layout:auto}
+#tet-project-planning .tet-plan-col-description{width:42%}
+#tet-project-planning .tet-plan-col-quantity{width:14%}
+#tet-project-planning .tet-plan-col-price{width:22%}
+#tet-project-planning .tetikasa-budget-wrap :is(th,td){padding:8px 10px;border-bottom:1px solid #e5ecf5;line-height:1.4;font-size:12px;vertical-align:middle;color:#082b63}
+#tet-project-planning .tetikasa-budget-wrap thead th{background:#edf4ff;font-weight:650;color:#082b63;font-size:12px}
+#tet-project-planning .tetikasa-budget-wrap tbody tr:nth-child(even){background:#fafcff}
+#tet-project-planning .tetikasa-budget-wrap tbody tr:hover{background:#f4f8ff}
+#tet-project-planning .tetikasa-budget-wrap td:first-child{white-space:normal;overflow-wrap:break-word}
+#tet-project-planning .tetikasa-budget-wrap :is(th,td):not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+#tet-project-planning .tetikasa-budget-wrap tfoot :is(th,td){padding:10px;background:#edf4ff;border-bottom:0;font-size:14px;font-weight:700;color:#082b63}
+#tet-project-planning .tetikasa-budget-wrap tfoot th{text-align:left}
+#tet-project-planning .tetikasa-budget-wrap tfoot td{color:#075bc5;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tet-project-planning .tetikasa-empty{font-size:12px;line-height:1.4;margin:7px 0 0}
+@media(min-width:1700px){#tet-project-planning.tet-plan-section{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#tet-project-planning .tet-plan-budget{grid-column:1/-1}}
+@media(max-width:1100px){#tet-project-planning .tet-plan-resources{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#tet-project-planning.tet-plan-section>.tetikasa-panel{padding:12px}#tet-project-planning .tet-plan-resources{grid-template-columns:1fr}#tet-project-planning .tetikasa-actions li{gap:8px;padding-block:9px}#tet-project-planning .tetikasa-budget-wrap :is(th,td){padding:8px}#tet-project-planning .tetikasa-budget-wrap tfoot :is(th,td){font-size:13px}}
+@media print{#tet-project-planning.tet-plan-section{display:block}#tet-project-planning.tet-plan-section>.tetikasa-panel{margin-bottom:12px;box-shadow:none}#tet-project-planning .tetikasa-budget-wrap{overflow:visible}#tet-project-planning .tetikasa-budget-wrap tfoot{display:table-row-group}}

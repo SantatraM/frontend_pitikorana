@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import {GenealogyProfileTools} from '../tetiarana/GenealogyProfileTools'
 import { ArrowRight, BriefcaseBusiness, CalendarDays, Camera, ChartNoAxesColumnIncreasing, Eye, GitBranch, Heart, Link as LinkIcon, Lock, Mail, MapPin, MessageCircle, Network, Pencil, Phone, UserRound, Users } from 'lucide-react'
 import { useLanguage } from '../../hooks/useLanguage'
 import type { PreferencesConfidentialitePersonne } from '../../types/confidentialitePersonne'
@@ -9,13 +10,47 @@ type DetailProps = { label: string; value: string | number | null | undefined; c
 function Detail({ label, value, className }: DetailProps) { return <div className={`person-profile-detail${className ? ` ${className}` : ''}`}><span>{label}</span><strong>{value ?? '—'}</strong></div> }
 function SectionTitle({ number, title, icon: Icon }: { number?: string; title: string; icon: typeof UserRound }) { return <div className="person-profile-section-title"><span className="person-profile-section-icon"><Icon size={19} aria-hidden="true" /></span>{number && <span className="person-profile-section-number">{number}</span>}<h2>{title}</h2></div> }
 
-export function PersonneProfileContent({ profile, privacy, showEdit, showConfidentiality = true, heroBadge, editTo, editLabel }: { profile: ProfilPersonne; privacy: PreferencesConfidentialitePersonne | null; showEdit: boolean; showConfidentiality?: boolean; heroBadge?: string; editTo?: string; editLabel?: string }) {
+export function PersonneProfileContent({ profile, privacy, showEdit, showConfidentiality = true, heroBadge, editTo, editLabel, memberProfile = false }: { profile: ProfilPersonne; privacy: PreferencesConfidentialitePersonne | null; showEdit: boolean; showConfidentiality?: boolean; heroBadge?: string; editTo?: string; editLabel?: string; memberProfile?: boolean }) {
   const { t, language } = useLanguage(); const personne = profile.personne; const contact = personne.contact; const photo = personne.photo?.url_photo
   const location = [personne.ville?.nom, personne.ville?.region?.nom].filter(Boolean).join(', ') || '—'; const initials = `${personne.nom[0] ?? ''}${personne.prenom?.[0] ?? ''}`; const isDeceased = personne.statut?.libelle?.toUpperCase().includes('DECEDE')
   const visiblePrivacy = privacy && [{ key: 'email', label: t('registration.newForm.email'), Icon: Mail }, { key: 'telephone', label: t('registration.newForm.phone'), Icon: Phone }, { key: 'adresse', label: t('registration.newForm.address'), Icon: MapPin }, { key: 'facebook', label: t('registration.newForm.facebook'), Icon: UserRound }, { key: 'whatsapp', label: t('registration.newForm.whatsapp'), Icon: MessageCircle }, { key: 'photo', label: t('admin.photo'), Icon: Camera }] as const
-  const familyItems = [{ label: t('admin.razambe'), item: personne.razambe, Icon: Network }, { label: t('admin.taranaka'), item: personne.taranaka, Icon: Users }, { label: t('admin.sampana'), item: personne.sampana, Icon: GitBranch }]
-  return <section className="person-profile-page">
-    <header className="person-profile-hero"><div className="person-profile-avatar">{photo ? <img src={photo} alt="" /> : <span>{initials}</span>}</div><div className="person-profile-hero-content"><div className="person-profile-hero-topline"><div className="person-profile-hero-title"><h1>{personne.nom} {personne.prenom ?? ''}</h1><span className={`person-profile-status${isDeceased ? ' is-deceased' : ''}`}>{personne.statut?.libelle ?? '—'}</span>{heroBadge && <span className="person-profile-members">{heroBadge}</span>}</div><Link className="person-profile-edit" to={`/personnes/${personne.id}/arbre`}><Network size={16} aria-hidden="true" />{t('admin.personEdit.genealogyViewTree')}</Link><Link className="person-profile-edit" to={`/personnes/${personne.id}/foyer`}><Users size={16} aria-hidden="true" />{t('admin.personEdit.foyerView')}</Link>{showEdit && <Link className="person-profile-edit" to={editTo ?? `/personnes/${personne.id}/modifier`}><Pencil size={16} aria-hidden="true" />{editLabel ?? t('admin.edit')}</Link>}</div><div className="person-profile-meta"><span><CalendarDays size={17} aria-hidden="true" />{personne.date_naissance ?? personne.annee_naissance ?? '—'}</span><span><MapPin size={17} aria-hidden="true" />{location}</span><span><Users size={17} aria-hidden="true" />{personne.lien?.libelle ?? '—'}</span></div><div className="person-profile-family-summary">{familyItems.map(({ label, item, Icon }) => item?.id ? <Link key={label} className="person-profile-family-link" to={`/branches/${item.id}`} aria-label={`${label}: ${item.nom}`}><Icon size={23} aria-hidden="true" /><span><small>{label}</small><strong>{item.nom}</strong></span><ArrowRight size={15} aria-hidden="true" /></Link> : <div key={label}><Icon size={23} aria-hidden="true" /><span><small>{label}</small><strong>{item?.nom ?? '—'}</strong></span></div>)}</div></div></header>
+  const familyItems = [{ type: 'razambe', label: t('admin.razambe'), item: personne.razambe, Icon: Network }, { type: 'taranaka', label: t('admin.taranaka'), item: personne.taranaka, Icon: Users }, { type: 'sampana', label: t('admin.sampana'), item: personne.sampana, Icon: GitBranch }]
+  const avatar = <div className="person-profile-avatar">{photo ? <img src={photo} alt="" /> : <span>{initials}</span>}</div>
+  const title = <div className="person-profile-hero-title"><h1>{personne.nom} {personne.prenom ?? ''}</h1><span className={`person-profile-status${isDeceased ? ' is-deceased' : ''}`}>{personne.statut?.libelle ?? '—'}</span>{heroBadge && <span className="person-profile-members">{heroBadge}</span>}</div>
+  const summary = <div className="person-profile-meta"><span><CalendarDays size={17} aria-hidden="true" />{personne.date_naissance ?? personne.annee_naissance ?? '—'}</span><span><MapPin size={17} aria-hidden="true" />{location}</span><span><Users size={17} aria-hidden="true" />{personne.lien?.libelle ?? '—'}</span></div>
+  const treeLink = <Link className="person-profile-edit" to={`/personnes/${personne.id}/arbre`}><Network size={16} aria-hidden="true" />{t('admin.personEdit.genealogyViewTree')}</Link>
+  const editLink = showEdit && <Link className="person-profile-edit" to={editTo ?? `/personnes/${personne.id}/modifier`}><Pencil size={16} aria-hidden="true" />{editLabel ?? t('admin.edit')}</Link>
+
+  return <section className={memberProfile ? 'person-profile-page member-profile-page' : 'person-profile-page'}>
+    {memberProfile ? (
+      <header className="person-profile-hero">
+        {avatar}
+        <div className="member-profile-identity">{title}{summary}</div>
+        <div className="person-profile-family-summary">
+          {familyItems.map(({ type, label, item, Icon }) => (
+            <div key={type} className={'member-profile-family--' + type}>
+              <Icon size={20} aria-hidden="true" />
+              <span><small>{label}</small><strong>{item?.nom ?? '—'}</strong></span>
+            </div>
+          ))}
+        </div>
+        <div className="member-profile-actions">{treeLink}{editLink}</div>
+      </header>
+    ) : (
+      <header className="person-profile-hero">
+        {avatar}
+        <div className="person-profile-hero-content">
+          <div className="person-profile-hero-topline">
+            {title}
+            {treeLink}
+            <Link className="person-profile-edit" to={`/personnes/${personne.id}/foyer`}><Users size={16} aria-hidden="true" />{t('admin.personEdit.foyerView')}</Link>
+            {editLink}
+          </div>
+          {summary}
+          <div className="person-profile-family-summary">{familyItems.map(({ label, item, Icon }) => item?.id ? <Link key={label} className="person-profile-family-link" to={`/branches/${item.id}`} aria-label={`${label}: ${item.nom}`}><Icon size={23} aria-hidden="true" /><span><small>{label}</small><strong>{item.nom}</strong></span><ArrowRight size={15} aria-hidden="true" /></Link> : <div key={label}><Icon size={23} aria-hidden="true" /><span><small>{label}</small><strong>{item?.nom ?? '—'}</strong></span></div>)}</div>
+        </div>
+      </header>
+    )}
     <div className="person-profile-layout">
       <section className="person-profile-card"><SectionTitle number="1" title={t('admin.guidedSituation')} icon={UserRound} /><div className="person-profile-field-grid"><Detail label={t('registration.newForm.name')} value={personne.nom} /><Detail label={t('registration.newForm.firstName')} value={personne.prenom} /><Detail label={t('registration.newForm.usageName')} value={personne.nom_usage} /><Detail label={t('registration.newForm.aliases')} value={personne.autres_appellations} /><Detail label={t('registration.newForm.sex')} value={personne.sexe?.libelle} /><div className="person-profile-detail"><span>{t('registration.newForm.status')}</span><strong><span className={`person-profile-status${isDeceased ? ' is-deceased' : ''}`}>{personne.statut?.libelle ?? '—'}</span></strong></div><Detail label={t('registration.newForm.birthDate')} value={personne.date_naissance} /><Detail label={t('registration.newForm.birthYear')} value={personne.annee_naissance} /><Detail label={t('registration.newForm.birthPlace')} value={personne.lieu_naissance} />{isDeceased && <Detail label={t('registration.newForm.deathDate')} value={personne.date_deces} />}{isDeceased && <Detail label={t('registration.newForm.deathYear')} value={personne.annee_deces} />}</div></section>
       <section className="person-profile-card"><SectionTitle number="2" title={t('admin.guidedCoordinates')} icon={MapPin} /><div className="person-profile-coordinates"><div className="person-profile-address-list"><Detail label={t('registration.newForm.address')} value={personne.adresse} /><Detail label={t('registration.newForm.city')} value={personne.ville?.nom} /><Detail label={t('registration.newForm.region')} value={personne.ville?.region?.nom} /><Detail label={t('registration.newForm.country')} value={personne.ville?.region?.pays?.nom} /><div className="person-profile-detail"><span>{t('registration.newForm.link')}</span><strong><span className="person-profile-link-badge">{personne.lien?.libelle ?? '—'}</span></strong></div></div><div className="person-profile-contact-list"><div><Phone size={17} aria-hidden="true" /><span>{t('registration.newForm.phone')}</span><strong>{contact?.telephone ?? '—'}</strong></div><div><MessageCircle size={17} aria-hidden="true" /><span>{t('registration.newForm.whatsapp')}</span><strong>{contact?.whatsapp ?? '—'}</strong></div><div><Mail size={17} aria-hidden="true" /><span>{t('registration.newForm.email')}</span><strong>{contact?.email ?? '—'}</strong></div><div><UserRound size={17} aria-hidden="true" /><span>{t('registration.newForm.facebook')}</span><strong>{contact?.facebook ?? '—'}</strong></div><div><LinkIcon size={17} aria-hidden="true" /><span>{t('registration.newForm.facebookLink')}</span>{contact?.lien_facebook ? <a href={contact.lien_facebook} target="_blank" rel="noreferrer">{contact.lien_facebook}</a> : <strong>—</strong>}</div></div></div></section>
@@ -26,5 +61,6 @@ export function PersonneProfileContent({ profile, privacy, showEdit, showConfide
       <section className="person-profile-card"><SectionTitle number="6" title={t('registration.newForm.interests')} icon={Heart} /><div className="person-profile-chips">{profile.centres_interet.map((interest) => <span key={interest.id}>{interest.centre_interet ?? '—'}</span>)}</div></section>
       {showConfidentiality && <section className="person-profile-card person-profile-wide"><SectionTitle number="7" title={t('admin.guidedPrivacyValidation')} icon={Lock} />{visiblePrivacy && <div className="person-profile-privacy-grid">{visiblePrivacy.map(({ key, label, Icon }) => { const visibility = privacy[key]; const isPrivate = visibility === 'PRIVE'; return <div className="person-profile-privacy-row" key={key}><Icon size={17} aria-hidden="true" /><span>{label}</span><strong className={isPrivate ? 'person-profile-private' : 'person-profile-members'}>{isPrivate ? <><Lock size={13} aria-hidden="true" />{t('registration.newForm.private')}</> : <><Users size={13} aria-hidden="true" />{t('registration.newForm.members')}</>}</strong></div> })}</div>}</section>}
     </div>
+    <GenealogyProfileTools personId={profile.personne.id}/>
   </section>
 }

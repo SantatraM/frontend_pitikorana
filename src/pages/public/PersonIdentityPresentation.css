@@ -1,0 +1,75 @@
+/* The stage frame excludes all dialogs. Shared section styles end at .pif-sections. */
+.person-identity-screen.person-search-screen { display: block; padding: 20px; border: 1px solid #dce5f0; border-radius: 18px; background: #fff; box-shadow: 0 2px 10px rgb(16 43 80 / 6%); }
+.person-identity-grouped { min-width: 0; padding: 20px; border: 1px solid #dce5f0; border-radius: 18px; background: #fff; box-shadow: 0 2px 10px rgb(16 43 80 / 6%); }
+.person-identity-screen .ps-back { min-height: 0; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 500; }
+.person-identity-screen .ps-header { margin-bottom: 18px; }
+.person-identity-screen .ps-heading p { font-size: 14px; color: #526582; }
+.person-identity-screen .admin-guided-stepper li small { padding: 4px 7px; border-radius: 8px; }
+.person-identity-screen .admin-guided-stepper li.active small { background: #e3eeff; color: #005bcb; }
+.pif-sections { display: grid; gap: 12px; min-width: 0; padding: 0; container-type: inline-size; background: #fff; color: #334155; font-size: 14px; line-height: 1.5; }
+.pif-sections *, .pif-sections *::before, .pif-sections *::after { box-sizing: border-box; }
+.pif-sections .pif-card { min-width: 0; margin: 0; padding: 10px; border: 1px solid #dce5f0; border-radius: 13px; background: #fff; box-shadow: none; }
+.pif-sections .pif-band { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-left: 5px solid #ff7900; border-radius: 8px; background: #e3eeff; }
+.pif-sections .pif-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; color: #005bcb; background: #d5e6ff; }
+.pif-sections .pif-band h2 { margin: 0; color: #102b50; font-size: 19px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.pif-sections .pif-band p { margin: 2px 0 0; color: #526582; font-size: 13px; line-height: 1.4; font-weight: 400; }
+.pif-sections .pif-content { padding: 0 8px 6px; min-width: 0; }
+.pif-sections .admin-guided-fields { display: grid; gap: 10px 18px; margin: 6px 0; align-items: end; }
+.pif-sections .admin-guided-fields.four { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.pif-sections .admin-guided-fields.two { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.pif-sections .admin-guided-field { display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; min-width: 0; min-height: 70px; margin: 0; color: #102b50; font-size: 13px; font-weight: 500; line-height: 1.4; }
+.pif-sections .admin-guided-field :is(input,select) { width: 100%; max-width: 100%; min-width: 0; height: 42px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #334155; font: inherit; font-size: 14px; font-weight: 400; box-shadow: none; }
+.pif-sections .admin-guided-field :is(input,select):disabled { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+.pif-sections .pif-control-wrap { position: relative; min-width: 0; }
+.pif-sections .pif-control-icon { position: absolute; left: 11px; bottom: 12px; display: grid; place-items: center; width: 18px; height: 18px; color: #0066ff; pointer-events: none; }
+.pif-sections .pif-control-wrap .admin-guided-field :is(input,select) { padding-left: 35px; }
+.pif-sections .pif-message .pif-control-icon { color: #00876c; }
+.pif-sections :is(input,select,button):focus-visible { outline: 3px solid #005bcb; outline-offset: 2px; }
+.pif-sections .pif-link { grid-column: span 2; }
+.pif-sections .admin-death-fields { margin-top: 10px; }
+.pif-sections .admin-guided-family { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 22px; margin-top: 14px; }
+.pif-sections .admin-guided-family > section { min-width: 0; }
+.pif-sections .admin-guided-family > section + section { padding: 0 0 0 22px; border-top: 0; border-left: 1px solid #cbd5e1; }
+.pif-sections .admin-guided-family h3 { margin: 0; color: #102b50; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.pif-sections .admin-guided-family .admin-guided-fields.three { grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 10px 16px; }
+.pif-sections .admin-guided-branch-field { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; min-width: 0; }
+.pif-sections .admin-guided-branch-add { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 42px; height: auto; padding: 8px 10px; margin: 0; border: 1px solid #bcece5; border-radius: 7px; background: #d9f7ee; color: #006f59; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pif-sections .admin-guided-branch-add:hover { background: #c9eee7; }
+.pif-sections .admin-guided-relations { display: grid; grid-template-columns: minmax(0,1fr) auto; align-content: start; align-items: start; gap: 8px 12px; }
+.pif-sections .admin-guided-relations p { margin: 2px 0 0; color: #64748b; font-size: 13px; line-height: 1.4; }
+.pif-sections .admin-guided-relations .admin-button { display: inline-flex; align-items: center; justify-content: center; grid-column: 2; grid-row: 1; min-height: 40px; padding: 8px 12px; border: 1px solid #dce5f0; border-radius: 7px; background: #edf4ff; color: #102b50; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; box-shadow: none; }
+.pif-sections .admin-guided-relations .admin-button:hover { background: #dbeafe; }
+.pif-sections .admin-draft-relations { grid-column: 1/-1; min-width: 0; overflow: hidden; margin: 0; border: 1px solid #dce5f0; border-radius: 8px; background: #fff; }
+.pif-sections .admin-draft-relations > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-color: #e2e8f0; font-size: 13px; overflow-wrap: anywhere; }
+.pif-sections .admin-draft-relation-head { background: #e3eeff; color: #102b50; }
+.pif-sections .admin-draft-relation-head b { font-weight: 600; }
+.pif-sections .admin-draft-relations > p { margin: 0; padding: 18px 10px; text-align: center; color: #64748b; font-size: 13px; font-style: italic; }
+.pif-sections .admin-draft-relations button { min-height: 36px; padding: 5px; color: #b91c1c; font-weight: 500; background: transparent; }
+.person-identity-screen .pif-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding: 14px 0 0; border-top: 1px solid #dce5f0; }
+.person-identity-screen .pif-footer :is(a,button) { min-height: 44px; min-width: 110px; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.person-identity-screen .pif-footer .admin-entry-mode-outline { border: 1px solid #005bcb; color: #005bcb; background: #fff; }
+.person-identity-screen .pif-footer .admin-button { border: 1px solid #ff7900; color: #102b50; background: #ff7900; }
+.person-identity-screen .pif-footer .admin-button:hover { background: #f06f00; }
+.person-identity-screen .pif-footer .admin-entry-mode-outline:hover { background: #edf4ff; }
+@container (max-width: 900px) {
+  .pif-sections .admin-guided-fields.four { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pif-sections .admin-guided-family { grid-template-columns: 1fr; gap: 16px; }
+  .pif-sections .admin-guided-family > section + section { border-left: 0; border-top: 1px solid #dce5f0; padding: 16px 0 0; }
+}
+@container (max-width: 480px) {
+  .pif-sections :is(.admin-guided-fields.four,.admin-guided-fields.two) { grid-template-columns: 1fr; }
+  .pif-sections .pif-link { grid-column: auto; }
+  .pif-sections .admin-guided-family .admin-guided-fields.three { grid-template-columns: 1fr; }
+  .pif-sections .admin-guided-relations { grid-template-columns: 1fr; }
+  .pif-sections .admin-guided-relations .admin-button { grid-column: 1; grid-row: auto; justify-self: start; }
+  .pif-sections .pif-band { align-items: flex-start; padding: 8px; gap: 8px; }
+  .pif-sections .pif-band h2 { font-size: 18px; }
+  .pif-sections .pif-content { padding: 0 2px 6px; }
+}
+@media (max-width: 700px) {
+  .person-identity-screen.person-search-screen, .person-identity-grouped { padding: 14px; }
+}
+@media (max-width: 420px) {
+  .person-identity-screen.person-search-screen, .person-identity-grouped { padding: 12px; }
+  .person-identity-screen .pif-footer :is(a,button) { min-width: 0; padding: 10px 14px; }
+}

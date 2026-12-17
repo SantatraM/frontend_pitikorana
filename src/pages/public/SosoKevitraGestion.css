@@ -1,0 +1,20 @@
+.sk-management { width: min(100%, 1440px); min-width: 0; color: #101442; }
+.sk-management-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin: 12px 0 16px; }
+.sk-management-stats > div { --tone: #0759e5; --bg: #e7f1fc; --border: #b8d9fd; --icon: #d3e6ff; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 76px; padding: 9px 15px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 15px; background: var(--bg); }
+.sk-management-stats > .corrections { --tone: #7736c8; --bg: #f3edfc; --border: #ddd0f3; --icon: #e8dcfa; }
+.sk-management-stats > .consultation { --tone: #087f38; --bg: #e9f7ee; --border: #bce7d0; --icon: #d8f4de; }
+.sk-management-stats > .decision { --tone: #cf6800; --bg: #fff7e8; --border: #f8e5bc; --icon: #fff0d5; }
+.sk-management-stat-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; background: var(--icon); color: var(--tone); }
+.sk-management-stats strong { display: block; font-size: 22px; font-weight: 700; line-height: 1.1; }
+.sk-management-stats dt { font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.sk-management-stats dd { margin: 0 0 3px; }
+.sk-management .soso-manager-search { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; margin-bottom: 16px; padding: 0 12px; border: 1px solid #cbd6ee; border-radius: 9px; background: #fff; }
+.sk-management .soso-manager-search input { width: 100%; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; padding: 10px 0; }
+.sk-management .soso-manager-search:focus-within { outline: 2px solid #94baff; outline-offset: 2px; }
+.sk-management .soso-manager-row { min-width: 0; padding: 14px; border: 1px solid #d9e3ef; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgb(24 61 124 / 0.05); }
+.sk-management .soso-manager-row .soso-card { box-shadow: none; }
+.sk-management .soso-empty { display: grid; justify-items: center; gap: 10px; margin: 12px 0 0; padding: 24px 16px; border: 1px solid #d9e3ef; border-radius: 14px; background: #fff; color: #526785; }
+.sk-management .soso-empty h2 { margin: 0; font-size: 16px; text-align: center; }
+@media (max-width: 900px) { .sk-management-stats { gap: 10px; } .sk-management-stats > div { padding: 9px; gap: 8px; } }
+@media (max-width: 767px) { .sk-management-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .sk-management-stats > div { flex-wrap: wrap; } }

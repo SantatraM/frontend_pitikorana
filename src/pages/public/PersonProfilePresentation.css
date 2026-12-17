@@ -1,0 +1,48 @@
+/* Shared profile sections only; stage frame/bands/controls reuse 004-BIS. */
+.person-profile-sections .admin-profile-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 22px; padding: 10px 0; }
+.person-profile-sections .admin-profile-grid > div { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: #fff; }
+.person-profile-sections .admin-profile-grid > div + div { padding-left: 22px; border-left: 1px solid #cbd5e1; }
+.person-profile-sections .admin-guided-field { min-height: 64px; }
+.person-profile-sections .admin-catalog-list { display: grid; grid-template-columns: 1fr; gap: 7px; padding: 2px; }
+.person-profile-sections .admin-catalog-list.expanded { max-height: 320px; overflow-y: auto; }
+.person-profile-sections .reference-chip { display: flex; justify-content: flex-start; align-items: center; gap: 8px; min-height: 40px; width: 100%; padding: 9px 12px; border: 1px solid #dce5f0; border-radius: 7px; background: #fff; color: #334155; font: inherit; font-size: 14px; font-weight: 400; text-align: left; white-space: normal; cursor: pointer; }
+.person-profile-sections .reference-chip svg { flex-shrink: 0; color: #005bcb; }
+.person-profile-sections .reference-chip:hover:not(:disabled) { background: #edf4ff; border-color: #93c5fd; }
+.person-profile-sections .reference-chip:disabled { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+.person-profile-sections .admin-catalog-toggle { display: inline-flex; justify-content: center; align-items: center; min-height: 40px; padding: 8px; border: 0; border-radius: 7px; background: #fff; color: #005bcb; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.person-profile-sections .admin-catalog-toggle:hover { background: #edf4ff; }
+.person-profile-sections .admin-profile-selected { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin: 0; padding: 10px; border: 1px solid #dce5f0; border-radius: 9px; background: #fff; }
+.person-profile-sections .pp-selected-header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; padding: 8px 10px; border-radius: 7px; background: #edf4ff; }
+.person-profile-sections .pp-selected-header > svg { flex-shrink: 0; color: #005bcb; }
+.person-profile-sections .pp-selected-header > b { flex: 1; min-width: 80px; color: #102b50; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.person-profile-sections .pp-selected-header > label { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; font-size: 13px; font-weight: 400; color: #334155; }
+.person-profile-sections input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: #005bcb; }
+.person-profile-sections .admin-profile-selected button, .person-profile-sections .admin-photo-remove { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 38px; padding: 7px 10px; border: 1px solid #fecdd3; border-radius: 7px; background: #fff1f2; color: #b91c1c; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.person-profile-sections .admin-profile-selected button:hover, .person-profile-sections .admin-photo-remove:hover { background: #ffe4e6; }
+.person-profile-sections .pp-empty { margin: 0; padding: 22px 12px; border: 1px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; color: #64748b; text-align: center; font-size: 13px; }
+.person-profile-sections .admin-profile-help { margin: 10px 0; color: #64748b; font-size: 13px; }
+.person-profile-sections .admin-photo-unavailable { position: relative; display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 160px; padding: 18px; border: 1px dashed #a9bdd5; border-radius: 10px; background: #f4f8ff; color: #005bcb; cursor: pointer; }
+.person-profile-sections .admin-photo-unavailable > input { display: block; position: static; width: min(100%,320px); height: auto; min-height: 42px; opacity: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #334155; font: inherit; font-size: 13px; }
+.person-profile-sections input[type=file]::file-selector-button { padding: 6px 9px; border: 0; border-radius: 5px; background: #e3eeff; color: #005bcb; cursor: pointer; }
+.person-profile-sections .admin-photo-unavailable > b { font-size: 15px; font-weight: 500; }
+.person-profile-sections .admin-photo-unavailable > small { color: #64748b; font-size: 13px; }
+.person-profile-sections .admin-local-photo-preview { display: flex; align-items: center; gap: 16px; padding: 14px; margin-top: 10px; border: 1px solid #dce5f0; border-radius: 9px; background: #f8faff; }
+.person-profile-sections .admin-local-photo-preview > img { width: 100px; height: 100px; flex-shrink: 0; border-radius: 8px; object-fit: contain; background: #fff; }
+.person-profile-sections .admin-local-photo-preview > div { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; flex: 1; min-width: 0; }
+.person-profile-sections .admin-local-photo-preview b { flex: 1 1 220px; min-width: 0; color: #102b50; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.person-profile-sections .admin-local-photo-preview small { color: #64748b; font-size: 13px; }
+.person-profile-sections .admin-local-photo-preview .admin-entry-mode-outline { display: inline-flex; align-items: center; justify-content: center; position: relative; gap: 7px; min-height: 40px; padding: 8px 12px; border: 1px solid #005bcb; border-radius: 7px; background: #fff; color: #005bcb; font-size: 13px; font-weight: 500; cursor: pointer; }
+.person-profile-sections .admin-local-photo-preview .admin-entry-mode-outline:hover { background: #edf4ff; }
+.person-profile-sections .admin-local-photo-preview .admin-entry-mode-outline:focus-within { outline: 3px solid #005bcb; outline-offset: 2px; }
+.person-profile-sections .admin-local-photo-preview .admin-entry-mode-outline input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.person-profile-sections :is(input,button):focus-visible { outline: 3px solid #005bcb; outline-offset: 2px; }
+@container (max-width: 700px) {
+  .person-profile-sections .admin-profile-grid { grid-template-columns: 1fr; gap: 16px; }
+  .person-profile-sections .admin-profile-grid > div + div { padding: 16px 0 0; border-left: 0; border-top: 1px solid #dce5f0; }
+  .person-profile-sections .admin-local-photo-preview { flex-wrap: wrap; }
+}
+@container (max-width: 420px) {
+  .person-profile-sections .pp-selected-header { align-items: flex-start; }
+  .person-profile-sections .pp-selected-header > button { margin-left: auto; }
+  .person-profile-sections .admin-local-photo-preview > div { flex-basis: 100%; }
+}

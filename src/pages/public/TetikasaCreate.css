@@ -1,4 +1,18 @@
 .tetikasa-create { max-width: 1050px; min-width: 0; margin: 0 auto; padding: 4px 0 28px; color: #123b69; }
+/* TET-OBS-008: presentation only; existing fields and five steps unchanged. */
+.tetikasa-create.tet-ui.tetikasa-create{max-width:none;margin:8px;padding:16px;background:#fff;border:1px solid #e1e8f0;border-radius:12px;color:#082b63;box-shadow:0 2px 8px #082b6306}
+.tetikasa-create.tet-ui .tetikasa-create-heading{margin-bottom:16px;gap:10px}
+.tetikasa-create.tet-ui .tetikasa-create-heading h1{font-size:clamp(1.2rem,2vw,1.6rem);color:#082b63}
+.tetikasa-create.tet-ui .tetikasa-create-heading-icon{width:40px;height:40px;flex-basis:40px;border-radius:10px}
+.tetikasa-create.tet-ui .tetikasa-create-steps{margin-bottom:16px}
+.tetikasa-create.tet-ui section,.tetikasa-create.tet-ui .tetikasa-create-navigation{padding:14px;border-color:#e1e8f0;box-shadow:none}
+.tetikasa-create.tet-ui section h2{font-size:1rem;margin-bottom:12px;gap:8px}
+.tetikasa-create.tet-ui h3{font-size:.95rem;margin:14px 0 8px}
+.tetikasa-create.tet-ui label{margin:9px 0;gap:5px}
+.tetikasa-create.tet-ui :is(input,select,textarea){font-weight:400;letter-spacing:normal}
+.tetikasa-create.tet-ui :is(input:not([type=checkbox]):not([type=radio]),select,textarea){padding:9px;border-color:#cedbeb}
+.tetikasa-create.tet-ui>a{margin-bottom:12px;color:#075bc5}
+@media(max-width:600px){.tetikasa-create.tet-ui.tetikasa-create{margin:4px;padding:10px}.tetikasa-create.tet-ui section{padding:10px}}
 .tetikasa-create * { box-sizing: border-box; }
 .tetikasa-create > a { display: inline-block; margin-bottom: 18px; color: #267b55; }
 .tetikasa-create-heading { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 28px; }

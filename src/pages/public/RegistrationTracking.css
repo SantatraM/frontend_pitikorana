@@ -1,0 +1,120 @@
+
+.public-entry.registration-tracking-page {
+  padding: 0 0 clamp(1.5rem, 4vw, 3rem);
+  background: radial-gradient(ellipse at 18% 70%, #d9f1ff 67%, transparent 68%) top 4rem left / 90% 15rem no-repeat,
+    linear-gradient(155deg, #cceafb, #a9dff9 46%, #d7effd);
+}
+
+
+.registration-tracking-page .registration-tracking-card {
+  width: min(calc(100% - 1rem), 75rem);
+  margin: clamp(1rem, 2.8vw, 2.4rem) auto 0;
+  padding: .6rem clamp(.75rem, 4vw, 3.25rem) clamp(3.35rem, 6vw, 5rem);
+  border-color: #fff;
+  border-radius: clamp(1.2rem, 2.5vw, 2rem);
+  background: var(--entry-wave) bottom / 100% clamp(2.2rem, 4.3vw, 3.9rem) no-repeat,
+    linear-gradient(145deg, #fff, #f8fcff);
+  box-shadow: 0 18px 42px #1779b539;
+}
+
+.registration-tracking-page .registration-tracking-topbar { min-height: 0; }
+.registration-tracking-page .registration-tracking-back { min-height: 44px; }
+.registration-tracking-page .registration-tracking-heading {
+  max-width: 50rem;
+  margin: -.6rem auto 1rem;
+  padding-inline: .25rem;
+}
+
+.registration-tracking-page .registration-tracking-heading-icon {
+  width: clamp(4rem, 8vw, 7rem);
+  height: clamp(4rem, 8vw, 7rem);
+  margin-bottom: .25rem;
+  background: linear-gradient(145deg, #e6f4ff, #d5e8fa);
+}
+
+.registration-tracking-page .registration-tracking-heading-icon svg { width: 54%; height: 54%; }
+.registration-tracking-page .registration-tracking-heading h1 {
+  color: var(--entry-ink);
+  font-size: clamp(1.55rem, 3.4vw, 2.85rem);
+  overflow-wrap: anywhere;
+}
+
+.registration-tracking-page .registration-tracking-heading p { margin-top: .55rem; }
+.registration-tracking-page .registration-tracking-heading::after {
+  width: 5.5rem;
+  height: 3px;
+  margin-top: .65rem;
+  border-radius: 1rem;
+  background: var(--entry-orange);
+  content: "";
+}
+
+.registration-tracking-page .registration-tracking-form {
+  max-width: 63rem;
+  margin-inline: auto;
+  gap: .9rem;
+  padding: clamp(.8rem, 2.2vw, 1.5rem);
+  border-color: #d6e9fa;
+  border-radius: 1.35rem;
+  background: linear-gradient(140deg, #edf5fc, #eaf3fc);
+}
+
+.registration-tracking-page .registration-tracking-form label { position: relative; min-width: 0; }
+.registration-tracking-page .registration-tracking-form input {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  border-radius: .75rem;
+  background: #fff;
+}
+
+.registration-tracking-page .registration-tracking-form #tracking-code-help {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .55rem .7rem;
+  border-radius: .8rem;
+  color: var(--entry-ink);
+  background: #dcecfb;
+  overflow-wrap: anywhere;
+}
+
+.registration-tracking-page #tracking-code-help span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: #0866d9;
+  color: #fff;
+  font-weight: 800;
+}
+
+.registration-tracking-page .registration-tracking-form button {
+  justify-self: center;
+  width: min(100%, 33rem);
+  min-height: 48px;
+  border-color: transparent;
+  border-radius: 1.35rem;
+  background: linear-gradient(#eb7900, #bf4700);
+  box-shadow: 0 4px 10px #b84d0026;
+  font-size: clamp(1rem, 1.7vw, 1.35rem);
+  white-space: normal;
+}
+
+.registration-tracking-page .registration-tracking-form button:hover:not(:disabled) { background: #ae4200; }
+
+@media (min-width: 44rem) {
+  .registration-tracking-page .registration-tracking-form label { padding-inline-start: 2.7rem; }
+  .registration-tracking-page .registration-tracking-form label > span svg {
+    position: absolute;
+    inset-inline-start: .35rem;
+    top: 0;
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+}
+
+@media (max-width: 43.99rem) {
+  .registration-tracking-page .registration-tracking-heading { margin-top: 0; }
+}

@@ -3,6 +3,8 @@ import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 
 const titleFor = (pathname: string, t: ReturnType<typeof useLanguage>['t']) => {
+  if (pathname.startsWith('/tetiarana')) return t('tetiarana.title')
+  if (pathname.startsWith('/vaovao')) return t('vaovao.moduleName')
   if (pathname.startsWith('/admin/reinitialisations/')) return t('recovery.detailTitle')
   if (pathname === '/admin/reinitialisations') return t('recovery.adminTitle')
   if (pathname === '/demande-information') return t('information.title')

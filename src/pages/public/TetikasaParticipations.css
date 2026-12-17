@@ -1,0 +1,40 @@
+.tet-finance{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;color:#334155;max-width:1500px;margin:20px auto;box-shadow:0 3px 12px #102b5009;min-width:0}
+.tet-finance header,.tet-finance nav,.tet-finance .tet-fin-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.tet-finance header{margin:20px 0}.tet-finance h1{font-size:30px;color:#102b50;margin:0;font-weight:600}.tet-finance h2{color:#102b50;font-size:20px;display:flex;align-items:center;gap:8px}.tet-finance a{color:#005bcb}.tet-finance nav{margin-block:16px}
+.tet-finance .tet-fin-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#fff0e1;color:#f97316}.tet-finance section,.tet-finance aside{background:#fff;border:1px solid #dce5f0;border-radius:12px;padding:18px;margin-block:14px;min-width:0}.tet-finance .tet-fin-columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}.tet-finance aside{background:#f8fbff}
+.tet-finance fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tet-finance label{display:grid;gap:6px;font-size:14px;font-weight:500;min-width:0;margin-block:10px}.tet-finance :is(input,select,textarea){font:inherit;color:#334155;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;padding:10px;width:100%;min-width:0;background:#fff}.tet-finance textarea{min-height:72px;resize:vertical}.tet-finance .tet-fin-check{display:flex;align-items:flex-start;gap:8px}.tet-finance input[type=checkbox]{width:18px;flex:none}.tet-finance input[readonly]{background:#f8fafc}
+.tet-finance button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:8px;border:1px solid #bfdbfe;color:#005bcb;background:#edf4ff;font:inherit;cursor:pointer;margin:4px 6px 4px 0}.tet-finance button:hover{background:#e3eeff}.tet-finance .tet-fin-primary{background:#005bcb;color:#fff;border-color:#005bcb}.tet-finance button:disabled{opacity:.5;cursor:not-allowed}.tet-finance :is(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #005bcb;outline-offset:3px}
+.tet-finance .tet-fin-scroll{overflow-x:auto;max-width:100%}.tet-finance table{border-collapse:collapse;width:100%;font-size:14px}.tet-finance th{background:#e3eeff;color:#102b50}.tet-finance :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #e2e8f0;vertical-align:middle}.tet-finance td{overflow-wrap:anywhere}.tet-finance tbody tr:nth-child(even){background:#f8fafc}.tet-finance small{display:block}.tet-finance article{border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-block:10px}.tet-finance pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.tet-finance .tet-fin-error{color:#b91c1c;background:#fff1f2;padding:12px;border-radius:8px}.tet-finance .tet-fin-valid{color:#166534;background:#dcfce7;padding:7px;border-radius:8px}.tet-finance .tet-fin-pending{color:#9a3412;background:#fff0e1;padding:7px;border-radius:8px}.tet-finance summary{cursor:pointer;color:#005bcb;padding:10px}.tet-finance .tet-fin-review{padding:12px;background:#edf4ff;border-radius:9px}.tet-finance dd{margin:4px 0;overflow-wrap:anywhere}
+@media(max-width:900px){.tet-finance .tet-fin-columns{grid-template-columns:1fr}.tet-finance{padding:16px;margin:10px}}
+@media(max-width:540px){.tet-finance fieldset{grid-template-columns:1fr}.tet-finance h1{font-size:25px}.tet-finance button{min-height:42px}.tet-finance table{min-width:620px}}
+
+/* TET-UI-008 — scoped to declarations, follow-up and reception management. */
+.tet-ui.tet-finance.tet-participation-records{background:#fff;border:1px solid #e1e8f0;border-radius:12px;margin:8px;padding:16px;max-width:none;color:#082b63;box-shadow:0 2px 8px #082b6306}
+.tet-participation-records .tet-ui-heading{margin-bottom:12px;gap:12px}
+.tet-participation-records .tet-ui-heading h1{font-size:clamp(22px,2vw,28px)}
+.tet-participation-records .tet-ui-heading-icon{width:52px;height:52px}
+.tet-participation-records section,.tet-participation-records aside{padding:12px;margin-block:12px;border-color:#e1e8f0}
+.tet-participation-records h2{font-size:18px;margin-block:8px 12px}
+.tet-participation-records h3{font-size:16px}
+.tet-participation-records :is(input,select,textarea){font-weight:400}
+.tet-participation-records .tet-fin-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain}
+.tet-participation-records :is(td,th){padding:9px 10px;font-size:13px;line-height:1.4}
+.tet-participation-records .tet-consult{white-space:nowrap;min-width:86px;margin:0;padding:8px 10px}
+.tet-participation-records th:last-child{min-width:100px}
+.tet-participation-records tr[aria-selected=true]{background:#edf4ff}
+.tet-participation-records .tet-records-caption{font-size:12px;color:#526782;line-height:1.5}
+.tet-participation-records .tet-records-pagination{justify-content:flex-end;gap:8px;margin:10px 0 0}
+.tet-participation-records .tet-records-pagination button{min-height:36px;font-size:13px;margin:0;padding:7px 10px}
+.tet-participation-records .tet-selected-dossier{scroll-margin-top:90px;border:1px solid #8bb6ed;background:#fff;box-shadow:0 2px 8px #082b6309}
+.tet-participation-records .tet-selected-dossier:focus{outline:2px solid #075bc5;outline-offset:2px}
+.tet-participation-records .tet-selected-dossier[aria-busy=true]{min-height:110px}
+.tet-participation-records .tet-records-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px}
+.tet-participation-records .tet-records-facts dt{font-size:12px;color:#526782}
+.tet-participation-records .tet-records-facts dd{font-size:14px;margin:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.tet-participation-records .tet-ui-payment-detail>h2{overflow-wrap:anywhere}
+.tet-participation-records .tet-part-history dl{margin:8px 0;display:grid;gap:8px}
+.tet-participation-records .tet-part-history dl>div{border-bottom:1px solid #e1e8f0;padding-bottom:8px}
+.tet-participation-records .tet-part-history dd{display:grid;gap:4px;margin-inline:0;white-space:pre-wrap;font-size:13px}
+.tet-finance .tet-declaration-success{background:#f1f9f4;border:1px solid #b7dfc6;color:#082b63}
+.tet-finance .tet-declaration-success strong{overflow-wrap:anywhere}
+@media(max-width:1000px){.tet-participation-records .tet-records-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tet-ui.tet-finance.tet-participation-records{padding:10px;margin:4px}.tet-participation-records .tet-records-facts{grid-template-columns:minmax(0,1fr)}.tet-participation-records .tet-records-pagination{justify-content:space-between}.tet-participation-records .tet-selected-dossier{scroll-margin-top:80px}.tet-participation-records .tet-ui-heading-icon{width:44px;height:44px}}

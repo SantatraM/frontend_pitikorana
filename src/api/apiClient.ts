@@ -6,6 +6,7 @@ export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: BodyInit | JsonBody | null
   retryAfterRefresh?: boolean
   expectedStatus?: number
+  responseType?: 'json' | 'blob'
 }
 
 export class ApiError extends Error {
@@ -67,7 +68,9 @@ async function refreshSession(): Promise<void> {
 }
 
 async function performRequest(path: string, options: ApiRequestOptions): Promise<{ response: Response; body: unknown }> {
-  const { body, headers, retryAfterRefresh: _retryAfterRefresh, expectedStatus: _expectedStatus, ...requestOptions } = options
+  const { body, headers, retryAfterRefresh: _retryAfterRefresh, expectedStatus: _expectedStatus, responseType, ...requestOptions } = options
+  void _retryAfterRefresh
+  void _expectedStatus
   const requestHeaders = new Headers(headers)
   let requestBody: BodyInit | null | undefined = body as BodyInit | null | undefined
   if (isJsonBody(body)) {
@@ -80,7 +83,7 @@ async function performRequest(path: string, options: ApiRequestOptions): Promise
     credentials: requestOptions.credentials ?? 'include',
     headers: requestHeaders,
   })
-  return { response, body: await parseResponseBody(response) }
+  return { response, body: response.ok && responseType === 'blob' ? await response.blob() : await parseResponseBody(response) }
 }
 
 export async function apiClient<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {

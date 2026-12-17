@@ -1,0 +1,284 @@
+.tet{min-width:0;max-width:100%;color:#18365e}.tet *{box-sizing:border-box}.tet-page{max-width:1240px;margin:auto;padding:12px 0 32px;min-width:0}.tet-heading{display:flex;align-items:center;gap:16px;margin:14px 0 22px}.tet-heading h1{font-size:clamp(1.35rem,2.3vw,2rem);line-height:1.2;margin:0 0 9px;letter-spacing:-.025em}.tet-heading p{margin:0;color:#62748c;max-width:700px;line-height:1.6}.tet-emblem,.tet-card-icon{display:grid;place-items:center;flex:none;background:#eef5fd;color:#245a9b;border-radius:16px;width:62px;height:62px}.tet a{color:#21599c;text-underline-offset:3px}.tet button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:1px solid #c9d7e6;border-radius:9px;padding:9px 13px;background:white;color:#204670;font:inherit;font-size:.88rem;cursor:pointer;line-height:1.35;white-space:normal}.tet button:disabled{opacity:.55;cursor:default}.tet button:focus-visible,.tet a:focus-visible,.tet input:focus-visible,.tet select:focus-visible,.tet textarea:focus-visible,.tet-viewport:focus-visible{outline:3px solid #f6a644;outline-offset:3px}.tet .tet-primary{background:#215da7;border-color:#215da7;color:#fff}.tet .tet-danger{color:#a9313a;border-color:#e6bdc0}.tet-back{display:inline-flex;gap:8px;align-items:center;text-decoration:none}.tet-nav{display:flex;gap:9px;flex-wrap:wrap;border-bottom:1px solid #e2e9f1;padding-bottom:18px;margin-bottom:24px}.tet-nav a{display:flex;align-items:center;gap:6px;text-decoration:none;background:#f5f8fc;border:1px solid #e1e9f2;border-radius:8px;padding:9px 12px;font-size:.84rem}.tet-directory-tools{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.tet label{display:flex;flex-direction:column;gap:7px;font-size:.9rem;font-weight:600;min-width:0}.tet input:not([type=checkbox]):not([type=radio]),.tet select,.tet textarea{width:100%;min-width:0;min-height:44px;border:1px solid #c9d6e5;border-radius:9px;padding:10px 12px;background:#fff;color:#17375f;font:inherit}.tet textarea{min-height:90px;resize:vertical}.tet .tet-search{display:flex;flex-direction:row;align-items:center;gap:9px;border:1px solid #ccd9e8;background:#fff;border-radius:12px;padding-left:14px;width:min(100%,560px)}.tet .tet-search input{border:0;background:transparent;min-height:48px}.tet-roots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.tet-root-card{display:flex;flex-direction:column;align-items:flex-start;padding:25px;background:#fff;border:1px solid #e0e7ef;border-radius:15px;box-shadow:0 4px 16px #163c6b06;min-width:0}.tet-root-card h2{font-size:1.13rem;line-height:1.5;margin:18px 0 7px;overflow-wrap:anywhere}.tet-root-card p{color:#6a7a8d;line-height:1.6;margin:0 0 20px;font-size:.88rem}.tet-root-card .tet-explore{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:auto;width:100%;padding-top:18px;border-top:1px solid #e8edf4;text-decoration:none;font-size:.88rem;font-weight:650}.tet-card-icon{height:50px;width:50px;border-radius:12px}.tet-pagination,.tet-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}.tet-pagination{justify-content:center;font-size:.85rem}.tet-muted{font-size:.8rem;color:#65768c;line-height:1.6;margin:20px 0}.tet-notice{padding:14px 16px;border:1px solid #dbe6f2;background:#f5f9fe;border-radius:10px;font-size:.88rem;line-height:1.65;overflow-wrap:anywhere}.tet .is-error,.tet-error{color:#9b303b;background:#fff6f6;border-color:#f0d5d8}.tet-success{color:#245d43;padding:12px;background:#edf7f0;border-radius:9px}.tet-skeletons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.tet-skeleton{height:190px;border-radius:15px;border:1px solid #e2e9f1;background:#f2f6fa;animation:tet-pulse 1.6s infinite alternate}@keyframes tet-pulse{to{opacity:.5}}@media(prefers-reduced-motion:reduce){.tet-skeleton{animation:none}}.tet-panel{padding:22px;border:1px solid #dfe7f0;background:#fff;border-radius:13px;margin:16px 0;min-width:0}.tet-panel h2{margin:0 0 18px;font-size:1.18rem;overflow-wrap:anywhere}.tet-panel p{line-height:1.6}.tet-form{display:grid;gap:18px;max-width:800px}.tet fieldset{display:grid;gap:18px;border:0;padding:0;margin:0;min-width:0}.tet-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tet .tet-check{flex-direction:row;align-items:flex-start;font-weight:400;line-height:1.6}.tet input[type=checkbox],.tet input[type=radio]{width:18px;height:18px;flex:none;accent-color:#255ba1;margin:3px 6px 0 0}.tet-mode{display:flex;gap:20px;flex-wrap:wrap;background:#f7f9fc;padding:14px;border-radius:9px}.tet-mode label{flex-direction:row}.tet small{font-weight:400;color:#65758a;line-height:1.5}.tet-person-search{display:grid;gap:10px}.tet-search-results{display:grid;gap:6px;max-height:250px;overflow:auto}.tet-search-results button{justify-content:space-between;text-align:left;overflow-wrap:anywhere}.tet button[aria-pressed=true]{border-color:#346db1;background:#edf4fc}.tet-admin-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.tet-admin-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}.tet-admin-grid>.tet-panel{margin-top:0;display:grid;gap:14px}.tet-element-list{display:grid;gap:7px;max-height:590px;overflow:auto}.tet-element-list button{display:grid;justify-content:stretch;text-align:left;overflow-wrap:anywhere}.tet-history{border-top:1px solid #e7ecf3;padding:16px 0;font-size:.88rem;overflow-wrap:anywhere}.tet-history time{display:block;color:#6b7a8d;font-size:.8rem;margin-top:6px}.tet-history p{margin:6px 0}.tet-steps{display:flex;list-style:none;padding:0;gap:10px;flex-wrap:wrap}.tet-steps li{padding:10px 14px;background:#f2f5f9;border-radius:9px;font-size:.85rem;color:#65768d}.tet-steps li[aria-current=step]{background:#e7f0fc;color:#194b87;font-weight:700}.tet-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:20px}.tet-stats>div{display:grid;gap:8px;padding:15px;background:#f5f8fc;border:1px solid #e2e9f1;border-radius:10px;font-size:.8rem}.tet-stats strong{font-size:1.6rem;color:#255795}.tet-plan{display:grid;gap:10px;max-height:550px;overflow:auto;margin:18px 0}.tet-plan article{display:grid;gap:8px;padding:15px;border:1px solid #e1e7ef;border-radius:9px}.tet-plan p{margin:0}.tet .vaovao-pin-slots{position:relative;display:flex;gap:6px;width:280px;max-width:100%;height:46px}.tet .vaovao-pin-slots input{position:absolute;inset:0;opacity:.01;z-index:2;height:46px;cursor:text}.tet .vaovao-pin-slots span{display:grid;place-items:center;width:38px;border:1px solid #bacbe0;border-radius:7px;font-size:1.2rem;background:white}.tet .vaovao-pin-slots:focus-within{outline:3px solid #eeb264;outline-offset:4px;border-radius:7px}.tet-root-name{font-size:1.4rem;overflow-wrap:anywhere}.tet-tree-box{border:1px solid #d8e3ef;border-radius:13px;background:white;overflow:hidden;max-width:100%;min-width:0}.tet-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:13px;border-bottom:1px solid #e1e8f0}.tet-toolbar output{font-size:.84rem;min-width:49px;text-align:center}.tet-canvas-hint{font-size:.76rem;color:#65748b;padding:0 14px;line-height:1.5}.tet-viewport{width:100%;max-width:100%;height:560px;overflow:auto;touch-action:pan-x pan-y;background:#f8fafc;position:relative;overscroll-behavior:contain}.tet-canvas{position:relative;transform-origin:top left}.tet-lines{position:absolute;top:0;left:0;pointer-events:none}.tet-lines path{fill:none;stroke:#8aa4c2;stroke-width:1.5}.tet-occurrence{position:absolute;width:190px;display:grid;gap:5px;font-size:.79rem}.tet-person,.tet-spouse{width:190px;min-height:96px;background:white;border:1px solid #c9d9e9;border-top:4px solid #3b77b4;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:3px;box-shadow:0 3px 9px #183e6b08}.tet-person strong,.tet-spouse strong,.tet-person span,.tet-spouse span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tet-person small{color:#526d8f;font-size:.68rem}.tet-occurrence.family-TARANAKA .tet-person{border-top-color:#7da48b;background:#f9fcfa}.tet-occurrence.family-SAMPANA .tet-person{border-top-color:#9c8bb1;background:#fcfaff}.tet-occurrence.family-NEUTRE .tet-person{border-top-color:#93a6b6}.tet-spouse{position:absolute;top:0;width:160px;border-top-color:#b2a58e}.tet-spouse:before{content:'';position:absolute;left:-30px;top:43px;width:29px;border-top:2px dashed #b8a889}.tet .tet-expand{min-height:30px;font-size:.72rem;padding:5px 8px;justify-self:start;border-color:#cbd9e7}.tet-cycle{max-width:190px;color:#9b652d!important;font-size:.68rem}.tet-tree-box:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;padding:12px;background:#fff}.tet-tree-box:fullscreen .tet-viewport{height:auto;flex:1}.tet-dialog-backdrop{position:fixed;inset:0;z-index:90;background:#102f5790;display:grid;place-items:center;padding:20px}.tet-dialog{background:white;padding:24px;border-radius:14px;width:min(100%,480px)}
+@media(min-width:1600px){.tet-page{max-width:1360px}}@media(max-width:1150px){.tet-roots{grid-template-columns:repeat(2,minmax(0,1fr))}.tet-admin-grid{grid-template-columns:240px minmax(0,1fr)}}@media(max-width:900px){.tet-admin-grid{grid-template-columns:1fr}.tet-element-list{max-height:240px}.tet-two{grid-template-columns:1fr}}@media(max-width:600px){.tet-heading{align-items:flex-start;gap:10px}.tet-emblem{width:43px;height:43px;border-radius:11px}.tet-emblem svg{width:25px}.tet-heading p{font-size:.85rem}.tet-roots,.tet-skeletons{grid-template-columns:1fr}.tet-root-card{padding:20px}.tet-directory-tools{align-items:stretch;flex-direction:column}.tet-nav a{padding:8px;font-size:.77rem}.tet-panel{padding:16px}.tet-toolbar{gap:5px;padding:9px}.tet-toolbar button{font-size:.73rem;padding:8px;min-height:40px}.tet-viewport{height:490px}.tet-pagination{gap:8px}.tet-stats{grid-template-columns:1fr 1fr}.tet-steps li{padding:8px;font-size:.74rem}.tet-actions>*{max-width:100%}.tet-mode{flex-direction:column;gap:10px}}
+
+.tet-form>p,.tet-form>h2{margin:0}.tet-person-search label>span{display:flex;align-items:center;gap:7px}.tet .tet-search input:not([type=checkbox]):not([type=radio]){border:0;background:transparent}
+
+.tet-stats>div{min-width:0;overflow-wrap:anywhere}
+/* GEN-005E-IMP-02B: shared visual language for directory, administration and initialization only. */
+.tet .tet-reference {
+  --tet-blue: #075bbb;
+  --tet-dark: #132554;
+  --tet-orange: #f07c00;
+  --tet-orange-soft: #fff1e3;
+  --tet-blue-soft: #edf4ff;
+  --tet-border: #d9e2f1;
+  --tet-secondary: #576d91;
+  container: tet-reference / inline-size;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--tet-dark);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 3%);
+}
+.tet-reference .tet-back { align-items: center; margin-bottom: 16px; color: var(--tet-blue); font-size: 14px; font-weight: 600; }
+.tet-reference-heading { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.tet-reference-emblem, .tet-reference .tet-section-emblem { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 13px; background: var(--tet-orange-soft); color: var(--tet-orange); }
+.tet-reference-heading > div { min-width: 0; padding-left: 18px; border-left: 2px solid var(--tet-orange); }
+.tet-reference-heading h1 { margin: 0 0 7px; font-size: clamp(23px, 2.15vw, 30px); line-height: 1.2; font-weight: 750; color: var(--tet-dark); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.tet-reference-heading p { margin: 0; font-size: 14px; color: var(--tet-secondary); line-height: 1.6; }
+.tet-reference-tabs { display: flex; align-items: center; gap: 7px; margin-bottom: 20px; padding: 0 0 8px; border-bottom: 1px solid var(--tet-border); overflow-x: auto; max-width: 100%; }
+.tet-reference .tet-reference-tabs a { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 42px; padding: 9px 12px; color: var(--tet-blue); font-size: 13px; font-weight: 650; border: 1px solid transparent; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+.tet-reference .tet-reference-tabs a:hover { background: var(--tet-blue-soft); }
+.tet-reference .tet-reference-tabs a.active { color: #fff; background: var(--tet-blue); border-color: var(--tet-blue); }
+.tet-reference .tet-reference-tabs a:focus-visible { outline-offset: -3px; }
+.tet-reference svg { flex-shrink: 0; }
+.tet-reference .tet-required { color: #b45309; font-weight: 700; }
+.tet-reference button, .tet-reference .tet-secondary-button { min-height: 40px; border: 1px solid #bdcde4; border-radius: 8px; background: #fff; color: var(--tet-secondary); font-size: 13px; font-weight: 650; padding: 9px 14px; }
+.tet-reference .tet-primary { color: #fff; background: var(--tet-blue); border-color: var(--tet-blue); }
+.tet-reference .tet-primary:hover:not(:disabled) { background: #03489e; border-color: #03489e; }
+.tet-reference .tet-danger { color: #a9313a; border-color: #e6bdc0; }
+.tet-reference .tet-secondary-button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.tet-reference .tet-panel { margin: 0 0 16px; padding: 16px; border: 1px solid var(--tet-border); border-radius: 11px; background: #fff; }
+.tet-reference .tet-panel h2 { color: var(--tet-dark); font-size: 19px; font-weight: 750; }
+.tet-reference .tet-notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border: 1px solid #dcecff; border-radius: 8px; background: #edf6ff; color: var(--tet-dark); font-size: 13px; line-height: 1.6; }
+.tet-reference .tet-notice > svg { color: var(--tet-blue); margin-top: 2px; }
+.tet-reference .tet-notice.is-error { display: block; color: #9b303b; background: #fff6f6; border-color: #f0d5d8; }
+.tet-reference .tet-notice.is-error p { margin-top: 0; }
+.tet-reference label { color: var(--tet-dark); font-size: 13px; font-weight: 650; line-height: 1.5; }
+.tet-reference input:not([type=checkbox]):not([type=radio]), .tet-reference select, .tet-reference textarea { min-height: 40px; border: 1px solid #bdcde4; border-radius: 8px; padding: 9px 12px; color: var(--tet-dark); font: inherit; font-size: 14px; }
+.tet-reference input::placeholder { color: var(--tet-secondary); opacity: 1; }
+.tet-reference input[type=checkbox], .tet-reference input[type=radio] { width: 18px; height: 18px; accent-color: var(--tet-blue); }
+.tet-reference .tet-check { align-items: flex-start; font-weight: 400; font-size: 13px; }
+.tet-reference .tet-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.tet-reference .tet-actions { margin: 6px 0 0; gap: 10px; }
+.tet-reference .tet-muted, .tet-reference small { color: var(--tet-secondary); }
+/* RAZAMBE directory */
+.tet-directory-section-title { margin: 24px 0 18px; }
+.tet-directory-section-title h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 7px; color: var(--tet-dark); font-size: 21px; line-height: 1.4; }
+.tet-directory-section-title svg { color: var(--tet-orange); }
+.tet-directory-section-title p { margin: 0; color: var(--tet-secondary); font-size: 14px; line-height: 1.6; }
+.tet-reference .tet-directory-tools { display: flex; flex-direction: row; align-items: center; gap: 18px; margin-bottom: 22px; }
+.tet-reference .tet-search { flex: 1; width: auto; min-width: 0; gap: 10px; padding-left: 14px; border: 1px solid #aabddd; border-radius: 10px; color: var(--tet-secondary); }
+.tet-reference .tet-search input:not([type=checkbox]):not([type=radio]) { min-height: 42px; height: 42px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; }
+.tet-directory-count { display: inline-flex; align-items: center; gap: 9px; flex: none; min-height: 42px; padding: 8px 14px; border: 1px solid var(--tet-border); border-radius: 10px; box-shadow: 0 2px 5px rgb(15 23 42 / 5%); color: var(--tet-dark); font-size: 14px; font-weight: 700; }
+.tet-directory-count svg { color: var(--tet-orange); }
+.tet-reference .tet-roots, .tet-reference .tet-skeletons { grid-template-columns: minmax(0, 1fr); gap: 18px; grid-auto-rows: 1fr; }
+.tet-reference .tet-root-card { gap: 16px; min-height: 235px; padding: 18px 16px; border: 1px solid var(--tet-border); border-radius: 12px; box-shadow: 0 2px 6px rgb(15 23 42 / 6%); }
+.tet-reference .tet-root-card:hover { border-color: #aabddd; }
+.tet-reference .tet-root-card-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; }
+.tet-reference .tet-root-card-heading > div { min-width: 0; width: 100%; }
+.tet-reference .tet-card-icon { width: 66px; height: 56px; border-radius: 13px; background: var(--tet-orange-soft); color: var(--tet-orange); }
+.tet-reference .tet-root-card h2 { margin: 0; color: var(--tet-dark); font-size: 20px; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; letter-spacing: -.02em; }
+.tet-reference .tet-root-card p { margin: 6px 0 0; color: var(--tet-secondary); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.tet-reference .tet-root-unavailable { display: flex; align-items: flex-start; gap: 8px; }
+.tet-reference .tet-root-unavailable svg { margin-top: 3px; }
+.tet-reference .tet-root-card-action { display: grid; gap: 8px; width: 100%; margin-top: auto; }
+.tet-reference .tet-directory-manage, .tet-reference .tet-root-card .tet-explore { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 8px 10px; border: 1px solid #a9bfff; border-radius: 10px; background: #fff; color: var(--tet-dark); font-size: 12px; font-weight: 700; line-height: 1.4; text-decoration: none; }
+.tet-reference .tet-directory-manage > span, .tet-reference .tet-explore > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tet-reference .tet-directory-manage svg:first-child { color: var(--tet-blue); }
+.tet-reference .tet-directory-manage:hover { background: var(--tet-blue-soft); }
+.tet-reference .tet-root-card .tet-explore { background: var(--tet-blue); color: #fff; border-color: var(--tet-blue); }
+.tet-reference .tet-pagination { gap: 10px; margin: 0; justify-content: center; }
+.tet-directory-pagination { position: relative; display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 24px; }
+.tet-directory-pagination > p { position: absolute; left: 0; margin: 0; color: var(--tet-secondary); font-size: 12px; }
+.tet-reference .tet-current-page { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 9px; color: #fff; background: var(--tet-blue); font-size: 13px; }
+.tet-directory-privacy { display: flex; align-items: flex-start; gap: 8px; margin: 18px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--tet-blue-soft); color: var(--tet-secondary); font-size: 12px; line-height: 1.6; }
+.tet-directory-privacy svg { color: var(--tet-blue); margin-top: 1px; }
+/* Administration and forms */
+.tet-reference .tet-admin-tabs { gap: 12px; margin-bottom: 18px; }
+.tet-reference .tet-admin-tabs button { color: var(--tet-dark); }
+.tet-reference .tet-admin-tabs button[aria-pressed=true] { background: var(--tet-blue-soft); border-color: #7da7f3; }
+.tet-reference .tet-admin-tabs button:last-child[aria-pressed=true] { color: #fff; background: var(--tet-blue); border-color: var(--tet-blue); box-shadow: 0 3px 0 var(--tet-orange); }
+.tet-reference .tet-admin-grid { grid-template-columns: minmax(220px, 30%) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.tet-reference .tet-filter-panel { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 12px; }
+.tet-reference .tet-filter-panel h2 { display: flex; align-items: center; gap: 9px; margin: 0; padding: 10px; border-radius: 8px; background: #fff5ec; font-size: 14px; }
+.tet-reference .tet-filter-panel h2 svg { color: var(--tet-orange); }
+.tet-reference .tet-filter-search { display: flex; flex-direction: row; align-items: center; gap: 7px; padding-left: 10px; border: 1px solid #bdcde4; border-radius: 8px; color: var(--tet-secondary); }
+.tet-reference .tet-filter-search input { border: 0 !important; padding-left: 0 !important; }
+.tet-reference .tet-element-list { gap: 5px; min-height: 120px; max-height: 440px; padding: 1px 5px 1px 1px; overflow-y: auto; }
+.tet-reference .tet-element-list button { padding: 9px 10px; color: var(--tet-dark); border-color: var(--tet-border); font-size: 13px; }
+.tet-reference .tet-element-list button[aria-pressed=true] { background: var(--tet-blue-soft); border-color: #4d8be8; }
+.tet-reference .tet-element-list small { font-size: 12px; font-weight: 400; margin-top: 3px; }
+.tet-association-column { min-width: 0; }
+.tet-reference .tet-form { max-width: none; gap: 16px; }
+.tet-reference .tet-form fieldset { gap: 16px; }
+.tet-reference .tet-create-form { padding: 20px 24px; }
+.tet-form-heading { display: flex; align-items: center; gap: 16px; margin: -20px -24px 0; padding: 14px 20px; border-radius: 11px 11px 0 0; background: #fafbfd; }
+.tet-reference .tet-form-heading .tet-section-emblem { width: 50px; height: 48px; border-radius: 11px; }
+.tet-reference .tet-form-heading h2 { margin: 0; padding-left: 16px; border-left: 2px solid var(--tet-orange); font-size: 23px; line-height: 1.4; }
+.tet-reference .tet-mode { gap: 20px; padding: 13px 16px; background: var(--tet-blue-soft); border-radius: 8px; }
+.tet-reference .tet-mode label { align-items: center; gap: 8px; font-size: 14px; }
+.tet-reference .tet-mode input { margin: 0; }
+.tet-reference .tet-person-search { gap: 9px; }
+.tet-reference .tet-person-search label > span { align-items: center; gap: 8px; }
+.tet-reference .tet-search-hint { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: 8px; background: var(--tet-blue-soft); font-size: 12px; color: var(--tet-dark); }
+.tet-reference .tet-search-hint svg { color: var(--tet-blue); margin-top: 1px; }
+.tet-reference .tet-search-results:empty { display: none; }
+.tet-association-heading { display: flex; align-items: center; gap: 10px; padding: 0; }
+.tet-reference .tet-association-heading .tet-section-emblem { width: 50px; height: 50px; border-radius: 10px; }
+.tet-association-heading > div { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 9px; background: #fff5ec; }
+.tet-reference .tet-association-heading h2 { margin: 0 0 4px; font-size: 20px; }
+.tet-type-badge { display: inline-flex; padding: 3px 8px; border-radius: 7px; background: var(--tet-blue-soft); font-size: 12px; font-weight: 650; }
+.tet-reference .tet-association-form { gap: 12px; padding: 12px; }
+.tet-reference .tet-association-form fieldset { gap: 12px; }
+.tet-reference .tet-association-form > p { font-size: 13px; }
+.tet-reference .tet-association-form textarea { min-height: 64px; }
+.tet-reference .tet-association-form .tet-search-hint { padding: 0; background: transparent; color: var(--tet-secondary); }
+.tet-association-submit { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+.tet-association-submit > .tet-pin-field { flex: 1 1 330px; min-width: 0; }
+.tet-reference .tet-association-form .tet-pin-body { gap: 12px; }
+.tet-reference .tet-association-form .vaovao-pin-slots { width: 200px; flex: none; max-width: 100%; }
+.tet-reference .tet-association-form .tet-pin-hint { flex: 1 1 130px; min-width: 0; border: 0; padding: 0; }
+.tet-reference .tet-association-submit > button { min-width: 140px; }
+.tet-reference .tet-pin-field { display: grid; gap: 7px; }
+.tet-reference .tet-pin-body { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; min-width: 0; }
+.tet-reference .tet-pin-hint { display: flex; align-items: flex-start; gap: 10px; max-width: 390px; padding-left: 16px; border-left: 1px solid var(--tet-border); }
+.tet-reference .tet-pin-hint svg { color: var(--tet-blue); }
+.tet-reference .tet-pin-hint small { font-size: 12px; font-weight: 400; }
+.tet-reference .vaovao-pin-slots { width: 250px; height: 40px; gap: 6px; }
+.tet-reference .vaovao-pin-slots span { width: 36px; flex-shrink: 1; min-width: 0; border-color: #b9cbe3; font-size: 18px; }
+.tet-reference .vaovao-pin-slots input { height: 40px; }
+.tet-reference .tet-history-panel h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; }
+.tet-reference .tet-history-panel h2 svg { color: var(--tet-orange); }
+.tet-reference .tet-history-panel .tet-muted { margin: 0 0 12px; font-size: 12px; }
+/* Initialization: the four stages retain their existing business controls. */
+.tet-reference .tet-recovery-trigger { gap: 10px; color: var(--tet-dark); padding: 10px 16px; }
+.tet-reference .tet-steps { display: flex; gap: 12px; margin: 22px 0; }
+.tet-reference .tet-steps li { display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 140px; padding: 11px 18px; background: #f2f5fa; color: #64748b; border: 1px solid var(--tet-border); border-radius: 9px; font-size: 14px; font-weight: 650; }
+.tet-reference .tet-steps li[aria-current=step] { color: #fff; background: var(--tet-blue); border-color: var(--tet-blue); }
+.tet-reference .tet-initialization-panel { padding: 26px; }
+.tet-simulation-start { display: flex; align-items: center; gap: 24px; min-height: 150px; }
+.tet-simulation-emblem { display: grid; place-items: center; flex: none; width: 100px; height: 100px; border-radius: 16px; background: var(--tet-orange-soft); color: var(--tet-orange); }
+.tet-simulation-start > div { display: grid; gap: 20px; padding-left: 24px; border-left: 2px solid var(--tet-orange); }
+.tet-simulation-start p { margin: 0; color: var(--tet-dark); font-size: 14px; line-height: 1.8; }
+.tet-simulation-start button { justify-self: start; }
+.tet-reference .tet-stats { gap: 12px; }
+.tet-reference .tet-stats > div { background: var(--tet-blue-soft); border-color: var(--tet-border); }
+.tet-reference .tet-stats strong { color: var(--tet-blue); }
+.tet-reference .tet-plan { gap: 10px; }
+.tet-reference .tet-plan article { border-color: var(--tet-border); background: #fff; padding: 14px; }
+.tet-reference .tet-initialization-panel details { padding: 12px; border: 1px solid var(--tet-border); border-radius: 8px; background: #f7faff; overflow-wrap: anywhere; }
+@container tet-reference (min-width: 600px) {
+  .tet-reference .tet-roots, .tet-reference .tet-skeletons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container tet-reference (min-width: 900px) {
+  .tet-reference .tet-roots, .tet-reference .tet-skeletons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container tet-reference (max-width: 749px) {
+  .tet-directory-pagination { flex-direction: column; }
+  .tet-directory-pagination > p { position: static; }
+  .tet-reference .tet-admin-grid { grid-template-columns: minmax(0, 1fr); }
+  .tet-reference .tet-element-list { max-height: 240px; }
+  .tet-reference .tet-directory-tools { flex-direction: column; align-items: stretch; gap: 12px; }
+  .tet-reference .tet-directory-count { align-self: flex-end; }
+  .tet-reference .tet-two { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .tet-reference .tet-mode { flex-direction: column; gap: 14px; }
+  .tet-reference .tet-directory-manage { font-size: 13px; }
+  .tet-reference .tet-steps { gap: 8px; }
+  .tet-reference .tet-steps li { flex: 1 1 calc(50% - 8px); min-width: 0; font-size: 12px; padding: 9px; }
+}
+@container tet-reference (max-width: 449px) {
+  .tet-reference-heading { gap: 10px; }
+  .tet-reference-heading > div { padding-left: 10px; }
+  .tet-reference-emblem { width: 44px; height: 48px; border-radius: 10px; }
+  .tet-reference-heading h1 { font-size: 23px; }
+  .tet-reference-heading p { font-size: 12px; }
+  .tet-reference .tet-create-form { padding: 16px; }
+  .tet-reference .tet-form-heading { margin: -16px -16px 0; padding: 12px; gap: 10px; }
+  .tet-reference .tet-form-heading h2 { padding-left: 10px; font-size: 19px; }
+  .tet-reference .tet-form-heading .tet-section-emblem { width: 40px; height: 44px; }
+  .tet-reference .tet-initialization-panel { padding: 16px; }
+  .tet-simulation-start { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .tet-simulation-start > div { padding-left: 12px; }
+  .tet-simulation-emblem { width: 68px; height: 68px; }
+  .tet-simulation-emblem svg { width: 40px; }
+  .tet-reference .tet-pin-hint { padding-left: 0; border-left: 0; }
+  .tet-reference .tet-association-submit > button { width: 100%; }
+}
+@media (max-width: 699px) {
+  .tet .tet-reference { padding: 12px; }
+}
+/* GEN-005E-IMP-06: presentation of the existing interactive tree only. */
+.tet .tet-tree-page {
+  --tet-dark: #10234f;
+  --tet-orange: #f58200;
+  --tet-blue-soft: #eaf2fc;
+  --tet-border: #d5dfed;
+  --tet-secondary: #526582;
+}
+.tet-tree-page .tet-reference-heading p { font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+.tet-tree-page .tet-reference-tabs { gap: 10px; padding-bottom: 10px; }
+.tet-tree-page .tet-reference-tabs a { display: flex; gap: 10px; padding: 10px 16px; border: 1px solid var(--tet-border); border-radius: 9px; background: #fff; color: var(--tet-dark); box-shadow: 0 2px 5px rgb(15 23 42 / 4%); }
+.tet-tree-page .tet-reference-tabs a.active { border-color: var(--tet-blue); border-bottom: 4px solid var(--tet-orange); padding-bottom: 7px; background: var(--tet-blue); color: #fff; }
+.tet-tree-page .tet-tree-box { border: 1px solid var(--tet-border); border-radius: 12px; background: #fff; }
+.tet-tree-page .tet-toolbar { justify-content: flex-end; gap: 10px; padding: 12px; border-bottom: 1px solid var(--tet-border); }
+.tet-tree-page .tet-toolbar button { min-width: 42px; min-height: 42px; padding: 10px; border: 1px solid #b4c8e8; border-radius: 9px; background: #fff; color: var(--tet-blue); }
+.tet-tree-page .tet-toolbar button:hover { background: var(--tet-blue-soft); }
+.tet-tree-page .tet-toolbar output { margin-right: auto; order: -1; padding: 8px 10px; color: var(--tet-secondary); font-size: 13px; }
+.tet-tree-page .tet-canvas-hint { margin: 9px 12px; padding: 0; color: var(--tet-secondary); font-size: 12px; }
+.tet-tree-page .tet-viewport { height: clamp(360px, 57vh, 560px); min-height: 360px; border-top: 1px solid var(--tet-border); background: #f5f8fc; }
+.tet-tree-page .tet-lines path { stroke: #8098ba; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.tet-tree-page .tet-occurrence .tet-person, .tet-tree-page .tet-spouse {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 110px;
+  min-height: 110px;
+  padding: 10px;
+  border: 1px solid #b7cbe8;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 8px rgb(16 35 79 / 8%);
+  color: var(--tet-dark);
+}
+.tet-tree-page .tet-person > svg, .tet-tree-page .tet-spouse > svg { flex: none; color: var(--tet-blue); }
+.tet-tree-page .tet-occurrence.is-tree-root .tet-person { border: 2px solid var(--tet-orange); background: #fff1e3; box-shadow: 0 3px 9px rgb(245 130 0 / 12%); }
+.tet-tree-page .tet-occurrence.is-tree-root .tet-person > svg { color: #b85f00; }
+.tet-tree-page .tet-person-identity { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; max-height: 88px; overflow-y: auto; scrollbar-width: thin; }
+.tet-tree-page .tet-person-identity strong { display: block; flex-shrink: 0; max-width: 100%; white-space: normal; overflow: visible; overflow-wrap: anywhere; text-overflow: clip; color: var(--tet-dark); font-size: 14px; line-height: 1.35; font-weight: 750; }
+.tet-tree-page .tet-person-identity .tet-person-badge { display: inline-flex; align-items: center; flex-shrink: 0; padding: 3px 7px; border-radius: 7px; background: var(--tet-blue-soft); color: var(--tet-dark); font-size: 11px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+.tet-tree-page .is-tree-root .tet-person-badge { background: #ffe4c8; color: #8a4800; }
+.tet-tree-page .tet-person-identity small { flex-shrink: 0; color: var(--tet-secondary); font-size: 11px; line-height: 1.4; white-space: normal; }
+.tet-tree-page .tet-spouse:before { top: 54px; border-top-color: #8098ba; }
+.tet-tree-page .tet-node-controls { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 4px; max-height: 56px; overflow-y: auto; scrollbar-width: thin; }
+.tet-tree-page .tet-node-controls button { min-height: 28px; padding: 5px 7px; border-color: var(--tet-border); color: var(--tet-blue); font-size: 11px; }
+.tet-tree-page .tet-node-controls > small { max-width: 100%; font-size: 11px; }
+.tet-tree-page .tet-tree-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; padding: 12px; border-top: 1px solid var(--tet-border); background: #fff; color: var(--tet-dark); font-size: 12px; line-height: 1.5; }
+.tet-tree-legend > strong, .tet-tree-legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.tet-tree-legend > strong { color: var(--tet-blue); }
+.tet-tree-legend i { display: inline-block; flex: none; width: 28px; height: 22px; border: 1px solid #b7cbe8; border-radius: 6px; background: #fff; }
+.tet-tree-legend .tet-legend-root { border-color: #f58200; background: #fff1e3; }
+.tet-tree-legend .tet-legend-person { border-color: #b7cbe8; background: #eaf2fc; }
+.tet-tree-legend .tet-legend-filiation { height: 0; border: 0; border-top: 2px solid #8098ba; border-radius: 0; }
+.tet-tree-legend .tet-legend-spouse { height: 0; border: 0; border-top: 2px dashed #8098ba; border-radius: 0; }
+.tet-tree-page .tet-tree-box:fullscreen { padding: 0; }
+.tet-tree-page .tet-tree-box:fullscreen .tet-viewport { min-height: 0; height: auto; flex: 1; }
+@container tet-reference (max-width: 599px) {
+  .tet-tree-page .tet-toolbar { gap: 7px; justify-content: flex-start; }
+  .tet-tree-page .tet-toolbar output { flex-basis: 100%; margin: 0; text-align: left; padding: 0 0 4px; }
+  .tet-tree-page .tet-toolbar button { min-width: 42px; min-height: 42px; }
+  .tet-tree-page .tet-reference-heading p { font-size: 14px; }
+  .tet-tree-page .tet-viewport { height: 440px; }
+  .tet-tree-page .tet-tree-legend { gap: 10px; }
+}
+/* GEN-005F-01: inline person creation, restricted to association management. */
+.tet-reference .tet-association-form .tet-create-person-prompt { display: grid; gap: 9px; padding: 13px; border: 1px solid #f3d6b6; border-radius: 9px; background: #fff1e3; color: #10234f; font-size: 13px; }
+.tet-reference .tet-create-person-prompt p { margin: 0; font-size: 13px; line-height: 1.6; }
+.tet-reference .tet-create-person-button { justify-self: start; background: #b45309; color: #fff; border-color: #b45309; }
+.tet-reference .tet-create-person-button:hover:not(:disabled) { background: #92400e; border-color: #92400e; }
+.tet-reference .tet-new-person-heading { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 16px; }
+.tet-reference .tet-new-person-heading svg { color: #f58200; }
+.tet-reference .tet-association-form [hidden] { display: none; }
+.tet-dialog-backdrop .tet-integrated-family { width: min(650px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 20px; }
+.tet-integrated-family h2 { display:flex; gap:12px; align-items:center; color:#10234f; }
+.tet-integrated-family h2 svg { color:#f58200; flex-shrink:0; }
+.tet-integrated-family fieldset { border:0; margin:0; padding:0; min-width:0; }
+.tet-integrated-family label { display:grid; gap:8px; margin-bottom:14px; }
+.tet-integrated-family .tet-check { display:flex; align-items:flex-start; gap:10px; }
+.tet-integrated-family .tet-check input { flex:0 0 auto; width:18px; min-height:18px; }
+.tet-integrated-family .tet-notice { display:flex; gap:8px; align-items:flex-start; }

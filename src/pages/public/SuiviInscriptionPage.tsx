@@ -8,6 +8,8 @@ import { isBusinessManagerRole } from '../../types/auth'
 import { useLanguage } from '../../hooks/useLanguage'
 import type { Language } from '../../i18n/types'
 import type { DemandeInscription } from '../../types/demandeInscription'
+import './AccueilPublicPages.css'
+import './RegistrationTracking.css'
 
 type TrackingStatusTone = 'pending' | 'approved' | 'rejected'
 
@@ -23,18 +25,6 @@ function TrackingIcon({ name }: { name: 'document-search' | 'document' | 'lock' 
   }[name]
 
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg>
-}
-
-function TrackingLanguageSwitch() {
-  const { language, setLanguage, t } = useLanguage()
-  const chooseLanguage = (nextLanguage: Language) => setLanguage(nextLanguage)
-
-  return (
-    <div className="registration-tracking-language" role="group" aria-label={t('common.languageChoice')}>
-      <button type="button" className={language === 'fr' ? 'active' : ''} aria-pressed={language === 'fr'} onClick={() => chooseLanguage('fr')}>FR</button>
-      <button type="button" className={language === 'mg' ? 'active' : ''} aria-pressed={language === 'mg'} onClick={() => chooseLanguage('mg')}>MG</button>
-    </div>
-  )
 }
 
 function getStatusDetails(statut: DemandeInscription['statut'], t: ReturnType<typeof useLanguage>['t']) {
@@ -125,11 +115,10 @@ export function SuiviInscriptionPage() {
   const requestDate = demande?.date_demande ? formatRequestDate(demande.date_demande, language) : null
 
   return (
-    <section className="registration-tracking-page">
+    <section className="public-entry registration-tracking-page">
       <main className="registration-tracking-card">
         <div className="registration-tracking-topbar">
           <button type="button" className="registration-tracking-back" onClick={goBack}>← {t('registration.tracking.back')}</button>
-          <TrackingLanguageSwitch />
         </div>
 
         <header className="registration-tracking-heading">
@@ -146,8 +135,8 @@ export function SuiviInscriptionPage() {
           <label>
             <span><TrackingIcon name="lock" />{t('registration.tracking.codeLabel')}</span>
             <input type="text" value={code} onChange={(event) => setCode(event.target.value)} autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} maxLength={64} placeholder="KRM-58329" aria-describedby="tracking-code-help" required />
-            <small id="tracking-code-help">{t('registration.tracking.codeHelp')}</small>
           </label>
+          <small id="tracking-code-help"><span aria-hidden="true">i</span>{t('registration.tracking.codeHelp')}</small>
           <button type="submit" disabled={busy}><TrackingIcon name="search" />{busy ? t('registration.tracking.consulting') : t('registration.tracking.consult')}</button>
         </form>
 

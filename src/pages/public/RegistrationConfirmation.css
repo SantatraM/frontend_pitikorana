@@ -1,0 +1,127 @@
+
+.public-entry.registration-confirmation-page {
+  --registration-navy: var(--entry-ink);
+  --registration-blue: var(--entry-blue);
+  --registration-muted: #405e83;
+  --registration-text: var(--entry-ink);
+  --registration-border: #b9ddf8;
+  padding-bottom: clamp(1.5rem, 4vw, 3rem);
+  background: radial-gradient(ellipse at 18% 64%, #d9f1ff 68%, transparent 69%) top 4rem left / 90% 15rem no-repeat,
+    linear-gradient(155deg, #cceafb, #a9dff9 46%, #d7effd);
+}
+
+
+.registration-confirmation-page .registration-confirmation {
+  display: grid;
+  width: min(calc(100% - 1rem), 75rem);
+  margin: clamp(1rem, 5vw, 4.4rem) auto 0;
+  gap: clamp(1rem, 2vw, 1.4rem);
+  padding: clamp(.95rem, 2.7vw, 2.2rem) clamp(.95rem, 2.5vw, 1.85rem) clamp(3.8rem, 7vw, 4.65rem);
+  border: 1px solid #fff;
+  border-radius: clamp(1.25rem, 2.5vw, 1.85rem);
+  background: var(--entry-wave) bottom / 100% clamp(2.1rem, 4.1vw, 3.2rem) no-repeat,
+    linear-gradient(145deg, #fff 48%, #f6fbfe);
+  box-shadow: 0 18px 42px #1779b52b;
+}
+
+.registration-confirmation-page .registration-confirmation-heading {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(.65rem, 2.25vw, 1.7rem);
+  padding-block: .35rem;
+}
+
+.registration-confirmation-page .registration-confirmation-heading > div {
+  padding-inline-start: clamp(.65rem, 2vw, 1.55rem);
+  border-inline-start: 1px solid #b8d4ed;
+}
+
+.registration-confirmation-page .registration-confirmation-icon {
+  width: clamp(2.75rem, 7vw, 5.25rem);
+  height: clamp(2.75rem, 7vw, 5.25rem);
+  background: #e0f3dc;
+  color: #087b2a;
+}
+
+.registration-confirmation-page .registration-confirmation-icon svg { width: 54%; height: 54%; }
+.registration-confirmation-page .registration-confirmation-heading h1 {
+  font-size: clamp(1.35rem, 3vw, 2.35rem);
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.registration-confirmation-page .registration-confirmation-heading p { margin-top: .45rem; }
+.registration-confirmation-page .registration-confirmation-values { gap: clamp(.7rem, 2vw, 1.4rem); }
+.registration-confirmation-page .registration-confirmation-values section {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: .45rem .75rem;
+  min-width: 0;
+  padding: clamp(.7rem, 1.35vw, 1.05rem);
+  border-inline-start: 4px solid var(--entry-orange);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #f4fbff, #e4f2fb);
+}
+
+.confirmation-value-icon {
+  display: grid;
+  grid-row: span 2;
+  align-self: start;
+  place-items: center;
+  width: clamp(2rem, 4vw, 3.25rem);
+  aspect-ratio: 1;
+  border-radius: .8rem;
+  background: #deeffb;
+  color: var(--entry-blue);
+}
+
+.confirmation-value-icon svg { width: 60%; height: 60%; }
+.registration-confirmation-page .registration-confirmation-values strong { overflow-wrap: anywhere; }
+.registration-confirmation-page .registration-confirmation-values section > div { flex-wrap: wrap; gap: .35rem .65rem; }
+.registration-confirmation-page .registration-confirmation-values code {
+  color: var(--entry-ink);
+  font-family: inherit;
+  font-size: clamp(1.05rem, 2vw, 1.62rem);
+  font-weight: 850;
+}
+
+.registration-confirmation-page .registration-confirmation-values button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  max-width: 100%;
+  border-color: #76aff0;
+  border-radius: .75rem;
+}
+
+.registration-confirmation-page .registration-confirmation-values button svg { width: 1.1rem; height: 1.1rem; flex: none; }
+.registration-confirmation-page .registration-confirmation-warning {
+  align-items: center;
+  background: linear-gradient(120deg, #e7f4fd, #d5ebfb);
+  border-radius: 1rem;
+}
+.registration-confirmation-page .registration-confirmation-warning p { margin: 0; }
+
+.registration-confirmation-page .registration-follow-action {
+  justify-self: start;
+  justify-content: center;
+  gap: .65em;
+  min-height: 48px;
+  padding: .65rem 1.25rem;
+  border-radius: 1rem;
+  color: #fff;
+  background: linear-gradient(155deg, #e77800, #b94a00);
+  box-shadow: 0 5px 14px #14588229;
+  font-size: clamp(.93rem, 1.6vw, 1.15rem);
+  font-weight: 800;
+  text-align: center;
+}
+
+.registration-confirmation-page .registration-follow-action:hover { background: #a84300; }
+.registration-confirmation-page .registration-follow-action svg { width: 1.2em; height: 1.2em; flex: none; }
+
+@media (max-width: 43rem) {
+  .registration-confirmation-page .registration-confirmation-values { grid-template-columns: minmax(0, 1fr); }
+  .registration-confirmation-page .registration-follow-action { width: 100%; }
+}

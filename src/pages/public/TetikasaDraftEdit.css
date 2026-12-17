@@ -1,0 +1,61 @@
+/* Drafitra editing only. Other uses of the shared editors retain their presentation. */
+.tet-ui.tetikasa-page.tet-draft-edit{background:#fff;border:1px solid #e2e8f0;border-radius:13px;margin:8px;padding:16px 18px;max-width:none;box-shadow:0 2px 7px #082b6308;color:#082b63}
+.tet-draft-edit .tetikasa-back{font-size:13px;margin-bottom:10px}
+.tet-draft-edit .tet-ui-heading{margin:0 0 12px;gap:12px;padding:0}
+.tet-draft-edit .tet-ui-heading h1{font-size:27px;color:#082b63}
+.tet-draft-edit .tet-ui-heading p{font-size:13px}
+.tet-draft-edit .tet-ui-heading-icon{width:52px;height:52px;color:#ef790b}
+.tet-draft-edit .tet-draft-help{font-size:12px;color:#64748b;margin:4px 0 12px}
+.tet-draft-edit .tet-draft-tabs{display:flex;gap:7px;flex-wrap:wrap;padding:0 0 12px;border-bottom:1px solid #e4ebf4;margin:0 0 12px}
+.tet-draft-edit .tet-draft-tabs button{font-size:13px;min-height:38px;padding:8px 12px;border:1px solid #d6e1f1;border-radius:20px;background:#fff;color:#075bc5}
+.tet-draft-edit .tet-draft-tabs [aria-selected=true]{background:#075bc5;border-color:#075bc5;color:#fff}
+.tet-draft-edit .tet-draft-dirty{font-size:10px;font-weight:500}
+.tet-draft-edit [role=tabpanel]{min-width:0}
+.tet-draft-edit [hidden]{display:none!important}
+.tet-ui.tet-draft-edit :is(input,select,textarea){font-family:inherit;font-size:14px;font-weight:400;font-style:normal;line-height:1.5;color:#082b63;padding:8px 10px;min-width:0;max-width:100%;box-sizing:border-box}
+.tet-draft-edit textarea{min-height:76px;resize:vertical}
+.tet-draft-edit :is(h2,h3){font-size:18px;color:#082b63;margin-top:0;margin-bottom:12px}
+.tet-draft-edit .tetikasa-form-section{margin:0 0 12px;padding:15px;border:1px solid #e2e8f0;border-radius:10px;box-shadow:none;background:#fff}
+.tet-draft-edit .tetikasa-form-section>label{margin:10px 0}
+.tet-draft-edit .tetikasa-form-grid{gap:12px;align-items:start}
+.tet-draft-edit .tetikasa-form-grid label{min-width:0;font-size:13px}
+.tet-draft-edit .tetikasa-form-actions{gap:8px;padding:12px 0;margin:0;border-top:1px solid #e4ebf4}
+.tet-draft-edit .tetikasa-actions-editor-head{margin-bottom:12px;gap:10px}
+.tet-draft-edit .tetikasa-actions-editor-head h2{font-size:18px;margin:0 0 5px}
+.tet-draft-edit .tetikasa-editor-note{font-size:12px;margin:5px 0;color:#64748b}
+.tet-draft-edit .tetikasa-action-editor-list{gap:8px}
+.tet-draft-edit .tetikasa-action-editor-row{margin:0 0 8px;border:1px solid #e2e8f0;border-radius:9px;box-shadow:none}
+.tet-draft-edit .tetikasa-action-summary{padding:10px;gap:9px;min-height:48px}
+.tet-draft-edit .tetikasa-action-summary-text{min-width:0}
+.tet-draft-edit .tetikasa-action-summary-text strong{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+.tet-draft-edit .tetikasa-action-summary-text small{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tet-draft-edit .tetikasa-action-number{height:28px;width:28px;min-width:28px;border-radius:50%;background:#eaf2ff;color:#075bc5;font-size:11px}
+.tet-draft-edit .tetikasa-action-summary-actions{gap:6px;padding:0 10px 10px}
+.tet-draft-edit .tetikasa-action-editor-content{padding:12px;border-top:1px solid #e2e8f0;gap:12px}
+.tet-draft-edit .tetikasa-action-editor-content :is(label,p){font-size:13px}
+.tet-draft-edit .tetikasa-collection-fields,.tet-draft-edit .tetikasa-budget-fields{gap:12px}
+.tet-draft-edit .tetikasa-actions-editor-footer{padding:12px 0 0;margin-top:12px;gap:10px}
+.tet-draft-edit .tetikasa-actions-editor-footer span{font-size:12px;color:#a65b0b}
+.tet-draft-edit .tetikasa-responsable-list{gap:8px}
+.tet-draft-edit .tetikasa-responsable-list article{padding:10px;font-size:13px;border:1px solid #e2e8f0;border-radius:9px}
+.tet-draft-edit .tetikasa-person-search{max-width:650px;font-size:13px}
+.tet-draft-edit button{font-size:13px;min-height:36px;padding:7px 11px}
+.tet-draft-edit .tet-draft-warning{font-size:12px;border-left:3px solid #ef790b;background:#fff8ef;color:#8f4b07;padding:9px 12px}
+.tet-draft-edit .tet-draft-source{border:1px solid #e1e8f2;border-radius:10px;background:#f9fbff;padding:14px;margin-bottom:12px}
+.tet-draft-edit .tet-draft-source h2{font-size:16px;margin-bottom:7px}
+.tet-draft-edit .tet-draft-source p{font-size:12px;color:#64748b;margin:5px 0 9px}
+.tet-draft-edit .tet-draft-source>div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;font-weight:400}
+.tet-draft-edit .tet-draft-budget-table{max-width:100%;overflow-x:auto;border:1px solid #dce5f0;border-radius:9px;margin:12px 0}
+.tet-draft-edit .tet-draft-budget-table table{width:100%;min-width:680px;border-collapse:collapse;font-size:13px}
+.tet-draft-edit .tet-draft-budget-table :is(td,th){padding:9px 10px;border-bottom:1px solid #e4ebf4;vertical-align:middle;font-size:13px;line-height:1.4}
+.tet-draft-edit .tet-draft-budget-table th{background:#edf4ff;font-weight:600;color:#082b63;text-align:left}
+.tet-draft-edit .tet-draft-budget-table td:first-child{white-space:pre-wrap;overflow-wrap:anywhere;max-width:400px}
+.tet-draft-edit .tet-draft-budget-table tbody tr:nth-child(even){background:#fafcff}
+.tet-draft-edit .tet-draft-budget-table .amount{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tet-draft-edit .tet-draft-budget-table tfoot :is(th,td){background:#eaf2ff;color:#075bc5;font-weight:700;font-size:15px}
+.tet-draft-edit .tet-draft-row-actions{display:flex;gap:5px;flex-wrap:wrap}
+.tet-draft-edit .tet-draft-row-actions button{font-size:11px;padding:5px 7px;min-height:32px}
+@media(max-width:900px){.tet-draft-edit .tetikasa-form-grid{grid-template-columns:1fr 1fr}.tet-draft-edit .tetikasa-collection-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.tet-ui.tetikasa-page.tet-draft-edit{padding:12px;margin:6px}.tet-draft-edit .tet-ui-heading h1{font-size:23px}.tet-draft-edit .tet-draft-tabs{gap:6px}.tet-draft-edit .tet-draft-tabs button{font-size:12px;padding:8px 10px;min-height:42px}.tet-draft-edit .tetikasa-form-grid,.tet-draft-edit .tetikasa-collection-fields,.tet-draft-edit .tetikasa-budget-fields{grid-template-columns:1fr}.tet-draft-edit .tetikasa-form-section{padding:12px}.tet-draft-edit .tetikasa-action-summary-actions button{min-height:40px}.tet-draft-edit .tetikasa-form-actions{flex-wrap:wrap}}
+
+.tet-draft-edit .tetikasa-action-summary-text :is(strong,small){overflow:visible;text-overflow:clip;display:block;-webkit-line-clamp:unset;max-height:none}
