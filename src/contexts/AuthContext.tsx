@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await logoutRequest()
-    setUser(null)
+    window.location.replace('/')
   }, [])
 
   const value = useMemo(() => ({ user, isAuthenticated: user !== null, isLoading, login, logout, refreshAuth }), [user, isLoading, login, logout, refreshAuth])

@@ -1,4 +1,4 @@
-import { NavLink, useNavigate,useLocation } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import { AdminIcon } from './AdminIcon'
@@ -11,12 +11,12 @@ type Props = { onNavigate?: () => void }
 export function AdminSidebar({ onNavigate }: Props) {
   const { logout, user } = useAuth()
   const { t, language } = useLanguage()
-  const navigate = useNavigate();const location=useLocation()
+  const location=useLocation()
   const canManageInformation = ['ADMIN', 'PASTEUR'].includes(user?.compte.role ?? '')
   const links = [
     ['/admin', 'dashboard', t('admin.dashboard')], ['/tetiarana', 'branches', 'Tetiarana'], ...(['ADMIN', 'PASTEUR'].includes(user?.compte.role ?? '') ? [['/personnes/sans-compte', 'people', t('admin.peopleWithoutAccount')] as const] : []), ['/admin/demandes-inscription', 'requests', t('admin.requests')], ...(user?.compte.role === 'ADMIN' ? [['/admin/reinitialisations', 'lock', t('recovery.adminTitle')] as const, ['/utilisateurs', 'people', 'Gestion des utilisateurs'] as const, ['/admin/referentiels', 'references', t('admin.references')] as const] : []), ['/soso-kevitra', 'suggestions', t('soso.moduleName')], ['/tetikasa', 'briefcase', language === 'mg' ? 'Tetikasa' : 'Projets'], ['/fandraisan-anjara', 'chart', t('fandraisanAnjara.moduleName')],
   ] as const
-  async function signOut() { await logout(); navigate('/connexion', { replace: true }) }
+  async function signOut() { await logout() }
   return <aside className="admin-sidebar sidebar-light">
     <SidebarBrand />
     <nav className="admin-navigation" aria-label={t('admin.navigation')}>
