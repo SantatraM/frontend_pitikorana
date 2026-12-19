@@ -79,5 +79,9 @@
   .public-navigation .entry-language { order: 1; }
   .public-menu-toggle, .public-menu a:last-child { display: none; }
   .public-menu, .public-menu-toggle[aria-expanded="true"] + .public-menu { display: flex; }
-  .public-menu { gap: .1rem; }
+  .public-menu { flex-wrap: wrap; gap: .1rem; }
+  .public-menu a, .public-navigation .public-track-link {
+    padding-inline: .45rem;
+    font-size: 16px;
+  }
 }

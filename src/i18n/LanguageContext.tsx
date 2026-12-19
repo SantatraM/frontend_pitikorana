@@ -42,7 +42,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try { window.localStorage.setItem(storageKey, language) } catch { /* Preference persistence is optional. */ }
   }, [language])
 
-  const t = useCallback<Translator>((key) => resolve(dictionaries[language], key) ?? resolve(dictionaries.fr, key) ?? key, [language])
+  const t = useCallback<Translator>((key) => {
+    const dictionary = dictionaries[key === 'publicEntry.motto' ? 'mg' : language]
+    return resolve(dictionary, key) ?? resolve(dictionaries.fr, key) ?? key
+  }, [language])
   const value = useMemo(() => ({ language, setLanguage, t }), [language, t])
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }

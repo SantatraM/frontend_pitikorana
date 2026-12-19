@@ -94,8 +94,10 @@ export function SuiviInscriptionPage() {
     setBusy(true)
     setError(null)
     try {
-      await creerCompteDepuisDemande({ reference: reference.trim().toUpperCase(), code_suivi: normalizedCode, mot_de_passe: password })
-      setMessage(t('registration.tracking.accountCreated'))
+      const result = await creerCompteDepuisDemande({ reference: reference.trim().toUpperCase(), code_suivi: normalizedCode, mot_de_passe: password })
+      setMessage(t(result.data?.connexion_email_uniquement
+        ? 'registration.tracking.accountCreatedEmailOnly'
+        : 'registration.tracking.accountCreated'))
     } catch (caughtError) {
       setError(caughtError instanceof ApiError && caughtError.status === 429 ? t('registration.tracking.rateLimited') : caughtError instanceof ApiError && caughtError.status === 401 ? t('registration.tracking.invalidCredentials') : caughtError instanceof ApiError && caughtError.status < 500 ? caughtError.message : t('registration.tracking.accountUnavailable'))
     } finally {

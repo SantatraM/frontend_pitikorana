@@ -4,6 +4,26 @@ import { tetiaranaFr } from './tetiarana'
 import { financeFr } from './tetikasaFinance'
 
 const fr = {
+  sidebarActions: {
+    tetiarana: "Tetiarana",
+    editProfile: "Modifier mes informations",
+    addPerson: "Ajouter une personne",
+    people: "Liste des personnes",
+    myTree: "Mon arbre généalogique",
+    allNews: "Toutes les actualités",
+    createNews: "Créer une actualité",
+    myNews: "Mes actualités",
+    categories: "Catégories",
+    allSuggestions: "Voir les suggestions de projets",
+    createSuggestion: "Créer une suggestion de projet",
+    mySuggestions: "Mes suggestions de projets",
+    supportSuggestion: "Soutenir une suggestion",
+    openConsultations: "Consultations ouvertes",
+    noOpenConsultations: "Aucune suggestion n’est ouverte à la consultation.",
+    loadingCategories: "Chargement des catégories…",
+    retryCategories: "Réessayer le chargement des catégories",
+    noCategories: "Aucune catégorie disponible.",
+  },
   cash: cashFr,
   finance: financeFr,
   tetikasaTrace: { changes: 'Voir les modifications détaillées', before: 'Avant', after: 'Après' },
@@ -755,6 +775,7 @@ const fr = {
       accountCreating: "Création…",
       accountCreated:
         "Votre compte a été créé. Vous pouvez maintenant vous connecter.",
+      accountCreatedEmailOnly: "Votre compte a été créé. Connectez-vous avec l’adresse e-mail indiquée dans votre demande.",
       accountUnavailable: "Création du compte indisponible.",
       signIn: "Se connecter",
     },

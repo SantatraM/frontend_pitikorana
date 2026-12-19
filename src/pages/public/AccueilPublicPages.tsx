@@ -25,7 +25,7 @@ export function BienvenuePage() {
           <img className="entry-emblem" src={`${images}/embleme.png`} alt="" width="254" height="245" />
           <h1>PITIK’ORANA</h1>
           <p>{t('publicEntry.institution')}</p>
-          <p className="entry-motto">{t('publicEntry.motto')}</p>
+          <p className="entry-motto" lang="mg">{t('publicEntry.motto')}</p>
         </div>
         <blockquote className="entry-quote entry-verse">
           <p>{t('publicEntry.verse')}</p>
@@ -77,7 +77,7 @@ export function PresentationPublicPage() {
         <div className="entry-presentation-intro">
           <div className="entry-presentation-heading">
             <h1><span>{t('publicEntry.discover')}</span> PITIK’ORANA</h1>
-            <p className="entry-motto">{t('publicEntry.motto')}</p>
+            <p className="entry-motto" lang="mg">{t('publicEntry.motto')}</p>
           </div>
           <div className="entry-church">
             <img src="/images/eglise-falimanjaka.png" alt="" width="1368" height="912" />

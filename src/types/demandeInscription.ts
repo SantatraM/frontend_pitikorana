@@ -14,7 +14,7 @@ export interface DemandeCreationResult { id: string; reference: string; statut: 
 export interface SuiviDemandePayload { reference: string; code_suivi: string }
 export interface DemandeInscription { reference: string; statut: StatutDemandeInscription; date_demande: string; date_traitement: string | null; commentaire_admin: string | null; photo_temporaire_url?: string | null }
 export interface CreationComptePayload extends SuiviDemandePayload { mot_de_passe: string }
-export interface CompteCree { id_compte_membre: string; id_personne: string; role: 'MEMBRE' | 'ADMIN' | 'PASTEUR' | 'BUREAU_ZANAKA_AMPIELEZANA'; statut: 'ACTIF' }
+export interface CompteCree { id_compte_membre: string; id_personne: string; role: 'MEMBRE' | 'ADMIN' | 'PASTEUR' | 'BUREAU_ZANAKA_AMPIELEZANA'; statut: 'ACTIF'; connexion_email_uniquement?: true }
 export interface PersonneRecherchee { id: string; nom: string; prenom: string | null; nom_usage: string | null; annee_naissance: number | null; lieu_naissance: string | null }
 
 export interface RoleAttribue { id: string; code: 'MEMBRE' | 'ADMIN' | 'PASTEUR' | 'BUREAU_ZANAKA_AMPIELEZANA' }

@@ -13,7 +13,7 @@ import './MembreAccueil.css'
 
 const copy = {
   fr: {
-    hello: 'Bonjour', welcome: 'Bienvenue sur PITIK’ORANA.', motto: 'Unis, solidaires et avançons ensemble.',
+    hello: 'Bonjour', welcome: 'Bienvenue sur PITIK’ORANA.',
     allNews: 'Voir toutes les actualités', allSuggestions: 'Voir toutes les suggestions',
     genealogy: 'Ma généalogie', tree: 'Voir mon arbre généalogique', quick: 'Accès rapides',
     open: 'Consulter', featured: 'À la une', featuredTitle: 'Actualités à la une', latestTitle: 'Dernières actualités', noNews: 'Aucune actualité dans cette sélection.',
@@ -23,7 +23,7 @@ const copy = {
     loading: 'Chargement…', unavailable: 'Contenu temporairement indisponible.',
   },
   mg: {
-    hello: 'Manao ahoana', welcome: 'Tongasoa eto amin’ny PITIK’ORANA.', motto: 'Miray hina, mifanohana ary miara-mandroso.',
+    hello: 'Manao ahoana', welcome: 'Tongasoa eto amin’ny PITIK’ORANA.',
     allNews: 'Jereo ny rehetra', allSuggestions: 'Jereo ny rehetra',
     genealogy: 'Ny tetiarako', tree: 'Hijery ny tetiarako', quick: 'Fidirana haingana',
     open: 'Hijery', featured: 'Misongadina', featuredTitle: 'Vaovao misongadina', latestTitle: 'Vaovao farany', noNews: 'Tsy misy vaovao amin’ity sokajy ity.',
@@ -154,7 +154,7 @@ export function TableauDeBordMembrePage() {
   return <div className="acc-home" key={user?.compte.id}>
     <header className="acc-welcome">
       <span className="acc-welcome-icon"><House size={24} aria-hidden="true" /></span>
-      <div><h2>{c.hello}{firstName ? ', ' + firstName : ''} !</h2><p>{c.welcome}<br />{c.motto}</p></div>
+      <div><h2>{c.hello}{firstName ? ', ' + firstName : ''} !</h2><p>{c.welcome}<br /><span lang="mg">{t('publicEntry.motto')}</span></p></div>
     </header>
     <section className="acc-panel"><Header title={c.quick} icon={LayoutGrid} />
       <div className="acc-shortcuts">{shortcuts.map(({ to, label, Icon }, index) => (

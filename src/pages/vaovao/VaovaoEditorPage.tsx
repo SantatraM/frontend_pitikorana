@@ -7,12 +7,12 @@ import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useVaovaoResource } from '../../hooks/useVaovaoResource'
 import type { Langue } from '../../types/adminReferentiels'
-import type { VaovaoArticle } from '../../types/vaovao'
+import type { VaovaoArticle, VaovaoFields } from '../../types/vaovao'
 import { VaovaoContentEditor } from '../../components/vaovao/VaovaoContentEditor'
 import { VaovaoMediaPanel } from '../../components/vaovao/VaovaoMediaPanel'
 import { VaovaoArticleContent, VaovaoConfirmButton, VaovaoFeedback, VaovaoFieldError, VaovaoLoadState, VaovaoShell, VaovaoStatusBadge } from '../../components/vaovao/VaovaoShared'
 import { ApiError } from '../../api/apiClient'
-import { simpleText, simpleFields } from '../../components/vaovao/vaovaoSimpleEditor'
+import { hasVaovaoFieldChanges, mergeSavedVaovaoFields, simpleText, simpleFields } from '../../components/vaovao/vaovaoSimpleEditor'
 import { VaovaoPendingMedia, type PendingFile } from '../../components/vaovao/VaovaoPendingMedia'
 import { requiresVaovaoReload, validateVaovaoFile, validateVaovaoForm, vaovaoErrorFields, workingFields } from '../../components/vaovao/vaovaoHelpers'
 
@@ -29,6 +29,10 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
     if (!initial) value.id_langue = languages.find(l => l.code.toLowerCase() === language)?.id ?? null
     return value
   })
+  const [baseline, setBaseline] = useState(fields)
+  function updateFields(patch: Partial<VaovaoFields>) {
+    setFields(current => ({ ...current, ...patch }))
+  }
   const [pending, setPending] = useState<PendingFile[]>([])
   const savedArticle = useRef(initial)
   const [uncertain, setUncertain] = useState(false)
@@ -61,7 +65,7 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
         throw failure
       }
     }
-    setPending([])
+    setPending(old => old.filter(file => file.state !== 'done'))
     return current
   }
   const [error, setError] = useState<unknown>(null)
@@ -71,10 +75,11 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
   const [needsReload, setNeedsReload] = useState(false)
   const [preview, setPreview] = useState(false)
   const mutex = useRef(false)
-  const dirty = JSON.stringify(fields) !== JSON.stringify(workingFields(article ?? undefined))
+  const dirty = hasVaovaoFieldChanges(fields, baseline, simple)
+  const hasUnsavedChanges = dirty || pending.some(file => file.state !== 'done')
 
   useEffect(() => {
-    if (!dirty && !pending.some(file => file.state !== 'done')) return
+    if (!hasUnsavedChanges) return
     const unload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }
     const leave = (event: MouseEvent) => {
       const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null
@@ -85,7 +90,14 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
     window.addEventListener('beforeunload', unload)
     document.addEventListener('click', leave, true)
     return () => { window.removeEventListener('beforeunload', unload); document.removeEventListener('click', leave, true) }
-  }, [dirty, pending, t])
+  }, [hasUnsavedChanges, t])
+  function acceptSavedFields(saved: VaovaoArticle, submitted: VaovaoFields) {
+    const savedFields = workingFields(saved)
+    savedArticle.current = saved
+    setArticle(saved)
+    setBaseline(savedFields)
+    setFields(current => mergeSavedVaovaoFields(current, submitted, savedFields, simple))
+  }
   async function save(): Promise<VaovaoArticle> {
     const invalid = validateVaovaoForm(fields, false)
     if (invalid.length) { setFieldErrors(invalid); throw t('vaovao.invalid') }
@@ -94,8 +106,7 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
     let saved: VaovaoArticle
     try { saved = current ? await updateVaovao(current.id, current.revision, fields) : await createVaovao(fields) }
     catch (failure) { if (!(failure instanceof ApiError) || failure.status >= 500) setUncertain(true); throw failure }
-    savedArticle.current = saved
-    setArticle(saved); setFields(workingFields(saved))
+    acceptSavedFields(saved, fields)
     return saved
   }
   async function operation(work: () => Promise<void>): Promise<boolean> {
@@ -135,17 +146,22 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
         setNeedsReload(true)
         throw failure
       }
-      savedArticle.current = refreshed; setArticle(refreshed); setFields(workingFields(refreshed)); setSuccess(t('vaovao.mediaSaved'))
+      acceptSavedFields(refreshed, workingFields(saved))
+      setSuccess(t('vaovao.mediaSaved'))
     })
   }
   if (article && !article.actions.modifier) return <><p className="vaovao-notice">{t('vaovao.locked')}</p><Link to={`/vaovao/${article.id}`}>{t('vaovao.open')}</Link></>
+  const copyStatus = busy ? t('vaovao.busy')
+    : hasUnsavedChanges ? t('vaovao.unsaved')
+    : error || uncertain || needsReload ? t('vaovao.ergonomics.saveError')
+    : success || (article ? t('vaovao.savedCopy') : '')
   const invalid = (field: string) => fieldErrors.includes(field)
   const previewArticle = { id: article?.id ?? '', ...fields, medias: article?.medias ?? [], numero_soumission: null }
   return <div className="vaovao-reference-columns"><div>
     <VaovaoFeedback error={error}/>
     {uncertain && <p role="alert">{t('vaovao.evolution.uncertainHelp')}</p>}
     {needsReload && !uncertain && <VaovaoConfirmButton message={t('vaovao.reloadConfirm')} onConfirm={reload}>{t('vaovao.reload')}</VaovaoConfirmButton>}
-    <p role="status" className="vaovao-hint vaovao-copy-state">{busy ? t('vaovao.busy') : error || uncertain || needsReload ? t('vaovao.ergonomics.saveError') : dirty || !article || pending.some(file => file.state !== 'done') ? t('vaovao.unsaved') : success || t('vaovao.savedCopy')}</p>
+    {copyStatus && <p role="status" className="vaovao-hint vaovao-copy-state">{copyStatus}</p>}
     <VaovaoStatusBadge status={article?.statut ?? 'BROUILLON'}/>
     <div className="vaovao-card vaovao-editor-main">
 
@@ -153,25 +169,31 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
       <fieldset disabled={busy || needsReload || uncertain} className="vaovao-form">
         <p className="vaovao-hint">{t('vaovao.fieldHint')}</p>
         <div className="vaovao-editor-top">
-          <label>{t('vaovao.fields.id_categorie')}<select value={fields.id_categorie ?? ''} aria-invalid={invalid('id_categorie')} aria-describedby={invalid('id_categorie') ? 'vao-error-id_categorie' : undefined} onChange={(event) => setFields({ ...fields, id_categorie: event.target.value || null })}>
+          <label>{t('vaovao.fields.id_categorie')}<select value={fields.id_categorie ?? ''} aria-invalid={invalid('id_categorie')} aria-describedby={invalid('id_categorie') ? 'vao-error-id_categorie' : undefined} onChange={(event) => updateFields({ id_categorie: event.target.value || null })}>
             <option value="">{t('vaovao.optionalCategory')}</option>
             {fields.id_categorie && !categories.some((category) => category.id === fields.id_categorie) && <option value={fields.id_categorie} disabled>{t('vaovao.inactiveCategory')}</option>}
             {categories.map((category) => <option key={category.id} value={category.id}>{category.libelle}</option>)}
           </select><VaovaoFieldError name="id_categorie" errors={fieldErrors}/></label>
-          <label>{t('vaovao.fields.titre')}<input value={fields.titre ?? ''} aria-invalid={invalid('titre')} aria-describedby={invalid('titre') ? 'vao-error-titre' : undefined} onChange={(event) => setFields({ ...fields, titre: event.target.value })}/><VaovaoFieldError name="titre" errors={fieldErrors}/></label>
+          <label>{t('vaovao.fields.titre')}<input value={fields.titre ?? ''} aria-invalid={invalid('titre')} aria-describedby={invalid('titre') ? 'vao-error-titre' : undefined} onChange={(event) => updateFields({ titre: event.target.value })}/><VaovaoFieldError name="titre" errors={fieldErrors}/></label>
         </div>
         {simple ? <label>{t('vaovao.fields.contenu')}<textarea className="vaovao-simple-text" maxLength={60000} value={simpleText(fields.contenu) ?? ''} onChange={event => {
-          try { setFields({ ...fields, ...simpleFields(event.target.value) }); setFieldErrors([]) }
+          try {
+            const text = event.target.value
+            updateFields(text === simpleText(baseline.contenu)
+              ? { resume: baseline.resume, contenu: baseline.contenu }
+              : simpleFields(text))
+            setFieldErrors([])
+          }
           catch { setFieldErrors(['contenu']) }
         }}/><VaovaoFieldError name="contenu" errors={fieldErrors}/></label> :
-        <label>{t('vaovao.fields.resume')}<textarea value={fields.resume ?? ''} onChange={event => setFields({ ...fields, resume: event.target.value })}/></label>}
+        <label>{t('vaovao.fields.resume')}<textarea value={fields.resume ?? ''} onChange={event => updateFields({ resume: event.target.value })}/></label>}
         <VaovaoLoadState {...categoryResource}/>
         {!categoryResource.loading && !categories.length && <p className="vaovao-notice">{t('vaovao.noCategories')}</p>}
         {!simple && <fieldset className="vaovao-editor-content-field" aria-describedby={invalid('contenu') ? 'vao-error-contenu' : undefined}><legend>{t('vaovao.fields.contenu')}</legend>
-          <VaovaoContentEditor value={fields.contenu} onChange={(contenu) => setFields({ ...fields, contenu })} media={article?.medias ?? []}/>
+          <VaovaoContentEditor value={fields.contenu} onChange={(contenu) => updateFields({ contenu })} media={article?.medias ?? []}/>
           <VaovaoFieldError name="contenu" errors={fieldErrors}/>
         </fieldset>}
-        {!simple && <label>{t('vaovao.fields.id_langue')}<select value={fields.id_langue ?? ''} aria-invalid={invalid('id_langue')} aria-describedby={invalid('id_langue') ? 'vao-error-id_langue' : undefined} onChange={(event) => setFields({ ...fields, id_langue: event.target.value || null })}>
+        {!simple && <label>{t('vaovao.fields.id_langue')}<select value={fields.id_langue ?? ''} aria-invalid={invalid('id_langue')} aria-describedby={invalid('id_langue') ? 'vao-error-id_langue' : undefined} onChange={(event) => updateFields({ id_langue: event.target.value || null })}>
             <option value="">{t('vaovao.selectLanguage')}</option>{languages.map((language) => <option key={language.id} value={language.id}>{language.nom}</option>)}
           </select><VaovaoFieldError name="id_langue" errors={fieldErrors}/></label>}
       </fieldset>

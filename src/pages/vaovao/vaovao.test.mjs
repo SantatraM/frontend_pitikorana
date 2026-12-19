@@ -12,10 +12,12 @@ const compile = (source, jsx = false) => ts.transpileModule(source, { compilerOp
   jsx: jsx ? ts.JsxEmit.ReactJSX : undefined,
 } }).outputText
 const scopeUrl = `data:text/javascript;base64,${Buffer.from(compile(await read('../../components/vaovao/vaovaoScope.ts'))).toString('base64')}`
+const navigationUrl = `data:text/javascript;base64,${Buffer.from(compile(await read('../../utils/moduleNavigation.ts'))).toString('base64')}`
 const load = (source) => {
   const resolved = source.replace(/import \{ VaovaoAuthor \} from ['"][^'"]*VaovaoAuthor['"];?/, 'const { VaovaoAuthor } = globalThis.__vaovaoAuthor;').replace(/from ['"](react(?:\/jsx-runtime)?|react-router-dom|lucide-react)['"]/g,
     (_, name) => `from ${JSON.stringify(import.meta.resolve(name))}`)
     .replace(/from ['"][^'"]*vaovaoScope['"]/g, `from ${JSON.stringify(scopeUrl)}`)
+    .replace(/from ['"][^'"]*moduleNavigation['"]/g, `from ${JSON.stringify(navigationUrl)}`)
   return import(`data:text/javascript;base64,${Buffer.from(resolved).toString('base64')}`)
 }
 const client = await load(compile(await read('../../api/apiClient.ts')).replaceAll('import.meta.env.VITE_API_URL', "''"))
@@ -25,6 +27,51 @@ const helpers = await load(compile(await read('../../components/vaovao/vaovaoHel
 const messages = await load(compile(await read('../../i18n/vaovao.ts')))
 const translator = (key) => key.split('.').slice(1).reduce((value, field) => value[field], messages.vaovaoFr)
 globalThis.__vaovaoAuthor = await load(compile(await read('../../components/vaovao/VaovaoAuthor.tsx'), true).replace(/import[^;]*useLanguage[^;]*;/, 'const useLanguage = () => globalThis.__vaovaoHooks.useLanguage();'))
+
+test('editor fields start clean and become clean again after reverting in FR and MG', async () => {
+  const { hasVaovaoFieldChanges, simpleFields } = await load(compile(await read('../../components/vaovao/vaovaoSimpleEditor.ts')))
+  for (const language of ['fr', 'mg']) {
+    const defaults = { ...helpers.workingFields(), id_langue: language }
+    assert.equal(hasVaovaoFieldChanges(defaults, defaults, true), false)
+    assert.equal(hasVaovaoFieldChanges({ ...defaults, titre: 'Vaovao' }, defaults, true), true)
+    assert.equal(hasVaovaoFieldChanges({ ...defaults, ...simpleFields('') }, defaults, true), false)
+    const article = { ...defaults, titre: 'Vaovao', ...simpleFields('Fiaraha-miasa'), resume: 'Extrait indépendant' }
+    assert.equal(hasVaovaoFieldChanges(article, { ...article }, true), false)
+    assert.equal(hasVaovaoFieldChanges({ ...article, ...simpleFields('Fanovana') }, article, true), true)
+    assert.equal(hasVaovaoFieldChanges({ ...article, ...simpleFields('Fiaraha-miasa') }, article, true), false)
+  }
+  assert.equal(messages.vaovaoFr.unsaved, 'Modifications non enregistrées')
+  assert.equal(messages.vaovaoMg.unsaved, 'Misy fanovana tsy voatahiry')
+})
+
+test('saving editor fields adopts canonical data and preserves changes made before the response', async () => {
+  const { hasVaovaoFieldChanges, mergeSavedVaovaoFields, simpleFields } = await load(compile(await read('../../components/vaovao/vaovaoSimpleEditor.ts')))
+  const submitted = { ...helpers.workingFields(), titre: '  Vaovao  ', ...simpleFields('Fiaraha-miasa') }
+  const saved = { ...submitted, titre: 'Vaovao' }
+  assert.deepEqual(mergeSavedVaovaoFields(submitted, submitted, saved, true), saved)
+  const late = { ...submitted, id_categorie: 'new-category', ...simpleFields('Fanovana') }
+  const merged = mergeSavedVaovaoFields(late, submitted, saved, true)
+  assert.deepEqual(merged, { ...late, titre: 'Vaovao' })
+  assert.equal(hasVaovaoFieldChanges(merged, saved, true), true)
+  assert.equal(hasVaovaoFieldChanges(merged, submitted, true), true)
+})
+
+test('structured editor detects media changes and recognizes reverted formatting', async () => {
+  const { hasVaovaoFieldChanges } = await load(compile(await read('../../components/vaovao/vaovaoSimpleEditor.ts')))
+  const original = { ...helpers.workingFields(), contenu: { version: 1, blocs: [
+    { type: 'image', idMedia: 'photo' },
+    { type: 'piece_jointe', idMedia: 'pdf' },
+    { type: 'paragraphe', fragments: [{ texte: 'Vaovao' }] },
+  ] } }
+  const [image, pdf] = original.contenu.blocs
+  const fields = (blocs) => ({ ...original, contenu: { version: 1, blocs } })
+  assert.equal(hasVaovaoFieldChanges(fields([image]), original, false), true)
+  assert.equal(hasVaovaoFieldChanges(fields([image, { ...pdf, idMedia: 'new-pdf' }]), original, false), true)
+  assert.equal(hasVaovaoFieldChanges(fields([
+    { idMedia: 'photo', type: 'image', legende: '' }, pdf,
+    { type: 'paragraphe', fragments: [{ marques: [], lien: '', texte: 'Vaovao' }] },
+  ]), original, false), false)
+})
 
 test('incomplete drafts save, while submission identifies every required field', () => {
   const fields = helpers.workingFields()
@@ -475,7 +522,7 @@ test('new screens preserve PIN cleanup, concurrency safeguards, publication-only
   const detail = await read('./VaovaoDetailPage.tsx')
   assert.match(detail, /manager && article.source === 'SOUMISSION' && article.statut === 'PUBLIE' && <VaovaoFeatureManager/)
   const publications = await read('./VaovaoPublicationsPage.tsx')
-  assert.match(publications, /!archives && <VaovaoFeatured/)
+  assert.match(publications, /!archives && !category && <VaovaoFeatured/)
   const failure = new client.ApiError(409, { code: 'VAOVAO_FEATURE_CONFLICT', success: false })
   assert.equal(helpers.vaovaoErrorText(failure, translator), messages.vaovaoFr.engagementConflict)
 })

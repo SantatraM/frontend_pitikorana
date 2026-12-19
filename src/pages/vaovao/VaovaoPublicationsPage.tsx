@@ -1,7 +1,8 @@
 import { VaovaoAuthor } from '../../components/vaovao/VaovaoAuthor'
 import { Archive, ArrowRight, ChevronRight, Clock3, Eye, FileText, Lightbulb, List, MessageSquare, SquarePen, Star } from 'lucide-react'
-import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { VAOVAO_CATEGORY_PARAM } from '../../utils/moduleNavigation'
 import { getPendingVaovao, getVaovaoCategories, getVaovaoFeatured, getVaovaoPublications, getVaovaoStatistics } from '../../api/vaovao'
 import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
@@ -95,9 +96,36 @@ function PublicationRows({ articles, archives }: { articles: VaovaoPublication[]
 
 function Publications({ archives }: { archives: boolean }) {
   const { t, language } = useLanguage()
-  const [page, setPage] = useState(1)
-  const [draft, setDraft] = useState(emptyFilters)
-  const [filters, setFilters] = useState(emptyFilters)
+  const { key: locationKey } = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const category = archives ? '' : searchParams.get(VAOVAO_CATEGORY_PARAM) ?? ''
+  const [pagination, setPagination] = useState({ key: locationKey, page: 1 })
+  const page = pagination.key === locationKey ? pagination.page : 1
+  const setPage = (next: number) => setPagination({ key: locationKey, page: next })
+  const [draft, setDraft] = useState({ ...emptyFilters, categorie: category })
+  const [applied, setApplied] = useState(emptyFilters)
+  const filters = useMemo(() => archives ? applied : { ...applied, categorie: category }, [archives, applied, category])
+  useEffect(() => { setPagination({ key: locationKey, page: 1 }) }, [locationKey])
+  useEffect(() => {
+    if (!archives) setDraft(current => ({ ...current, categorie: category }))
+  }, [archives, category])
+
+  const apply = (next: VaovaoPublicationFilters) => {
+    setPage(1)
+    if (archives) {
+      setApplied(next)
+      return
+    }
+    setApplied({ ...next, categorie: '' })
+    if (category !== next.categorie) {
+      setSearchParams(current => {
+        const params = new URLSearchParams(current)
+        if (next.categorie) params.set(VAOVAO_CATEGORY_PARAM, next.categorie)
+        else params.delete(VAOVAO_CATEGORY_PARAM)
+        return params
+      }, { preventScrollReset: true })
+    }
+  }
   const [invalidPeriod, setInvalidPeriod] = useState(false)
   const categoryLoader = useCallback(() => getVaovaoCategories(language, true), [language])
   const categories = useVaovaoResource(categoryLoader)
@@ -106,19 +134,19 @@ function Publications({ archives }: { archives: boolean }) {
   return <VaovaoShell screen={archives ? 'archives-reference' : 'home'} title={t(archives ? 'vaovao.reference.archiveTitle' : 'vaovao.moduleName')}
     subtitle={archives ? undefined : t('vaovao.reference.homeIntro')}>
     <div className={!archives || VAOVAO_STATISTICS_ENABLED ? 'vaovao-reference-columns' : undefined}><div>
-    {!archives && <VaovaoFeatured/>}
+    {!archives && !category && <VaovaoFeatured/>}
     {archives ? <h2>{t('vaovao.reference.browse')}</h2> : <div className="vaovao-category-tabs">
       <h2>{t('vaovao.reference.recent')}</h2><div className="vaovao-category-options">
       {[{ id: '', libelle: t('vaovao.reference.all') }, ...(categories.data ?? [])].map(category => <button
         key={category.id} type="button" aria-pressed={filters.categorie === category.id}
-        onClick={() => { setDraft({ ...draft, categorie: category.id }); setFilters({ ...filters, categorie: category.id }); setPage(1) }}>{category.libelle}</button>)}</div>
+        onClick={() => { setDraft({ ...draft, categorie: category.id }); apply({ ...filters, categorie: category.id }) }}>{category.libelle}</button>)}</div>
     </div>}
     <details className="vaovao-publication-filters" open={archives || undefined}>
       <summary>{t('vaovao.reference.filters')}</summary>
     <form className="vaovao-filters" onSubmit={(event) => {
       event.preventDefault()
       if (draft.du && draft.au && draft.du > draft.au) { setInvalidPeriod(true); return }
-      setInvalidPeriod(false); setPage(1); setFilters({ ...draft, q: draft.q.trim() })
+      setInvalidPeriod(false); apply({ ...draft, q: draft.q.trim() })
     }}>
       <label>{t('vaovao.search')}<input type="search" value={draft.q} maxLength={200} onChange={(event) => setDraft({ ...draft, q: event.target.value })}/></label>
       <label>{t('vaovao.fields.id_categorie')}<select value={draft.categorie} onChange={(event) => setDraft({ ...draft, categorie: event.target.value })}>
@@ -131,7 +159,7 @@ function Publications({ archives }: { archives: boolean }) {
       <label>{t('vaovao.from')}<input type="date" min="0001-01-01" max="9998-12-31" value={draft.du} onChange={(event) => setDraft({ ...draft, du: event.target.value })}/></label>
       <label>{t('vaovao.until')}<input type="date" min="0001-01-01" max="9998-12-31" value={draft.au} aria-invalid={invalidPeriod} aria-describedby={invalidPeriod ? 'vao-period-error' : undefined} onChange={(event) => setDraft({ ...draft, au: event.target.value })}/></label>
       <button type="submit">{t('vaovao.applyFilters')}</button>
-      <button type="button" onClick={() => { setDraft(emptyFilters); setFilters(emptyFilters); setPage(1); setInvalidPeriod(false) }}>{t('vaovao.resetFilters')}</button>
+      <button type="button" onClick={() => { setDraft(emptyFilters); apply(emptyFilters); setInvalidPeriod(false) }}>{t('vaovao.resetFilters')}</button>
     </form>
     <p className="vaovao-hint">{t('vaovao.periodHint')}</p>
     {invalidPeriod && <p className="vaovao-field-error" id="vao-period-error" role="alert">{t('vaovao.invalidPeriod')}</p>}

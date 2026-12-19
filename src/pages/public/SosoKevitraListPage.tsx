@@ -4,6 +4,7 @@ import './SosoKevitraContainer.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChartNoAxesColumn, Layers, List, MessageCircle, Search, SlidersHorizontal, Tag } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
+import { SOSO_OPEN_QUERY } from '../../utils/moduleNavigation'
 import { ApiError } from '../../api/apiClient'
 import { getSosoPublics, removeSupportSoso, supportSoso } from '../../api/sosoKevitra'
 import { SosoListCard } from '../../components/sosoKevitra/SosoListCard'
@@ -33,6 +34,7 @@ function SosoPublicList({ viewerId }: { viewerId?: string }) {
   const [sort, setSort] = useState<Sort>('popular')
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedId = searchParams.get('suggestion')
+  const openOnly = searchParams.get(SOSO_OPEN_QUERY.key) === SOSO_OPEN_QUERY.value
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [supportPending, setSupportPending] = useState<string | null>(null)
@@ -64,17 +66,20 @@ function SosoPublicList({ viewerId }: { viewerId?: string }) {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase()
+    const now = Date.now()
     return items.filter(item => {
       const searchable = [item.titre, item.description, item.objectif, item.auteur.nom, item.auteur.prenom, item.auteur.nom_usage]
       return (!category || item.categorie_code === category)
-        && (!status || item.statut_fonctionnel === status)
+        && (openOnly
+          ? item.consultation_ouverte && item.date_fin_consultation != null && Date.parse(item.date_fin_consultation) > now
+          : !status || item.statut_fonctionnel === status)
         && (!needle || searchable.filter(Boolean).join(' ').toLocaleLowerCase().includes(needle))
     }).sort((a, b) => {
       const recentFirst = (b.date_publication ?? '').localeCompare(a.date_publication ?? '')
       const bySupport = sort === 'popular' ? b.nombre_soutiens - a.nombre_soutiens : 0
       return bySupport || (sort === 'oldest' ? -recentFirst : recentFirst) || a.id.localeCompare(b.id)
     })
-  }, [items, query, category, status, sort])
+  }, [items, query, category, status, sort, openOnly])
 
   const selected = !loading && !error ? filtered.find(item => item.id === requestedId) ?? filtered[0] : undefined
   const selectedId = selected?.id
@@ -87,8 +92,8 @@ function SosoPublicList({ viewerId }: { viewerId?: string }) {
   }, [setSearchParams])
 
   useEffect(() => {
-    if (selectedId && !items.some(item => item.id === requestedId)) selectSuggestion(selectedId)
-  }, [items, requestedId, selectedId, selectSuggestion])
+    if (selectedId && selectedId !== requestedId) selectSuggestion(selectedId)
+  }, [requestedId, selectedId, selectSuggestion])
 
   const syncDetail = useCallback((detail: SosoDetail, revision: number) => {
     if ((latestSupportRevisions.current[detail.id] ?? 0) !== revision) return
@@ -139,8 +144,21 @@ function SosoPublicList({ viewerId }: { viewerId?: string }) {
           </select>
         </div>
         <div className="sk-list-select"><Tag size={21} aria-hidden="true" />
-          <select aria-label={t('soso.list.status')} value={status} onChange={event => setStatus(event.target.value as SosoKevitraStatusCode | '')}>
+          <select aria-label={t('soso.list.status')} value={openOnly ? SOSO_OPEN_QUERY.value : status} onChange={event => {
+            const next = event.target.value
+            const open = next === SOSO_OPEN_QUERY.value
+            setStatus(open ? '' : next as SosoKevitraStatusCode | '')
+            if (open !== openOnly) {
+              setSearchParams(current => {
+                const params = new URLSearchParams(current)
+                if (open) params.set(SOSO_OPEN_QUERY.key, SOSO_OPEN_QUERY.value)
+                else params.delete(SOSO_OPEN_QUERY.key)
+                return params
+              }, { preventScrollReset: true })
+            }
+          }}>
             <option value="">{t('soso.allStatuses')}</option>
+            <option value={SOSO_OPEN_QUERY.value}>{t('sidebarActions.openConsultations')}</option>
             {[...statuses].map(([code, label]) => <option value={code} key={code}>{label}</option>)}
           </select>
         </div>
@@ -162,6 +180,7 @@ function SosoPublicList({ viewerId }: { viewerId?: string }) {
             {supportError && <p className="form-error" role="alert">{supportError}</p>}
             {loading ? <p className="sk-list-state" role="status">{t('soso.loading')}</p>
               : error ? <div className="sk-list-state"><p role="alert">{error}</p><button type="button" onClick={() => void load()}>{t('soso.list.retry')}</button></div>
+              : openOnly && !filtered.length ? <p className="sk-list-state" role="status">{t('sidebarActions.noOpenConsultations')}</p>
               : !items.length ? (
                 <div className="sk-list-state">
                   <MessageCircle size={27} aria-hidden="true" />
