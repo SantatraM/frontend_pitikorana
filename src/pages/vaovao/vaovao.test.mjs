@@ -285,7 +285,7 @@ globalThis.__vaovaoResources = { calls: 0, archived: false }
 const publicationsPage = await load(compile(await read('./VaovaoPublicationsPage.tsx'), true)
   .replace(/import \{ VaovaoFeatured \} from '[^']+';/, 'const VaovaoFeatured = () => null;')
   .replace(/import \{ isVaovaoManager \} from '[^']+';/, 'const {isVaovaoManager} = globalThis.__vaovaoHelpers;')
-  .replace(/import \{ getPendingVaovao, getVaovaoCategories, getVaovaoFeatured, getVaovaoPublications, getVaovaoStatistics \} from '[^']+';/, 'const { getPendingVaovao, getVaovaoCategories, getVaovaoFeatured, getVaovaoPublications, getVaovaoStatistics } = globalThis.__vaovaoPageApi;')
+  .replace(/import \{ getVaovaoCategories, getVaovaoPublications, getVaovaoStatistics \} from '[^']+';/, 'const { getVaovaoCategories, getVaovaoPublications, getVaovaoStatistics } = globalThis.__vaovaoPageApi;')
   .replace(/import \{ useAuth \} from '[^']+';/, 'const {useAuth} = globalThis.__vaovaoHooks;')
   .replace(/import \{ useLanguage \} from '[^']+';/, 'const {useLanguage} = globalThis.__vaovaoHooks;')
   .replace(/import \{ useVaovaoResource \} from '[^']+';/, `const useVaovaoResource = () => {
@@ -310,7 +310,7 @@ test('publication and archive pages render filters, current category, protected 
     assert.ok(html.includes('href="/vaovao/publications/published-id"'))
     assert.ok(html.includes('type="date"'))
     assert.ok(html.includes('Toutes les langues'))
-    assert.ok(html.includes(archived ? 'vaovao-timeline' : '128'))
+    assert.ok(html.includes(archived ? 'vaovao-timeline' : 'vaovao-magazine-grid'))
     assert.ok(html.includes('href="/vaovao/archives"'))
     assert.equal(html.includes('/vaovao/admin'), false)
   }
@@ -522,7 +522,7 @@ test('new screens preserve PIN cleanup, concurrency safeguards, publication-only
   const detail = await read('./VaovaoDetailPage.tsx')
   assert.match(detail, /manager && article.source === 'SOUMISSION' && article.statut === 'PUBLIE' && <VaovaoFeatureManager/)
   const publications = await read('./VaovaoPublicationsPage.tsx')
-  assert.match(publications, /!archives && !category && <VaovaoFeatured/)
+  assert.match(publications, /!archives && <><VaovaoFeatured/)
   const failure = new client.ApiError(409, { code: 'VAOVAO_FEATURE_CONFLICT', success: false })
   assert.equal(helpers.vaovaoErrorText(failure, translator), messages.vaovaoFr.engagementConflict)
 })
@@ -851,4 +851,80 @@ test('author bylines show only creator names, safely preserve Unicode and fall b
    assert(render({nom:'<script>',prenom:'Test'}).includes('&lt;script&gt;'))
   }
  } finally {globalThis.__vaovaoHooks.useLanguage=previous}
+})
+
+test('compact gallery caps thumbnails and retains document actions in FR and MG', async () => {
+  globalThis.__vaovaoReaderPool = await load(compile(await read('../../components/vaovao/vaovaoPublicationMedia.ts')))
+  const reader = await load(compile(await read('../../components/vaovao/VaovaoPublicationReading.tsx'), true)
+    .replace(/import \{ downloadVaovaoMedia \} from '[^']+';/, 'const downloadVaovaoMedia = () => { throw Error("Unexpected SSR download"); };')
+    .replace(/import \{ useAuth \} from '[^']+';/, 'const {useAuth} = globalThis.__vaovaoHooks;')
+    .replace(/import \{ useLanguage \} from '[^']+';/, 'const useLanguage = () => ({t: globalThis.__vaovaoReaderTranslate});')
+    .replace(/import \{ VaovaoArticleContent, VaovaoDate \} from '[^']+';/, 'const {VaovaoArticleContent, VaovaoDate} = globalThis.__vaovaoShared;')
+    .replace(/import \{ mediaSize \} from '[^']+';/, 'const mediaSize = String;')
+    .replace(/import \{ createPublicationMediaPool, hasGeneratedSummary \} from '[^']+';/, 'const {createPublicationMediaPool, hasGeneratedSummary} = globalThis.__vaovaoReaderPool;'))
+  for (const dict of [messages.vaovaoFr, messages.vaovaoMg]) {
+    globalThis.__vaovaoReaderTranslate = key => key.split('.').slice(1).reduce((value, segment) => value[segment], dict)
+    for (const count of [0, 1, 5, 6, 10]) {
+      const images = Array.from({ length: count }, (_, index) => ({ id: 'img-' + index, type_media: 'IMAGE' }))
+      const article = { id: 'article', titre: 'Vaovao', medias: [...images, { id: 'pdf', type_media: 'PDF', nom_fichier: 'guide.pdf' }] }
+      const html = renderToStaticMarkup(React.createElement(reader.VaovaoPublicationReading, {article}))
+      assert.equal(html.includes('vaovao-carousel-stage'), count > 0)
+      assert.equal(html.includes('vaovao-carousel-thumbnails'), count > 1)
+      assert.equal((html.match(/aria-label="[^"]+" aria-current="true"/g) ?? []).length, count > 1 ? 1 : 0)
+      assert.equal(html.includes('>+' + (count - 4) + '</button>'), count > 5)
+      if (count > 0) assert.ok(html.includes('1 / ' + count))
+      assert.ok(html.includes('guide.pdf'))
+    }
+  }
+})
+
+test('WYSIWYG schema round-trips simple and VAO-004 content without losing media or marks', async () => {
+  const tiptap = await import('@tiptap/react')
+  const { Node } = await import('@tiptap/pm/model')
+  const adapter = await load(compile(await read('../../components/vaovao/vaovaoEditorAdapter.ts')))
+  globalThis.__vaovaoEditorAdapter = adapter
+  const moduleNames = ['@tiptap/react', '@tiptap/pm/model', '@tiptap/pm/state', '@tiptap/starter-kit']
+  let source = compile(await read('../../components/vaovao/VaovaoContentEditor.tsx'), true)
+  for (const name of moduleNames) source = source.replace('from "' + name + '"', 'from ' + JSON.stringify(import.meta.resolve(name)))
+    .replace("from '" + name + "'", 'from ' + JSON.stringify(import.meta.resolve(name)))
+  const component = await load(source
+    .replace(/import \{ useLanguage \} from '[^']+';/, 'const useLanguage = () => globalThis.__vaovaoEditorLanguage;')
+    .replace(/import \{ VaovaoProtectedImage \} from '[^']+';/, 'const VaovaoProtectedImage = () => null;')
+    .replace(/import \{ editorLink, fitsVaovaoEditor, fromVaovaoEditor, toVaovaoEditor \} from '[^']+';/,
+      'const { editorLink, fitsVaovaoEditor, fromVaovaoEditor, toVaovaoEditor } = globalThis.__vaovaoEditorAdapter;'))
+  const schema = tiptap.getSchema(component.vaoEditorExtensions('', []))
+  const simple = { version: 1, blocs: [{ type: 'paragraphe', fragments: [{ texte: 'Ancien\nVaovao' }] }] }
+  const rich = { version: 1, blocs: [
+    { type: 'titre', niveau: 4, fragments: [{ texte: 'Lohateny', marques: ['italique', 'gras'], lien: 'https://example.com' }] },
+    { type: 'paragraphe', fragments: [{ texte: 'Texte' }, { texte: ' adjacent' }, { texte: '', marques: ['gras'] }] },
+    { type: 'citation', fragments: [{ texte: 'Citation' }] },
+    { type: 'liste', ordonnee: true, elements: [{ blocs: [{ type: 'citation', fragments: [{ texte: 'Andalana' }] }] }, { blocs: [] }] },
+    { type: 'liste', ordonnee: false, elements: [] },
+    { type: 'image', idMedia: 'c60a83ec-5540-4825-83ac-6bb1a2ac719a', legende: 'Sary' },
+    { type: 'image', idMedia: '887b3a10-a004-4e1b-a07a-8bdce3a91aa8', legende: '' },
+    { type: 'piece_jointe', idMedia: 'cf00a8af-e5ee-4cb1-8a1c-2caa9df77efa' },
+  ] }
+  for (const value of [simple, rich, { version: 1, blocs: [] }]) {
+    const document = Node.fromJSON(schema, adapter.toVaovaoEditor(value))
+    document.check()
+    assert.deepEqual(adapter.fromVaovaoEditor(document.toJSON()), value)
+    assert.equal(adapter.fitsVaovaoEditor(value), true)
+  }
+  const edited = adapter.toVaovaoEditor(rich)
+  edited.content[0].content[0].text += ' nohavaozina'
+  const reopened = adapter.fromVaovaoEditor(Node.fromJSON(schema, edited).toJSON())
+  assert.equal(reopened.blocs[0].fragments[0].texte, 'Lohateny nohavaozina')
+  assert.deepEqual(reopened.blocs.slice(1), rich.blocs.slice(1))
+  for (const rejected of ['javascript:alert(1)', '//example.com', 'https://u:p@example.com', 'data:text/html,x']) assert.equal(adapter.editorLink(rejected), null)
+  assert.equal(adapter.editorLink('https://example.com'), 'https://example.com')
+  const tooDeep = { version: 1, blocs: [{ type: 'liste', ordonnee: false, elements: [{ blocs: [rich.blocs[0]] }] }] }
+  assert.equal(adapter.fitsVaovaoEditor(tooDeep), false)
+  for (const [language, dict] of [['fr', messages.vaovaoFr], ['mg', messages.vaovaoMg]]) {
+    globalThis.__vaovaoEditorLanguage = { language, t: key => key.split('.').slice(1).reduce((value, part) => value[part], dict) }
+    const html = renderToStaticMarkup(React.createElement(component.VaovaoContentEditor, {
+      value: rich, articleId: 'article', onChange: () => assert.fail('Rendering rewrote saved content'), media: [],
+    }))
+    assert.ok(html.includes(dict.undoContent))
+    assert.ok(html.includes(dict.saveImageBeforeInsert))
+  }
 })

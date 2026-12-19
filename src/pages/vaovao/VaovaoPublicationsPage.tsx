@@ -1,51 +1,18 @@
 import { VaovaoAuthor } from '../../components/vaovao/VaovaoAuthor'
-import { Archive, ArrowRight, ChevronRight, Clock3, Eye, FileText, Lightbulb, List, MessageSquare, SquarePen, Star } from 'lucide-react'
+import { ArrowRight, Eye, FileText, MessageSquare, Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { VAOVAO_CATEGORY_PARAM } from '../../utils/moduleNavigation'
-import { getPendingVaovao, getVaovaoCategories, getVaovaoFeatured, getVaovaoPublications, getVaovaoStatistics } from '../../api/vaovao'
+import { getVaovaoCategories, getVaovaoPublications, getVaovaoStatistics } from '../../api/vaovao'
 import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useVaovaoResource } from '../../hooks/useVaovaoResource'
 import type { VaovaoPublication, VaovaoPublicationFilters } from '../../types/vaovao'
 import { VaovaoCategoryPill, VaovaoDate, VaovaoDateLines, VaovaoLoadState, VaovaoPager, VaovaoShell, VaovaoThumbnail } from '../../components/vaovao/VaovaoShared'
-import { isVaovaoManager } from '../../components/vaovao/vaovaoHelpers'
 import { VaovaoFeatured } from '../../components/vaovao/VaovaoFeature'
 import { VAOVAO_STATISTICS_ENABLED } from '../../components/vaovao/vaovaoScope'
 
 const emptyFilters: VaovaoPublicationFilters = { q: '', categorie: '', langue: '', du: '', au: '' }
-
-function HomeRail() {
-  const { t, language } = useLanguage()
-  const { user } = useAuth()
-  const manager = isVaovaoManager(user?.compte.role)
-  const loader = useCallback(async () => Promise.allSettled([
-    getVaovaoPublications(1, emptyFilters, language, false),
-    manager ? getPendingVaovao(1, '', language) : Promise.resolve(null),
-    getVaovaoFeatured(language),
-    getVaovaoPublications(1, emptyFilters, language, true),
-  ]), [language, manager])
-  const { data, loading } = useVaovaoResource(loader)
-  const cards = [
-    { Icon: FileText, label: t('vaovao.statuses.PUBLIE'), description: t('vaovao.reference.publicationTotal'), tone: 'PUBLIE', path: '/vaovao', index: 0 },
-    ...(manager ? [{ Icon: Clock3, label: t('vaovao.statuses.EN_ATTENTE'), description: t('vaovao.reference.pendingTotal'), tone: 'EN_ATTENTE', path: '/vaovao/admin', index: 1 }] : []),
-    { Icon: Star, label: t('vaovao.feature.title'), description: t('vaovao.reference.featuredTotal'), tone: 'EN_ATTENTE', path: '#vaovao-featured', index: 2 },
-    { Icon: Archive, label: t('vaovao.statuses.ARCHIVE'), description: t('vaovao.reference.archiveTotal'), tone: 'ARCHIVE', path: '/vaovao/archives', index: 3 },
-  ]
-  return <aside className="vaovao-rail">
-    {cards.map(({ Icon, label, description, tone, path, index }) => {
-      const result = data?.[index]
-      const count = result?.status === 'fulfilled' ? result.value?.pagination.total : undefined
-      return <Link className="vaovao-card vaovao-counter" data-tone={tone} to={path} key={path}>
-        <span className={`vaovao-tone ${tone}`}><Icon size={27} aria-hidden="true"/></span>
-        <span>{label}<strong>{count ?? (loading ? '…' : t('vaovao.reference.unavailable'))}</strong><small>{description}</small></span><ChevronRight size={16} aria-hidden="true"/>
-      </Link>
-    })}
-    <Link className="vaovao-button vaovao-primary vaovao-rail-action" to="/vaovao/nouveau"><SquarePen size={20}/>{t('vaovao.newArticle')}</Link>
-    <Link className="vaovao-button vaovao-rail-action" to="/vaovao/mes"><List size={20}/>{t('vaovao.mine')}</Link>
-    <section className="vaovao-card"><h2><Lightbulb size={18}/> {t('vaovao.reference.tip')}</h2><p>{t('vaovao.publicationsHint')}</p></section>
-  </aside>
-}
 
 function ArchiveRail({ filters }: { filters: VaovaoPublicationFilters }) {
   const { t, language } = useLanguage()
@@ -71,6 +38,20 @@ function ArchiveRail({ filters }: { filters: VaovaoPublicationFilters }) {
 
 function PublicationRows({ articles, archives }: { articles: VaovaoPublication[]; archives: boolean }) {
   const { t, language } = useLanguage()
+  if (!archives) return <div className="vaovao-magazine-grid">
+    {articles.map(article => {
+      const destination = '/vaovao/publications/' + article.id
+      return <article className="vaovao-magazine-card" key={article.id}>
+        <VaovaoThumbnail publication={article} compactWithoutImage/>
+        <div className="vaovao-magazine-copy">
+          <div className="vaovao-magazine-meta"><VaovaoCategoryPill code={article.categorie_code} label={article.categorie_libelle}/><VaovaoDate value={article.date_publication}/></div>
+          <h3><Link to={destination}>{article.titre}</Link></h3>
+          {article.resume && <p>{article.resume}</p>}
+          <Link className="vaovao-magazine-open" to={destination}>{t('vaovao.readMore')}<ArrowRight size={16} aria-hidden="true"/></Link>
+        </div>
+      </article>
+    })}
+  </div>
   const month = new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'mg-MG', { month: 'long', year: 'numeric', timeZone: 'Indian/Antananarivo' })
   const monthOf = (value: string) => {
     const date = new Date(value)
@@ -85,8 +66,7 @@ function PublicationRows({ articles, archives }: { articles: VaovaoPublication[]
           <div><VaovaoDateLines value={article.date_publication}/>{archives && article.date_archivage && <small className="vaovao-hint">{t('vaovao.archivedOn')} · <VaovaoDate value={article.date_archivage}/></small>}</div><VaovaoThumbnail publication={article}/>
           <div className="vaovao-row-copy"><h3><Link to={`/vaovao/publications/${article.id}`}>{article.titre}</Link></h3><VaovaoAuthor auteur={article.auteur}/><p>{article.resume}</p></div>
           <div className="vaovao-row-end"><VaovaoCategoryPill code={article.categorie_code} label={article.categorie_libelle}/>
-            {archives ? <Link className="vaovao-button" to={`/vaovao/publications/${article.id}`}>{t('vaovao.open')}<ArrowRight size={15} aria-hidden="true"/></Link> :
-              <span className="vaovao-row-metrics"><span title={t('vaovao.reference.views')}><Eye size={15}/><span aria-label={t('vaovao.reference.unavailable')}>—</span></span><span title={t('vaovao.comments.title')}><MessageSquare size={15}/><span aria-label={t('vaovao.reference.unavailable')}>—</span></span></span>}
+            <Link className="vaovao-button" to={'/vaovao/publications/' + article.id}>{t('vaovao.open')}<ArrowRight size={15} aria-hidden="true"/></Link>
           </div>
         </article>
       </div>
@@ -131,12 +111,12 @@ function Publications({ archives }: { archives: boolean }) {
   const categories = useVaovaoResource(categoryLoader)
   const loader = useCallback(() => getVaovaoPublications(page, filters, language, archives), [page, filters, language, archives])
   const resource = useVaovaoResource(loader)
-  return <VaovaoShell screen={archives ? 'archives-reference' : 'home'} title={t(archives ? 'vaovao.reference.archiveTitle' : 'vaovao.moduleName')}
-    subtitle={archives ? undefined : t('vaovao.reference.homeIntro')}>
-    <div className={!archives || VAOVAO_STATISTICS_ENABLED ? 'vaovao-reference-columns' : undefined}><div>
-    {!archives && !category && <VaovaoFeatured/>}
+  return <VaovaoShell screen={archives ? 'archives-reference' : 'home vaovao-magazine-feed'} title={t(archives ? 'vaovao.reference.archiveTitle' : 'vaovao.moduleName')}
+    subtitle={archives ? undefined : t('vaovao.reference.homeIntro')}
+    headerAction={!archives ? <Link className="vaovao-button vaovao-magazine-create" to="/vaovao/nouveau"><Plus size={18} aria-hidden="true"/>{t('vaovao.newArticle')}</Link> : undefined}>
+    <div className={archives && VAOVAO_STATISTICS_ENABLED ? 'vaovao-reference-columns' : undefined}><div>
     {archives ? <h2>{t('vaovao.reference.browse')}</h2> : <div className="vaovao-category-tabs">
-      <h2>{t('vaovao.reference.recent')}</h2><div className="vaovao-category-options">
+      <div className="vaovao-category-options">
       {[{ id: '', libelle: t('vaovao.reference.all') }, ...(categories.data ?? [])].map(category => <button
         key={category.id} type="button" aria-pressed={filters.categorie === category.id}
         onClick={() => { setDraft({ ...draft, categorie: category.id }); apply({ ...filters, categorie: category.id }) }}>{category.libelle}</button>)}</div>
@@ -164,13 +144,14 @@ function Publications({ archives }: { archives: boolean }) {
     <p className="vaovao-hint">{t('vaovao.periodHint')}</p>
     {invalidPeriod && <p className="vaovao-field-error" id="vao-period-error" role="alert">{t('vaovao.invalidPeriod')}</p>}
     </details>
+    {!archives && <><VaovaoFeatured/><h2 className="vaovao-magazine-heading">{t('vaovao.reference.recent')}</h2></>}
     <VaovaoLoadState {...categories}/><VaovaoLoadState {...resource}/>
     {!resource.loading && !resource.error && resource.data && <>
       {!resource.data.articles.length && <p className="vaovao-card">{t('vaovao.empty')}</p>}
       <PublicationRows articles={resource.data.articles} archives={archives}/>
       <VaovaoPager pagination={resource.data.pagination} onPage={setPage}/>
     </>}
-    </div>{archives ? (VAOVAO_STATISTICS_ENABLED && <ArchiveRail filters={filters}/>) : <HomeRail/>}</div>
+    </div>{archives && VAOVAO_STATISTICS_ENABLED && <ArchiveRail filters={filters}/>}</div>
   </VaovaoShell>
 }
 

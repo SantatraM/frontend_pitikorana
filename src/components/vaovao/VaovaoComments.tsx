@@ -107,7 +107,7 @@ function Comments({ id, archived }: { id: string; archived: boolean }) {
     {!resource.loading && !resource.error && resource.data && <>
       {!resource.data.commentaires.length && <p className="vaovao-comments-empty">{t('vaovao.comments.empty')}</p>}
       {resource.data.commentaires.filter((comment) => manager || comment.etat !== 'MASQUE').map((comment) => <CommentCard key={`${comment.id}/${comment.revision}`} comment={comment} manager={manager && moderation} disabled={disabled} onModerate={moderate}/>)}
-      <VaovaoPager pagination={resource.data.pagination} onPage={setPage} disabled={busy}/>
+      {(resource.data.pagination.total_pages > 1 || resource.data.pagination.page > 1) && <VaovaoPager pagination={resource.data.pagination} onPage={setPage} disabled={busy}/>}
     </>}
     {archived || closed ? <p className="vaovao-notice">{t('vaovao.comments.archiveReadOnly')}</p> : <form className="vaovao-form" noValidate onSubmit={(event) => { event.preventDefault(); void publish() }}>
       <p className="vaovao-hint">{t('vaovao.comments.immediateHint')}</p>

@@ -66,6 +66,7 @@ function Carousel({ pool, images }: { pool: PublicationMediaPool; images: Vaovao
   const touch = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
   const media = images[index], multiple = images.length > 1
+  const thumbnails = images.slice(0, images.length > 5 ? 4 : 5)
   function move(delta: number) { setIndex(current => (current + delta + images.length) % images.length) }
   function keyboard(event: KeyboardEvent) {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); move(event.key === 'ArrowLeft' ? -1 : 1) }
@@ -82,11 +83,13 @@ function Carousel({ pool, images }: { pool: PublicationMediaPool; images: Vaovao
         <MediaImage pool={pool} media={media} eager/>
       </button>{arrows()}
     </div>
-    <div className="vaovao-carousel-toolbar">{multiple && <span role="status">{index+1} / {images.length}</span>}
+    <div className="vaovao-carousel-toolbar"><span role="status">{index+1} / {images.length}</span>
       <button type="button" onClick={event => open(event.currentTarget)}><Expand size={16} aria-hidden="true"/>{t('vaovao.reading.enlarge')}</button><MediaActions key={media.id} pool={pool} media={media}/>
     </div>
-    {multiple && <><div className="vaovao-carousel-dots" aria-hidden="true">{images.map((image, i) => <span key={image.id} data-active={i===index}/>)}</div>
-      <div className="vaovao-carousel-thumbnails">{images.map((image, i) => <button key={image.id} type="button" aria-label={`${t('vaovao.reading.image')} ${i+1}`} aria-current={i===index ? 'true' : undefined} onClick={() => setIndex(i)}><MediaImage pool={pool} media={image}/></button>)}</div></>}
+    {multiple && <div className="vaovao-carousel-thumbnails">
+      {thumbnails.map((image, i) => <button key={image.id} type="button" aria-label={t('vaovao.reading.image') + ' ' + (i + 1)} aria-current={i === index ? 'true' : undefined} onClick={() => setIndex(i)}><MediaImage pool={pool} media={image}/></button>)}
+      {images.length > 5 && <button type="button" aria-label={t('vaovao.reading.enlarge') + ' · ' + (images.length - 4)} aria-current={index >= 4 ? 'true' : undefined} onClick={event => { if (index < 4) setIndex(4); open(event.currentTarget) }}>+{images.length - 4}</button>}
+    </div>}
     <dialog ref={dialog} className="vaovao-reader-viewer" aria-label={t('vaovao.reading.carousel')} onKeyDown={keyboard} onClose={() => { setViewing(false); opener.current?.focus() }}>
       <div className="vaovao-reader-viewer-toolbar"><span role="status">{index+1} / {images.length}</span><MediaActions key={media.id} pool={pool} media={media}/>
         <button type="button" autoFocus onClick={() => dialog.current?.close()} aria-label={t('vaovao.ergonomics.close')}><X aria-hidden="true"/>{t('vaovao.ergonomics.close')}</button></div>

@@ -154,7 +154,7 @@ function Detail({ id, number, administrative, published }: { id: string; number?
       navigate(manager ? `/vaovao/admin/${article.id}/historique` : '/vaovao/mes', { replace: true })
     } catch (failure) { setError(failure) } finally { mutex.current = false; setBusy(false) }
   }
-  if (published || !administrative) return <VaovaoShell screen="detail-reference vaovao-publication-model-b" title={t('vaovao.detailTitle')}>
+  if (published || !administrative) return <VaovaoShell screen={published ? 'detail-reference vaovao-publication-model-b vaovao-magazine-reader' : 'detail-reference vaovao-publication-model-b'} title={t('vaovao.detailTitle')}>
     <VaovaoFeedback error={error} success={success}/><VaovaoLoadState {...resource}/>
     {!resource.loading && !resource.error && article && <div className="vaovao-reference-columns"><div>
       <section className="vaovao-card vaovao-detail-main">
@@ -177,10 +177,10 @@ function Detail({ id, number, administrative, published }: { id: string; number?
         </details>}
       </section>
       {article.source === 'SOUMISSION' && ['PUBLIE', 'ARCHIVE'].includes(article.statut) && <VaovaoComments id={article.id} archived={article.statut === 'ARCHIVE'}/>}
-    </div><aside className="vaovao-rail">
+    </div>{!published && <aside className="vaovao-rail">
       {article.date_publication && <section className="vaovao-card vaovao-counter"><span className={`vaovao-tone ${article.statut}`}><Archive size={25} aria-hidden="true"/></span><span>{t('vaovao.publishedOn')}<strong className="vaovao-small-count"><VaovaoDate value={article.date_publication}/></strong></span></section>}
       <section className="vaovao-card"><h2><Star size={20} aria-hidden="true"/> {t('vaovao.feature.title')}</h2><Link to="/vaovao#vaovao-featured">{t('vaovao.reference.openList')} →</Link></section>
-    </aside></div>}
+    </aside>}</div>}
   </VaovaoShell>
   const cover = published ? article?.medias.find(media => media.type_media === 'IMAGE') : undefined
   const gallery = published ? article?.medias.filter(media => media.type_media === 'IMAGE' && media.id !== cover?.id) : undefined

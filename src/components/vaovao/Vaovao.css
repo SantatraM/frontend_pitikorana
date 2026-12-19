@@ -938,3 +938,270 @@
 .vaovao-page .vaovao-author > span { min-width: 0; overflow-wrap: anywhere; }
 .vaovao-page .vaovao-review-title { min-width: 0; text-align: start; }
 .vaovao-page .vaovao-review-title .vaovao-author { display: flex; }
+
+/* Magazine presentation for the news feed and published reader only. */
+.vaovao-page.vaovao-magazine-feed,
+.vaovao-page.vaovao-magazine-reader {
+  background: #fff;
+  border: 1px solid var(--border, #dce5ef);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: none;
+  min-width: 0;
+}
+.vaovao-magazine-feed { container-type: inline-size; }
+.vaovao-magazine-feed .vaovao-magazine-actions { margin-block: 0 14px; }
+.vaovao-magazine-feed .vaovao-category-tabs { margin-block: 0 8px; }
+.vaovao-magazine-feed .vaovao-category-options { flex-wrap: wrap; }
+.vaovao-magazine-feed .vaovao-publication-filters { margin-block: 0 20px; }
+.vaovao-magazine-feed .vaovao-magazine-heading { margin-block: 22px 12px; }
+.vaovao-magazine-feed :is(.vaovao-magazine-grid, .vaovao-magazine-feature-list) {
+  display: grid;
+  gap: 16px;
+}
+.vaovao-magazine-feed :is(.vaovao-magazine-card, .vaovao-magazine-feature) {
+  min-width: 0;
+  border: 1px solid var(--border, #dce5ef);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.vaovao-magazine-feed .vaovao-magazine-card { display: flex; flex-direction: column; }
+.vaovao-magazine-feed .vaovao-magazine-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vaovao-magazine-feed .vaovao-magazine-copy :is(h3, p) { margin: 0; }
+.vaovao-magazine-feed .vaovao-magazine-copy p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.vaovao-magazine-feed .vaovao-magazine-feature .vaovao-magazine-copy p { -webkit-line-clamp: 4; }
+.vaovao-magazine-feed .vaovao-magazine-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  min-height: 44px;
+  font-weight: 600;
+}
+.vaovao-magazine-feed :is(.vaovao-magazine-card, .vaovao-magazine-feature) > .vaovao-thumbnail {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  max-height: 420px;
+  border: 0;
+  border-radius: 0;
+  background: #f3f6fa;
+}
+.vaovao-magazine-feed .vaovao-thumbnail > img { object-fit: contain; }
+.vaovao-magazine-feed :is(.vaovao-magazine-card, .vaovao-magazine-feature) > .vaovao-thumbnail:is([data-state="none"], [data-state="pdf"]) {
+  display: none;
+}
+.vaovao-magazine-feed .vaovao-magazine-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.vaovao-magazine-feed .vaovao-feature-heading svg { color: #b75c00; }
+
+@container (min-width: 520px) {
+  .vaovao-magazine-feed .vaovao-magazine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vaovao-magazine-feed .vaovao-magazine-feature:has(> .vaovao-thumbnail:not([data-state="none"], [data-state="pdf"])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+}
+.vaovao-page.vaovao-magazine-reader .vaovao-reference-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+.vaovao-magazine-reader .vaovao-detail-main {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.vaovao-magazine-reader :is(.vaovao-detail-main, .vaovao-reference-columns > .vaovao-rail, .vaovao-reference-columns > div) {
+  width: 100%;
+  max-width: 820px;
+  min-width: 0;
+  margin-inline: auto;
+}
+.vaovao-magazine-reader .vaovao-content {
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.vaovao-magazine-reader .vaovao-content > h2:first-child {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.vaovao-magazine-reader .vaovao-content blockquote {
+  margin-inline: 0;
+  background: #f3f6fa;
+  border-radius: 6px;
+}
+.vaovao-magazine-reader .vaovao-content :is(h2, h3, h4, ul, ol) { margin-block: 1em .5em; }
+@media (max-width: 768px) {
+  .vaovao-page.vaovao-magazine-feed, .vaovao-page.vaovao-magazine-reader { padding: 14px; }
+  .vaovao-magazine-reader .vaovao-content > h2:first-child { font-size: 1.5rem; }
+}
+/* VAO-003: finish the magazine and the editorial form in place. */
+.vaovao-page.vaovao-magazine-editor {
+  background: #fff;
+  border: 1px solid var(--border, #dce5ef);
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+}
+.vaovao-magazine-feed .vaovao-header h1 { color: #1257a6; font-size: 25px; }
+.vaovao-magazine-feed .vaovao-header { flex-wrap: wrap; }
+.vaovao-magazine-feed .vaovao-magazine-create,
+.vaovao-magazine-feed .vaovao-category-options button[aria-pressed="true"] {
+  background: #1257a6;
+  color: #fff;
+  border-color: #1257a6;
+}
+.vaovao-magazine-feed .vaovao-category-options button:not([aria-pressed="true"]) {
+  border-color: transparent;
+}
+.vaovao-magazine-feed .vaovao-feature-heading { font-size: 18px; }
+.vaovao-magazine-feed .vaovao-magazine-feature .vaovao-magazine-copy p { -webkit-line-clamp: 3; }
+.vaovao-magazine-feed .vaovao-magazine-copy h3 { font-size: 17px; }
+.vaovao-magazine-feed .vaovao-magazine-feature h3 { font-size: 19px; }
+.vaovao-magazine-feed .vaovao-magazine-copy h3 a { color: #102c50; }
+.vaovao-magazine-feed .vaovao-magazine-copy a:not(:hover, :focus-visible) { text-decoration: none; }
+.vaovao-magazine-feed .vaovao-magazine-copy a:focus-visible { outline: 2px solid #1257a6; outline-offset: 3px; }
+.vaovao-magazine-feed .vaovao-magazine-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.vaovao-magazine-feed .vaovao-magazine-feature > .vaovao-thumbnail[data-state="image"] {
+  aspect-ratio: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.vaovao-magazine-feed .vaovao-magazine-feature > .vaovao-thumbnail img {
+  position: static;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 420px;
+}
+.vaovao-magazine-reader.vaovao-publication-model-b .vaovao-carousel-stage {
+  aspect-ratio: auto;
+}
+.vaovao-magazine-reader.vaovao-publication-model-b .vaovao-carousel-stage .vaovao-reader-image img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 380px;
+}
+.vaovao-magazine-reader .vaovao-carousel-open { min-height: 44px; }
+.vaovao-magazine-reader .vaovao-carousel-thumbnails > button { width: clamp(42px, 12vw, 68px); min-height: 44px; }
+.vaovao-magazine-reader .vaovao-content blockquote { border-inline-start: 3px solid #1257a6; }
+.vaovao-magazine-reader .vaovao-comments { margin-top: 16px; }
+.vaovao-magazine-editor .vaovao-heading-with-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.vaovao-reference.vaovao-magazine-editor .vaovao-reference-columns { grid-template-columns: minmax(0, 1fr); }
+.vaovao-magazine-editor .vaovao-editor-steps { margin-block: 8px; color: var(--muted); font-size: .875rem; }
+.vaovao-magazine-editor .vaovao-editor-content-field,
+.vaovao-magazine-editor textarea.vaovao-simple-text {
+  min-height: 260px;
+  background: #fff;
+  border: 1px solid var(--border, #dce5ef);
+  border-radius: 10px;
+}
+.vaovao-magazine-editor .vaovao-editor-content-field .vaovao-actions { gap: 6px; flex-wrap: wrap; }
+@media (max-width: 768px) {
+  .vaovao-page.vaovao-magazine-editor { padding: 14px; }
+  .vaovao-magazine-editor .vaovao-editor-top { grid-template-columns: minmax(0, 1fr); }
+  .vaovao-magazine-reader.vaovao-publication-model-b .vaovao-carousel-stage .vaovao-reader-image img { max-height: 280px; }
+}
+
+.vaovao-magazine-editor .vaovao-editor-content-field > div {
+  display: flex;
+  flex-direction: column;
+}
+.vaovao-magazine-editor .vaovao-editor-content-field > div > .vaovao-actions {
+  order: -1;
+  align-items: end;
+  margin-bottom: 10px;
+}
+.vaovao-magazine-editor .vaovao-editor-format-preview { margin-top: 10px; }
+.vaovao-magazine-editor .vaovao-rich-writing { min-height: 320px; min-width: 0; }
+.vaovao-magazine-editor .vaovao-format-toolbar { order: -1; display: grid; gap: 6px; margin-block-end: 12px; }
+.vaovao-magazine-editor .vaovao-format-toolbar > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.vaovao-magazine-editor :is(.vaovao-format-toolbar button, .vaovao-fragment button[aria-label]) {
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.vaovao-magazine-editor .vaovao-fragment button[aria-pressed="true"] {
+  background: #1257a6;
+  border-color: #1257a6;
+  color: #fff;
+}
+.vaovao-magazine-editor .vaovao-fragment textarea { width: 100%; min-height: 96px; resize: vertical; }
+@media (max-width: 768px) {
+  .vaovao-magazine-editor :is(.vaovao-format-toolbar button, .vaovao-fragment button[aria-label]) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+.vaovao-magazine-editor .vaovao-rich-writing,
+.vaovao-magazine-editor .vaovao-editor-content-field { min-width: 0; }
+.vaovao-magazine-editor .vaovao-wysiwyg-surface {
+  min-height: 340px;
+  padding: 16px;
+  border: 1px solid var(--border, #dce5ef);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.vaovao-magazine-editor .vaovao-wysiwyg-surface:focus-visible {
+  outline: 2px solid #1257a6;
+  outline-offset: 2px;
+}
+.vaovao-magazine-editor .vaovao-wysiwyg-surface p { margin: .4em 0; }
+.vaovao-magazine-editor .vaovao-wysiwyg-surface blockquote {
+  margin-inline: 0;
+  padding: .6rem .9rem;
+  border-inline-start: 3px solid #1257a6;
+  background: #f3f6fa;
+}
+.vaovao-magazine-editor .vaovao-format-toolbar button[aria-pressed="true"] {
+  background: #1257a6;
+  color: #fff;
+}
+.vaovao-magazine-editor .vaovao-wysiwyg-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  padding-block-end: 12px;
+}
+.vaovao-magazine-editor .vaovao-wysiwyg-panel label { min-width: 0; }
+.vaovao-magazine-editor .vaovao-wysiwyg-media { margin: 12px 0; }
+.vaovao-magazine-editor .vaovao-wysiwyg-media img { display: block; width: auto; max-width: 100%; max-height: 360px; height: auto; }
+.vaovao-magazine-editor .vaovao-wysiwyg-media.ProseMirror-selectednode { outline: 2px solid #1257a6; }

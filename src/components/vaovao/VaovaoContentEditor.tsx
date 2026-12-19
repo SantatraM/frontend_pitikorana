@@ -1,91 +1,230 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { ComponentType } from 'react'
+import { Bold, CaseSensitive, FileText, Heading2, Heading3, Heading4, ImagePlus, Italic, Link2, List, ListOrdered, Pilcrow, Quote, Redo2, Undo2 } from 'lucide-react'
+import { EditorContent, Extension, Node, NodeViewWrapper, ReactNodeViewRenderer, useEditor } from '@tiptap/react'
+import type { NodeViewProps } from '@tiptap/react'
+import { Fragment, Slice } from '@tiptap/pm/model'
+import { NodeSelection, Plugin } from '@tiptap/pm/state'
+import StarterKit from '@tiptap/starter-kit'
 import { useLanguage } from '../../hooks/useLanguage'
-import type { VaovaoBlock, VaovaoContent, VaovaoFragment, VaovaoMedia } from '../../types/vaovao'
+import type { VaovaoContent, VaovaoMedia } from '../../types/vaovao'
+import { VaovaoProtectedImage } from './VaovaoShared'
+import { editorLink, fitsVaovaoEditor, fromVaovaoEditor, toVaovaoEditor } from './vaovaoEditorAdapter'
 
-function countBlocks(blocks: VaovaoBlock[]): number {
-  return blocks.reduce((count, block) => count + 1 + (block.type === 'liste'
-    ? block.elements.reduce((sum, item) => sum + countBlocks(item.blocs), 0) : 0), 0)
+const adapterAttributes = Extension.create({
+  name: 'vaovaoAdapterAttributes',
+  addGlobalAttributes() {
+    return [
+      { types: ['paragraph', 'heading', 'vaovaoQuote'], attributes: {
+        sourceFragments: { default: null, rendered: false },
+        adapterFiller: { default: false, rendered: false },
+      } },
+      { types: ['bulletList', 'orderedList'], attributes: {
+        adapterEmptyList: { default: false, rendered: false },
+      } },
+    ]
+  },
+})
+
+const quote = Node.create({
+  name: 'vaovaoQuote',
+  group: 'block',
+  content: 'inline*',
+  defining: true,
+  parseHTML: () => [{ tag: 'blockquote' }],
+  renderHTML: () => ['blockquote', 0],
+})
+
+function mediaExtension(articleId: string, files: VaovaoMedia[]) {
+  function Media({ node }: NodeViewProps) {
+    const { t } = useLanguage()
+    const file = files.find(item => item.id.toLowerCase() === node.attrs.idMedia?.toLowerCase())
+    return <NodeViewWrapper as="figure" className="vaovao-wysiwyg-media" contentEditable={false}>
+      {file?.type_media === 'IMAGE' && node.attrs.kind === 'image'
+        ? <VaovaoProtectedImage articleId={articleId} media={file}/>
+        : <span>{file?.nom_fichier ?? t('vaovao.mediaError')}</span>}
+      {node.attrs.legende && <figcaption>{node.attrs.legende}</figcaption>}
+    </NodeViewWrapper>
+  }
+  return Node.create({
+    name: 'vaovaoMedia',
+    group: 'block',
+    atom: true,
+    addAttributes: () => ({
+      kind: { default: 'image', rendered: false },
+      idMedia: { default: null, rendered: false },
+      legende: { default: null, rendered: false },
+    }),
+    renderHTML: () => ['figure'],
+    addNodeView: () => ReactNodeViewRenderer(Media),
+  })
 }
 
-function FragmentEditor({ value, onChange }: { value: VaovaoFragment[]; onChange: (value: VaovaoFragment[]) => void }) {
-  const { t } = useLanguage()
-  function change(index: number, update: Partial<VaovaoFragment>) {
-    onChange(value.map((fragment, position) => position === index ? { ...fragment, ...update } : fragment))
+const starter = StarterKit.configure({
+  heading: { levels: [2, 3, 4] },
+  blockquote: false,
+  code: false,
+  codeBlock: false,
+  strike: false,
+  underline: false,
+  horizontalRule: false,
+  link: {
+    openOnClick: false, autolink: false, linkOnPaste: false,
+    isAllowedUri: value => Boolean(editorLink(value)),
+  },
+})
+
+export function vaoEditorExtensions(articleId: string, files: VaovaoMedia[]) {
+  return [starter, adapterAttributes, quote, mediaExtension(articleId, files)]
+}
+
+type Panel = { kind: 'link'; value: string } | { kind: 'IMAGE' | 'PDF'; id: string; caption: string; editing: boolean }
+type Props = {
+  value: VaovaoContent | null
+  onChange: (content: VaovaoContent | null) => void
+  articleId: string
+  media: VaovaoMedia[]
+  disabled?: boolean
+}
+
+export function VaovaoContentEditor({ value, onChange, articleId, media, disabled = false }: Props) {
+  const { t, language } = useLanguage()
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const [error, setError] = useState<'format' | 'link' | null>(null)
+  const editor = useEditor({
+    immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
+    editable: !disabled,
+    extensions: [
+      ...vaoEditorExtensions(articleId, media),
+      Extension.create({
+        name: 'vaovaoContentGuard',
+        addProseMirrorPlugins: () => [new Plugin({
+          filterTransaction(transaction) {
+            if (!transaction.docChanged) return true
+            const valid = fitsVaovaoEditor(fromVaovaoEditor(transaction.doc.toJSON()))
+            if (!valid) queueMicrotask(() => setError('format'))
+            return valid
+          },
+        })],
+      }),
+    ],
+    content: toVaovaoEditor(value),
+    editorProps: {
+      attributes: { class: 'vaovao-wysiwyg-surface', role: 'textbox', 'aria-multiline': 'true' },
+      handlePaste(view, event) {
+        const text = event.clipboardData?.getData('text/plain')
+        if (!text || !view.editable) return true
+        if (text.length > 262144) { setError('format'); return true }
+        const { schema } = view.state
+        const paragraphs = text.replace(/\r\n?/g, '\n').replaceAll('\0', '').split('\n')
+          .map(line => schema.nodes.paragraph.create(null, line ? schema.text(line) : undefined))
+        view.dispatch(view.state.tr.replaceSelection(Slice.maxOpen(Fragment.fromArray(paragraphs))).scrollIntoView())
+        return true
+      },
+      handleDrop: (_view, _event, _slice, moved) => !moved,
+    },
+    onUpdate({ editor: current }) {
+      setError(null)
+      setPanel(null)
+      onChange(fromVaovaoEditor(current.getJSON()))
+    },
+  })
+  useEffect(() => { editor?.setEditable(!disabled, false) }, [editor, disabled])
+  useEffect(() => { editor?.setOptions({ editorProps: {
+    ...editor.options.editorProps,
+    attributes: { class: 'vaovao-wysiwyg-surface', role: 'textbox', 'aria-multiline': 'true', 'aria-label': t('vaovao.fields.contenu') },
+  } }) }, [editor, t])
+
+  const canEdit = !!editor && !disabled
+  const active = (name: string, attrs?: Record<string, unknown>) => editor?.isActive(name, attrs) ?? false
+  const inList = active('bulletList') || active('orderedList')
+  const selected = editor?.state.selection
+  const selectedMedia = selected instanceof NodeSelection && selected.node.type.name === 'vaovaoMedia' ? selected.node : null
+  function action(Icon: ComponentType<{ size: number; 'aria-hidden': boolean }>, label: string, run: () => void, allowed = true, pressed?: boolean) {
+    return <button type="button" disabled={!canEdit || !allowed} title={label} aria-label={label} aria-pressed={pressed}
+      onMouseDown={event => event.preventDefault()} onClick={run}><Icon size={17} aria-hidden={true}/></button>
   }
-  return <>{value.map((fragment, index) => <div className="vaovao-fragment" key={index}>
-    <label>{t('vaovao.fragment')} {index + 1}<textarea value={fragment.texte} onChange={(event) => change(index, { texte: event.target.value })}/></label>
-    <div className="vaovao-actions">{(['gras', 'italique'] as const).map((mark) => <label key={mark}>
-      <input type="checkbox" checked={fragment.marques?.includes(mark) ?? false} onChange={(event) => change(index, {
-        marques: event.target.checked ? [...(fragment.marques ?? []), mark] : fragment.marques?.filter((value) => value !== mark),
-      })}/>{t(mark === 'gras' ? 'vaovao.bold' : 'vaovao.italic')}</label>)}
-      <button type="button" onClick={() => onChange(value.filter((_, position) => position !== index))}>{t('vaovao.removeFragment')}</button>
+  function openMedia(kind: 'IMAGE' | 'PDF') {
+    const existing = selectedMedia && (selectedMedia.attrs.kind === 'image' ? 'IMAGE' : 'PDF') === kind ? selectedMedia : null
+    setError(null)
+    setPanel({ kind, id: existing?.attrs.idMedia ?? media.find(file => file.type_media === kind)?.id ?? '',
+      caption: existing?.attrs.legende ?? '', editing: !!existing })
+  }
+  function applyPanel() {
+    if (!editor || !panel || disabled) return
+    if (panel.kind === 'link') {
+      const href = editorLink(panel.value.trim())
+      if (!href) { setError('link'); return }
+      editor.chain().focus().extendMarkRange('link').setLink({ href }).run()
+    } else {
+      if (!media.some(file => file.id === panel.id && file.type_media === panel.kind)) return
+      const attrs = { kind: panel.kind === 'IMAGE' ? 'image' : 'piece_jointe', idMedia: panel.id, legende: panel.caption || null }
+      if (panel.editing && selectedMedia) editor.chain().focus().updateAttributes('vaovaoMedia', attrs).run()
+      else editor.chain().focus().insertContent({ type: 'vaovaoMedia', attrs }).run()
+    }
+    setPanel(null)
+  }
+  function changeCase() {
+    if (!editor || !selected || selected.empty) return
+    const { from, to } = selected
+    const edits: { from: number; to: number; text: string; marks: typeof editor.state.doc.marks }[] = []
+    editor.state.doc.nodesBetween(from, to, (node, pos) => {
+      if (!node.isText || !node.text) return
+      const start = Math.max(from, pos), end = Math.min(to, pos + node.nodeSize)
+      edits.push({ from: start, to: end, text: node.text.slice(start - pos, end - pos), marks: node.marks })
+    })
+    const hasLower = edits.some(edit => edit.text !== edit.text.toLocaleUpperCase(language))
+    const transaction = editor.state.tr
+    for (const edit of edits.reverse()) {
+      const text = hasLower ? edit.text.toLocaleUpperCase(language) : edit.text.toLocaleLowerCase(language)
+      transaction.replaceWith(edit.from, edit.to, editor.schema.text(text, edit.marks))
+    }
+    editor.view.dispatch(transaction)
+    editor.commands.focus()
+  }
+
+  return <div className="vaovao-rich-writing">
+    <div className="vaovao-format-toolbar" role="group" aria-label={t('vaovao.fields.contenu')}>
+      <div>
+        {action(Pilcrow, t('vaovao.paragraph'), () => editor?.chain().focus().setParagraph().run(), true, active('paragraph'))}
+        {action(Heading2, t('vaovao.heading') + ' 2', () => editor?.chain().focus().toggleHeading({ level: 2 }).run(), true, active('heading', { level: 2 }))}
+        {action(Heading3, t('vaovao.heading') + ' 3', () => editor?.chain().focus().toggleHeading({ level: 3 }).run(), true, active('heading', { level: 3 }))}
+        {action(Heading4, t('vaovao.heading') + ' 4', () => editor?.chain().focus().toggleHeading({ level: 4 }).run(), true, active('heading', { level: 4 }))}
+        {action(Bold, t('vaovao.bold'), () => editor?.chain().focus().toggleBold().run(), !inList, active('bold'))}
+        {action(Italic, t('vaovao.italic'), () => editor?.chain().focus().toggleItalic().run(), !inList, active('italic'))}
+        {action(CaseSensitive, t('vaovao.changeTextCase'), changeCase, !!selected && !selected.empty)}
+      </div>
+      <div>
+        {action(List, t('vaovao.list'), () => editor?.chain().focus().toggleBulletList().run(), true, active('bulletList'))}
+        {action(ListOrdered, t('vaovao.ordered'), () => editor?.chain().focus().toggleOrderedList().run(), true, active('orderedList'))}
+        {action(Quote, t('vaovao.quote'), () => editor?.chain().focus().toggleNode('vaovaoQuote', 'paragraph').run(), true, active('vaovaoQuote'))}
+        {action(ImagePlus, t('vaovao.image'), () => openMedia('IMAGE'), media.some(file => file.type_media === 'IMAGE'))}
+        {action(FileText, t('vaovao.attachment'), () => openMedia('PDF'), media.some(file => file.type_media === 'PDF'))}
+        {action(Link2, t('vaovao.link'), () => { setError(null); setPanel({ kind: 'link', value: editor?.getAttributes('link').href ?? '' }) },
+          active('link') || (!!selected && !selected.empty), active('link'))}
+        {action(Undo2, t('vaovao.undoContent'), () => editor?.chain().focus().undo().run(), editor?.can().undo() ?? false)}
+        {action(Redo2, t('vaovao.redoContent'), () => editor?.chain().focus().redo().run(), editor?.can().redo() ?? false)}
+      </div>
     </div>
-    <label>{t('vaovao.link')}<input type="url" value={fragment.lien ?? ''} onChange={(event) => change(index, { lien: event.target.value || undefined })}/></label>
-  </div>)}<button type="button" onClick={() => onChange([...value, { texte: '' }])}>{t('vaovao.addFragment')}</button></>
-}
-
-function BlocksEditor({ blocks, onChange, media, depth, remaining }: {
-  blocks: VaovaoBlock[]; onChange: (blocks: VaovaoBlock[]) => void; media: VaovaoMedia[]; depth: number; remaining: number
-}) {
-  const { t } = useLanguage()
-  const [kind, setKind] = useState<VaovaoBlock['type']>('paragraphe')
-  const names = { paragraphe: t('vaovao.paragraph'), titre: t('vaovao.heading'), citation: t('vaovao.quote'),
-    liste: t('vaovao.list'), image: t('vaovao.image'), piece_jointe: t('vaovao.attachment') }
-  function change(index: number, block: VaovaoBlock) { onChange(blocks.map((value, position) => position === index ? block : value)) }
-  function move(index: number, target: number) {
-    const next = [...blocks]
-    const moved = next[index]
-    next[index] = next[target]
-    next[target] = moved
-    onChange(next)
-  }
-  function add() {
-    if (remaining <= 0) return
-    let block: VaovaoBlock
-    if (kind === 'liste') block = { type: 'liste', ordonnee: false, elements: [] }
-    else if (kind === 'image' || kind === 'piece_jointe') {
-      const selected = media.find((file) => file.type_media === (kind === 'image' ? 'IMAGE' : 'PDF'))
-      if (!selected) return
-      block = { type: kind, idMedia: selected.id }
-    } else if (kind === 'titre') block = { type: kind, niveau: 2, fragments: [{ texte: '' }] }
-    else block = { type: kind, fragments: [{ texte: '' }] }
-    onChange([...blocks, block])
-  }
-  return <>{blocks.map((block, index) => <section className="vaovao-block" key={index} aria-label={`${names[block.type]} ${index + 1}`}>
-    <div className="vaovao-block-header"><strong>{names[block.type]} {index + 1}</strong><div className="vaovao-actions">
-      <button type="button" disabled={index === 0} onClick={() => move(index, index - 1)}>{t('vaovao.up')}</button>
-      <button type="button" disabled={index === blocks.length - 1} onClick={() => move(index, index + 1)}>{t('vaovao.down')}</button>
-      <button type="button" onClick={() => onChange(blocks.filter((_, position) => position !== index))}>{t('vaovao.removeBlock')}</button>
-    </div></div>
-    {block.type === 'liste' ? <>
-      <label><span><input type="checkbox" checked={block.ordonnee} onChange={(event) => change(index, { ...block, ordonnee: event.target.checked })}/> {t('vaovao.ordered')}</span></label>
-      {block.elements.map((item, position) => <fieldset key={position}><legend>{t('vaovao.listItem')} {position + 1}</legend>
-        <BlocksEditor blocks={item.blocs} media={media} depth={depth + 1} remaining={remaining} onChange={(next) => change(index, { ...block, elements: block.elements.map((old, itemIndex) => itemIndex === position ? { blocs: next } : old) })}/>
-        <button type="button" onClick={() => change(index, { ...block, elements: block.elements.filter((_, itemIndex) => itemIndex !== position) })}>{t('vaovao.removeBlock')}</button>
-      </fieldset>)}
-      <button type="button" disabled={remaining <= 0 || depth >= 1} onClick={() => change(index, { ...block, elements: [...block.elements, { blocs: [{ type: 'paragraphe', fragments: [{ texte: '' }] }] }] })}>{t('vaovao.addListItem')}</button>
-    </> : block.type === 'image' || block.type === 'piece_jointe' ? <div className="vaovao-form">
-      <label>{t('vaovao.chooseMedia')}<select value={block.idMedia} onChange={(event) => change(index, { ...block, idMedia: event.target.value })}>
-        {media.filter((file) => file.type_media === (block.type === 'image' ? 'IMAGE' : 'PDF')).map((file) => <option key={file.id} value={file.id}>{file.nom_fichier}</option>)}
-      </select></label><label>{t('vaovao.caption')}<input value={block.legende ?? ''} maxLength={1000} onChange={(event) => change(index, { ...block, legende: event.target.value })}/></label>
-    </div> : <>{block.type === 'titre' && <label>{t('vaovao.heading')}<select value={block.niveau} onChange={(event) => change(index, { ...block, niveau: Number(event.target.value) as 2 | 3 | 4 })}>
-      {[2, 3, 4].map((level) => <option key={level} value={level}>{level}</option>)}</select></label>}
-      <FragmentEditor value={block.fragments} onChange={(fragments) => change(index, { ...block, fragments })}/></>}
-  </section>)}
-    {depth < 2 && <div className="vaovao-actions"><label>{t('vaovao.addBlock')}<select value={kind} onChange={(event) => setKind(event.target.value as VaovaoBlock['type'])}>
-      {(Object.keys(names) as VaovaoBlock['type'][]).map((type) => <option key={type} value={type} disabled={
-        (type === 'liste' && depth > 0) || ((type === 'image' || type === 'piece_jointe') && !media.some((file) => file.type_media === (type === 'image' ? 'IMAGE' : 'PDF')))
-      }>{names[type]}</option>)}
-    </select></label><button type="button" disabled={remaining <= 0} onClick={add}>{t('vaovao.addBlock')}</button></div>}
-  </>
-}
-
-export function VaovaoContentEditor({ value, onChange, media }: { value: VaovaoContent | null; onChange: (content: VaovaoContent) => void; media: VaovaoMedia[] }) {
-  const { t } = useLanguage()
-  const content = value ?? { version: 1, blocs: [] }
-  const remaining = 200 - countBlocks(content.blocs)
-  return <div><p className="vaovao-hint">{t('vaovao.editorHint')}</p>
-    {remaining <= 0 && <p role="status">{t('vaovao.blockLimit')}</p>}
-    <BlocksEditor blocks={content.blocs} media={media} depth={0} remaining={remaining} onChange={(blocs) => onChange({ version: 1, blocs })}/>
+    {panel && <div className="vaovao-wysiwyg-panel" onKeyDown={event => {
+      if (event.key === 'Escape') { event.preventDefault(); setPanel(null); setError(null); editor?.commands.focus() }
+      if (event.key === 'Enter' && event.target instanceof HTMLInputElement) { event.preventDefault(); applyPanel() }
+    }}>
+      {panel.kind === 'link' ? <>
+        <label>{t('vaovao.link')}<input type="url" value={panel.value} onChange={event => setPanel({ ...panel, value: event.target.value })}/></label>
+        {active('link') && <button type="button" onClick={() => { editor?.chain().focus().extendMarkRange('link').unsetLink().run(); setPanel(null) }}>{t('vaovao.removeEditorLink')}</button>}
+      </> : <>
+        <label>{t('vaovao.chooseMedia')}<select value={panel.id} onChange={event => setPanel({ ...panel, id: event.target.value })}>
+          {media.filter(file => file.type_media === panel.kind).map(file => <option key={file.id} value={file.id}>{file.nom_fichier}</option>)}
+        </select></label>
+        <label>{t('vaovao.caption')}<input value={panel.caption} maxLength={1000} onChange={event => setPanel({ ...panel, caption: event.target.value })}/></label>
+      </>}
+      <button type="button" onClick={applyPanel}>{t('vaovao.applyEditorChange')}</button>
+      <button type="button" onClick={() => { setError(null); setPanel(null); editor?.commands.focus() }}>{t('vaovao.reference.cancel')}</button>
+    </div>}
+    {error && <p role="alert">{t(error === 'link' ? 'vaovao.invalidEditorLink' : 'vaovao.editorFormatLimit')}</p>}
+    <EditorContent editor={editor}/>
+    {!media.some(file => file.type_media === 'IMAGE') && <p className="vaovao-hint">{t('vaovao.saveImageBeforeInsert')}</p>}
   </div>
 }

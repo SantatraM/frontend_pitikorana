@@ -1,5 +1,5 @@
 import { VaovaoAuthor } from './VaovaoAuthor'
-import { LockKeyhole, Pin, Star } from 'lucide-react'
+import { LockKeyhole, Star } from 'lucide-react'
 import { useCallback, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getVaovaoFeature, changeVaovaoFeature, getVaovaoFeatured } from '../../api/vaovao'
@@ -94,15 +94,20 @@ function Featured() {
   const [page, setPage] = useState(1)
   const loader = useCallback(() => getVaovaoFeatured(language, page), [language, page])
   const resource = useVaovaoResource(loader)
-  return <section id="vaovao-featured" aria-label={t('vaovao.feature.title')}><h2 className="vaovao-feature-heading"><Star size={19}/>{t('vaovao.feature.title')}</h2><VaovaoLoadState {...resource}/>
+  if (!resource.loading && !resource.error && resource.data && !resource.data.articles.length && page === 1) return null
+  return <section id="vaovao-featured" aria-label={t('vaovao.feature.title')}><h2 className="vaovao-feature-heading"><Star size={19} aria-hidden="true"/>{t('vaovao.feature.title')}</h2><VaovaoLoadState {...resource}/>
     {!resource.loading && !resource.error && resource.data && <>
-      {!resource.data.articles.length && <p>{t('vaovao.feature.empty')}</p>}
-      <div className="vaovao-feature-grid">{resource.data.articles.map((article) => <article className="vaovao-card vaovao-feature-card" key={article.id}>
-        <VaovaoThumbnail publication={article}/><div><VaovaoCategoryPill code={article.categorie_code} label={article.categorie_libelle}/>
-          <h3><Link to={`/vaovao/publications/${article.id}`}>{article.titre}</Link></h3><VaovaoAuthor auteur={article.auteur}/><p>{article.resume}</p></div>
-        <Pin className="vaovao-feature-pin" size={19} aria-hidden="true"/>
-        <div className="vaovao-feature-footer"><VaovaoDate value={article.date_publication}/><Link className="vaovao-button" to={`/vaovao/publications/${article.id}`}>{t('vaovao.open')}</Link></div>
+      <div className="vaovao-magazine-feature-list">{resource.data.articles.map((article) => <article className="vaovao-magazine-feature" key={article.id}>
+        <VaovaoThumbnail publication={article} compactWithoutImage/>
+        <div className="vaovao-magazine-copy">
+          <div className="vaovao-magazine-meta"><VaovaoCategoryPill code={article.categorie_code} label={article.categorie_libelle}/><VaovaoDate value={article.date_publication}/></div>
+          <h3><Link to={'/vaovao/publications/' + article.id}>{article.titre}</Link></h3>
+          <VaovaoAuthor auteur={article.auteur}/>
+          {article.resume && <p>{article.resume}</p>}
+          <Link className="vaovao-magazine-open" to={'/vaovao/publications/' + article.id}>{t('vaovao.readMore')} <span aria-hidden="true">→</span></Link>
+        </div>
       </article>)}</div>
+      {!resource.data.articles.length && page > 1 && <button type="button" onClick={() => setPage(1)}>{t('vaovao.previous')}</button>}
       {resource.data.pagination.total_pages > 1 && <VaovaoPager pagination={resource.data.pagination} onPage={setPage}/>}
     </>}
   </section>

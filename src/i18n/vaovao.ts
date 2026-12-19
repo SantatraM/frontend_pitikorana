@@ -1,4 +1,13 @@
 export const vaovaoFr = {
+  changeTextCase: 'Passer le fragment en majuscules ou en minuscules',
+  saveImageBeforeInsert: 'Ajoutez une image puis enregistrez le brouillon pour pouvoir insérer cette image dans le texte.',
+  undoContent: 'Annuler la dernière modification du contenu',
+  redoContent: 'Rétablir la modification du contenu',
+  applyEditorChange: 'Appliquer',
+  removeEditorLink: 'Retirer le lien',
+  invalidEditorLink: 'Saisissez une adresse HTTP ou HTTPS sans identifiants de connexion.',
+  editorFormatLimit: 'Cette modification dépasse les limites du contenu. Dans les listes, retirez le gras et l’italique avant de déplacer le texte.',
+  readMore: 'Lire la suite',
   reading: { authorLabel: 'Auteur', authorUnavailable: 'Auteur indisponible', backArchives: 'Retour aux archives', backMine: 'Retour à Mes actualités', carousel: 'Images de l’actualité', enlarge: 'Agrandir', previous: 'Image précédente', next: 'Image suivante', image: 'Image', documents: 'Documents joints', consult: 'Consulter', management: 'Gestion de l’actualité', fileError: 'Impossible d’ouvrir le fichier. Autorisez la nouvelle fenêtre ou utilisez le téléchargement.' },
   ergonomics: { viewImage: 'Voir l’image', cover: 'Couverture', actions: 'Actions du fichier', close: 'Fermer', addPdf: 'Ajouter des PDF', drop: 'Sélectionner ou glisser-déposer', saveError: 'Enregistrement incomplet ou en erreur' },
   evolution: { conditions: 'Conditions d’ajout', imageRules: 'Formats acceptés : JPG, JPEG, PNG, WebP. 5 Mo maximum par image (5 000 000 octets).', pdfRules: 'Format accepté : PDF uniquement. 10 Mo maximum par fichier (10 000 000 octets).', totalRule: 'Maximum 10 pièces jointes par actualité, images et PDF confondus.', multipleRule: 'Sélection multiple autorisée.', coverRule: 'La première image servira de couverture à l’actualité.', optionalRule: 'L’ajout de pièces jointes est facultatif.', draftRule: 'Les fichiers sélectionnés seront enregistrés avec le brouillon.', countLabel: 'Fichiers sélectionnés ou enregistrés', invalidFormat: 'Format non autorisé. Choisissez une image JPG, JPEG, PNG, WebP ou un fichier PDF.', imageTooLarge: 'L’image dépasse 5 Mo (5 000 000 octets).', pdfTooLarge: 'Le PDF dépasse 10 Mo (10 000 000 octets).', tooMany: 'Maximum 10 pièces jointes par actualité, images et PDF confondus. Retirez un fichier avant d’en ajouter.', emptyFile: 'Ce fichier est vide.',  addImages: 'Ajouter des images', addFiles: 'Ajouter des fichiers', pending: 'À envoyer', uploading: 'Envoi en cours', done: 'Enregistré', error: 'Échec, réessayez', uncertain: 'Résultat incertain', uncertainHelp: 'Résultat incertain. Ne renvoyez pas cette opération : une vérification est nécessaire pour éviter un doublon.' },
@@ -121,6 +130,15 @@ export const vaovaoFr = {
 
 type Strings<T> = { [K in keyof T]: T[K] extends string ? string : Strings<T[K]> }
 export const vaovaoMg = {
+  changeTextCase: 'Ovay ho litera lehibe na litera kely ity sombin-dahatsoratra ity',
+  saveImageBeforeInsert: 'Ampio sary ary tehirizo ny drafitra vao ampidirina ao amin’ny lahatsoratra ilay sary.',
+  undoContent: 'Foano ny fanovana farany tamin’ny votoaty',
+  redoContent: 'Avereno ny fanovana tamin’ny votoaty',
+  applyEditorChange: 'Ampiharo',
+  removeEditorLink: 'Esory ny rohy',
+  invalidEditorLink: 'Ampidiro ny adiresy HTTP na HTTPS tsy misy solonanarana na tenimiafina.',
+  editorFormatLimit: 'Mihoatra ny fetra ny fanovana. Esory ny soratra matevina sy mitongilana alohan’ny hamindrana azy ao anaty lisitra.',
+  readMore: 'Vakio ny tohiny',
   reading: { authorLabel: 'Mpanoratra', authorUnavailable: 'Tsy misy fampahalalana momba ny mpanoratra', backArchives: 'Hiverina amin’ny arisiva', backMine: 'Hiverina amin’ny vaovaoko', carousel: 'Sarin’ny vaovao', enlarge: 'Halehibeazina', previous: 'Sary teo aloha', next: 'Sary manaraka', image: 'Sary', documents: 'Rakitra ampiarahana', consult: 'Hijery', management: 'Fitantanana ny vaovao', fileError: 'Tsy azo sokafana ny rakitra. Avelao hisokatra ny varavarankely vaovao na alaivo ny rakitra.' },
   ergonomics: { viewImage: 'Hijery ny sary', cover: 'Sary fonony', actions: 'Hetsika amin’ny rakitra', close: 'Hidio', addPdf: 'Hanampy PDF', drop: 'Misafidiana na tariho eto ny rakitra', saveError: 'Tsy feno na tsy nahomby ny fitahirizana' },
   evolution: { conditions: 'Fepetra fampidirana', imageRules: 'Karazana ekena: JPG, JPEG, PNG, WebP. 5 Mo farafahabetsany isaky ny sary (5 000 000 octets).', pdfRules: 'PDF ihany no ekena. 10 Mo farafahabetsany isaky ny rakitra (10 000 000 octets).', totalRule: 'Rakitra 10 farafahabetsany isaky ny vaovao, mitambatra ny sary sy PDF.', multipleRule: 'Azo atao ny mifidy rakitra maromaro indray mandeha.', coverRule: 'Ny sary voalohany no ho sarin’ny vaovao.', optionalRule: 'Tsy voatery hampiditra rakitra.', draftRule: 'Hotehirizina miaraka amin’ny drafitra ireo rakitra voafidy.', countLabel: 'Rakitra voafidy na efa voatahiry', invalidFormat: 'Karazana tsy ekena. Misafidiana sary JPG, JPEG, PNG, WebP na rakitra PDF.', imageTooLarge: 'Mihoatra ny 5 Mo (5 000 000 octets) ny sary.', pdfTooLarge: 'Mihoatra ny 10 Mo (10 000 000 octets) ny PDF.', tooMany: 'Rakitra 10 farafahabetsany, mitambatra ny sary sy PDF. Esory ny iray vao manampy.', emptyFile: 'Foana ity rakitra ity.',  addImages: 'Hanampy sary', addFiles: 'Hanampy rakitra', pending: 'Mbola halefa', uploading: 'Eo am-pandefasana', done: 'Voatahiry', error: 'Tsy nahomby, andramo indray', uncertain: 'Valiny tsy azo antoka', uncertainHelp: 'Tsy azo antoka ny valiny. Aza alefa indray sao miverimberina; mila hamarinina aloha.' },

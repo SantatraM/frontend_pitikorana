@@ -1,4 +1,4 @@
-import { ArrowDown, CircleHelp, Clock3, Eye, FileText, LockKeyhole, Save, Send, X } from 'lucide-react'
+import { Eye, Save, Send, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getLangues } from '../../api/adminReferentiels'
@@ -12,7 +12,7 @@ import { VaovaoContentEditor } from '../../components/vaovao/VaovaoContentEditor
 import { VaovaoMediaPanel } from '../../components/vaovao/VaovaoMediaPanel'
 import { VaovaoArticleContent, VaovaoConfirmButton, VaovaoFeedback, VaovaoFieldError, VaovaoLoadState, VaovaoShell, VaovaoStatusBadge } from '../../components/vaovao/VaovaoShared'
 import { ApiError } from '../../api/apiClient'
-import { hasVaovaoFieldChanges, mergeSavedVaovaoFields, simpleText, simpleFields } from '../../components/vaovao/vaovaoSimpleEditor'
+import { hasVaovaoFieldChanges, mergeSavedVaovaoFields } from '../../components/vaovao/vaovaoSimpleEditor'
 import { VaovaoPendingMedia, type PendingFile } from '../../components/vaovao/VaovaoPendingMedia'
 import { requiresVaovaoReload, validateVaovaoFile, validateVaovaoForm, vaovaoErrorFields, workingFields } from '../../components/vaovao/vaovaoHelpers'
 
@@ -23,10 +23,12 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
   const categories = categoryResource.data ?? []
   const navigate = useNavigate()
   const [article, setArticle] = useState(initial)
-  const [simple] = useState(() => simpleText(initial?.contenu ?? null) !== null)
   const [fields, setFields] = useState(() => {
     const value = workingFields(initial ?? undefined)
-    if (!initial) value.id_langue = languages.find(l => l.code.toLowerCase() === language)?.id ?? null
+    if (!initial) {
+      value.id_langue = languages.find(l => l.code.toLowerCase() === language)?.id ?? null
+      value.contenu = { version: 1, blocs: [{ type: 'paragraphe', fragments: [{ texte: '' }] }] }
+    }
     return value
   })
   const [baseline, setBaseline] = useState(fields)
@@ -75,7 +77,7 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
   const [needsReload, setNeedsReload] = useState(false)
   const [preview, setPreview] = useState(false)
   const mutex = useRef(false)
-  const dirty = hasVaovaoFieldChanges(fields, baseline, simple)
+  const dirty = hasVaovaoFieldChanges(fields, baseline, false)
   const hasUnsavedChanges = dirty || pending.some(file => file.state !== 'done')
 
   useEffect(() => {
@@ -96,7 +98,7 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
     savedArticle.current = saved
     setArticle(saved)
     setBaseline(savedFields)
-    setFields(current => mergeSavedVaovaoFields(current, submitted, savedFields, simple))
+    setFields(current => mergeSavedVaovaoFields(current, submitted, savedFields, false))
   }
   async function save(): Promise<VaovaoArticle> {
     const invalid = validateVaovaoForm(fields, false)
@@ -162,7 +164,7 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
     {uncertain && <p role="alert">{t('vaovao.evolution.uncertainHelp')}</p>}
     {needsReload && !uncertain && <VaovaoConfirmButton message={t('vaovao.reloadConfirm')} onConfirm={reload}>{t('vaovao.reload')}</VaovaoConfirmButton>}
     {copyStatus && <p role="status" className="vaovao-hint vaovao-copy-state">{copyStatus}</p>}
-    <VaovaoStatusBadge status={article?.statut ?? 'BROUILLON'}/>
+    <p className="vaovao-editor-steps">{[t('vaovao.statuses.BROUILLON'), t('vaovao.preview'), t('vaovao.submit')].join(' → ')}</p>
     <div className="vaovao-card vaovao-editor-main">
 
     <form id="vaovao-editor-form" noValidate onSubmit={(event) => { event.preventDefault(); void persist() }}>
@@ -176,48 +178,31 @@ function Editor({ initial, languages, reload, creation }: { initial: VaovaoArtic
           </select><VaovaoFieldError name="id_categorie" errors={fieldErrors}/></label>
           <label>{t('vaovao.fields.titre')}<input value={fields.titre ?? ''} aria-invalid={invalid('titre')} aria-describedby={invalid('titre') ? 'vao-error-titre' : undefined} onChange={(event) => updateFields({ titre: event.target.value })}/><VaovaoFieldError name="titre" errors={fieldErrors}/></label>
         </div>
-        {simple ? <label>{t('vaovao.fields.contenu')}<textarea className="vaovao-simple-text" maxLength={60000} value={simpleText(fields.contenu) ?? ''} onChange={event => {
-          try {
-            const text = event.target.value
-            updateFields(text === simpleText(baseline.contenu)
-              ? { resume: baseline.resume, contenu: baseline.contenu }
-              : simpleFields(text))
-            setFieldErrors([])
-          }
-          catch { setFieldErrors(['contenu']) }
-        }}/><VaovaoFieldError name="contenu" errors={fieldErrors}/></label> :
-        <label>{t('vaovao.fields.resume')}<textarea value={fields.resume ?? ''} onChange={event => updateFields({ resume: event.target.value })}/></label>}
+        <label>{t('vaovao.fields.resume')}<textarea value={fields.resume ?? ''} onChange={event => updateFields({ resume: event.target.value })}/></label>
         <VaovaoLoadState {...categoryResource}/>
         {!categoryResource.loading && !categories.length && <p className="vaovao-notice">{t('vaovao.noCategories')}</p>}
-        {!simple && <fieldset className="vaovao-editor-content-field" aria-describedby={invalid('contenu') ? 'vao-error-contenu' : undefined}><legend>{t('vaovao.fields.contenu')}</legend>
-          <VaovaoContentEditor value={fields.contenu} onChange={(contenu) => updateFields({ contenu })} media={article?.medias ?? []}/>
+        <fieldset className="vaovao-editor-content-field" aria-describedby={invalid('contenu') ? 'vao-error-contenu' : undefined}><legend>{t('vaovao.fields.contenu')}</legend>
+          <VaovaoContentEditor key={article?.revision ?? 0} value={fields.contenu} articleId={article?.id ?? ''} disabled={busy || needsReload || uncertain} onChange={(contenu) => updateFields({ contenu })} media={article?.medias ?? []}/>
           <VaovaoFieldError name="contenu" errors={fieldErrors}/>
-        </fieldset>}
-        {!simple && <label>{t('vaovao.fields.id_langue')}<select value={fields.id_langue ?? ''} aria-invalid={invalid('id_langue')} aria-describedby={invalid('id_langue') ? 'vao-error-id_langue' : undefined} onChange={(event) => updateFields({ id_langue: event.target.value || null })}>
+        </fieldset>
+        <label>{t('vaovao.fields.id_langue')}<select value={fields.id_langue ?? ''} aria-invalid={invalid('id_langue')} aria-describedby={invalid('id_langue') ? 'vao-error-id_langue' : undefined} onChange={(event) => updateFields({ id_langue: event.target.value || null })}>
             <option value="">{t('vaovao.selectLanguage')}</option>{languages.map((language) => <option key={language.id} value={language.id}>{language.nom}</option>)}
-          </select><VaovaoFieldError name="id_langue" errors={fieldErrors}/></label>}
+          </select><VaovaoFieldError name="id_langue" errors={fieldErrors}/></label>
       </fieldset>
     </form>
     <VaovaoPendingMedia savedImages={article?.medias.filter(media => media.type_media === 'IMAGE').length ?? 0} images={article && <VaovaoMediaPanel article={article} disabled={busy || needsReload || uncertain} mutate={mutate} kind="IMAGE"/>} documents={article && <VaovaoMediaPanel article={article} disabled={busy || needsReload || uncertain} mutate={mutate} kind="PDF"/>} savedCount={article?.medias.length ?? 0} error={selectionError} files={pending} disabled={busy || needsReload || uncertain} select={selectFiles} remove={key => setPending(old => old.filter(p => p.key !== key))}/>
 
-    <div className="vaovao-actions vaovao-editor-actions"><button disabled={busy || needsReload || uncertain} type="submit" form="vaovao-editor-form">{creation && <Save size={17} aria-hidden="true"/>}{t('vaovao.save')}</button>
+    <div className="vaovao-actions vaovao-editor-actions">
+      <Link className="vaovao-button" to="/vaovao/mes">{creation && <X size={17} aria-hidden="true"/>}{t('vaovao.reference.cancel')}</Link>
+      <button disabled={busy || needsReload || uncertain} type="submit" form="vaovao-editor-form">{creation && <Save size={17} aria-hidden="true"/>}{t('vaovao.save')}</button>
       <button className="vaovao-primary" type="button" aria-expanded={preview} disabled={busy || needsReload || uncertain} onClick={() => { if (preview) setPreview(false); else void operation(async () => { await flushFiles(await save()); setPreview(true) }) }}>{creation && <Eye size={17} aria-hidden="true"/>}{t('vaovao.preview')}</button>
-      <Link className="vaovao-button" to="/vaovao/mes">{creation && <X size={17} aria-hidden="true"/>}{t('vaovao.reference.cancel')}</Link></div>
+    </div>
     {preview && <section className="vaovao-card vaovao-editor-preview"><h2>{t('vaovao.preview')}</h2>
       <VaovaoArticleContent article={previewArticle}/>
       <div className="vaovao-actions"><button type="button" disabled={busy || needsReload || uncertain} className="vaovao-primary" onClick={() => void submit()}>{creation && <Send size={17} aria-hidden="true"/>}{t('vaovao.submit')}</button>
         <button type="button" onClick={() => setPreview(false)}>{t('vaovao.edit')}</button></div>
     </section>}
-  </div></div><aside className="vaovao-rail"><section className="vaovao-card vaovao-workflow">
-      <h2>{t('vaovao.reference.workflow')}</h2>
-      <div><span className="vaovao-tone BROUILLON"><FileText size={27}/></span><section><h3>{t('vaovao.statuses.BROUILLON')}</h3><p>{t('vaovao.reference.draftHint')}</p></section></div>
-      <ArrowDown size={19} className="vaovao-workflow-arrow" aria-hidden="true"/>
-      <div><span className="vaovao-tone EN_ATTENTE"><Clock3 size={27}/></span><section><h3>{t('vaovao.statuses.EN_ATTENTE')}</h3><p>{t('vaovao.reference.pendingHint')}</p></section></div>
-      <ArrowDown size={19} className="vaovao-workflow-arrow" aria-hidden="true"/>
-      <div><span className="vaovao-tone PUBLIE"><FileText size={27}/></span><section><h3>{t('vaovao.statuses.PUBLIE')}</h3><p>{t('vaovao.reference.publishedHint')}</p></section></div>
-      <hr/><p><LockKeyhole size={18}/> {t('vaovao.reference.pinRule')}</p>
-      <hr/><p><CircleHelp size={18}/> {t('vaovao.reference.help')}</p><p className="vaovao-hint">{t('vaovao.fieldHint')}</p>
-    </section></aside></div>
+  </div></div></div>
 }
 
 function EditorLoader({ id }: { id?: string }) {
@@ -227,8 +212,10 @@ function EditorLoader({ id }: { id?: string }) {
     return { article, languages: (languages.data ?? []).filter((value) => ['fr', 'mg'].includes(value.code.toLowerCase())) }
   }, [id])
   const resource = useVaovaoResource(loader)
-  return <VaovaoShell screen={id ? 'editor-reference' : 'editor-reference vaovao-create-pilot'} title={t(id ? 'vaovao.editTitle' : 'vaovao.createTitle')}
-    subtitle={id ? undefined : t('vaovao.reference.editorIntro')}>
+  return <VaovaoShell screen={id ? 'editor-reference vaovao-magazine-editor' : 'editor-reference vaovao-create-pilot vaovao-magazine-editor'} title={t(id ? 'vaovao.editTitle' : 'vaovao.createTitle')}
+    subtitle={id ? undefined : t('vaovao.reference.editorIntro')}
+    headingBadge={<VaovaoStatusBadge status={resource.data?.article?.statut ?? 'BROUILLON'}/>}>
+
     <VaovaoLoadState {...resource}/>
     {!resource.loading && resource.data && !resource.error && <Editor key={resource.data.article?.revision ?? 'new'} initial={resource.data.article} languages={resource.data.languages} creation={!id} reload={() => void resource.reload()}/>}
   </VaovaoShell>

@@ -12,11 +12,11 @@ import { VAOVAO_STATISTICS_ENABLED } from './vaovaoScope'
 
 type ReadableArticle = Pick<VaovaoArticle, 'id' | 'titre' | 'resume' | 'contenu' | 'medias' | 'numero_soumission'>
 
-export function VaovaoShell({ title, children, screen, subtitle }: { title: string; children: ReactNode; screen?: string; subtitle?: string }) {
+export function VaovaoShell({ title, children, screen, subtitle, headingBadge, headerAction }: { title: string; children: ReactNode; screen?: string; subtitle?: string; headingBadge?: ReactNode; headerAction?: ReactNode }) {
   const { t } = useLanguage()
   const { user } = useAuth()
-  return <section className={screen ? `vaovao-page vaovao-reference vaovao-${screen}` : 'vaovao-page vaovao-reference vaovao-secondary'}><header className="vaovao-header"><div><h1>{title}</h1><p className="vaovao-hint">{subtitle ?? t('vaovao.subtitle')}</p></div>
-    {!screen && <Link className="vaovao-button vaovao-primary" to="/vaovao/nouveau">{t('vaovao.newArticle')}</Link>}</header>
+  return <section className={screen ? `vaovao-page vaovao-reference vaovao-${screen}` : 'vaovao-page vaovao-reference vaovao-secondary'}><header className="vaovao-header"><div>{headingBadge ? <div className="vaovao-heading-with-badge"><h1>{title}</h1>{headingBadge}</div> : <h1>{title}</h1>}<p className="vaovao-hint">{subtitle ?? t('vaovao.subtitle')}</p></div>
+    {headerAction ?? (!screen && <Link className="vaovao-button vaovao-primary" to="/vaovao/nouveau">{t('vaovao.newArticle')}</Link>)}</header>
     <nav className="vaovao-tabs" aria-label={t('vaovao.moduleName')}>
       <NavLink to="/vaovao" end>{t('vaovao.publications')}</NavLink>
       <NavLink to="/vaovao/archives" end>{t('vaovao.archives')}</NavLink>
@@ -262,7 +262,7 @@ function createThumbnailStore(session: object | null, account: string, articleId
   }
 }
 type ThumbnailContext = { id: string; numero_soumission: number; context?: 'publication' | 'article' | 'submission'; revision?: number }
-function PublicationThumbnail({ publication }: { publication: ThumbnailContext }) {
+function PublicationThumbnail({ publication, compactWithoutImage }: { publication: ThumbnailContext; compactWithoutImage?: boolean }) {
   const { user } = useAuth()
   const { language, t } = useLanguage()
   const container = useRef<HTMLDivElement>(null)
@@ -280,9 +280,12 @@ function PublicationThumbnail({ publication }: { publication: ThumbnailContext }
     const observer = new IntersectionObserver(entries => {
       if (!disposed) setNear(entries.some(entry => entry.isIntersecting))
     }, { rootMargin: '200px 0px' })
-    if (container.current) observer.observe(container.current)
+    // Keep observing the card when a confirmed image-free frame collapses.
+    const frame = container.current
+    const target = compactWithoutImage ? frame?.parentElement : frame
+    if (target) observer.observe(target)
     return () => { disposed = true; observer.disconnect() }
-  }, [])
+  }, [compactWithoutImage])
   return <div ref={container} className="vaovao-thumbnail" data-state={snapshot.state}>
     <Image size={21} aria-hidden="true" className="vaovao-thumbnail-measure"/>
     <span aria-hidden="true" className="vaovao-thumbnail-measure">{t('vaovao.reference.unavailable')}</span>
@@ -294,10 +297,10 @@ function PublicationThumbnail({ publication }: { publication: ThumbnailContext }
     </div>}
   </div>
 }
-export function VaovaoThumbnail({ publication }: { publication?: ThumbnailContext } = {}) {
+export function VaovaoThumbnail({ publication, compactWithoutImage }: { publication?: ThumbnailContext; compactWithoutImage?: boolean } = {}) {
   const { t } = useLanguage()
   // Author/review usages without publication context keep their original fallback.
-  return publication ? <PublicationThumbnail publication={publication}/> :
+  return publication ? <PublicationThumbnail publication={publication} compactWithoutImage={compactWithoutImage}/> :
     <div className="vaovao-thumbnail"><Image size={21} aria-hidden="true"/><span>{t('vaovao.reference.unavailable')}</span></div>
 }
 
